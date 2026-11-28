@@ -1,0 +1,5 @@
+# Inference only (tested with torch 2.11.0 on Windows + CUDA and torch 2.15.0 on Linux CPU)
+torch>=2.1
+timm==1.0.31
+pillow
+numpy
