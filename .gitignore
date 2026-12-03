@@ -1,5 +1,9 @@
 /dataset
 *.pyc
+*.npy
+*.jpg
+*.csv
+*.log
 /model/*.csv
 /model/*.pth
 /model/*.png

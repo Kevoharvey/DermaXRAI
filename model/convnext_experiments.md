@@ -125,10 +125,17 @@ The weight files are about 350 MB each and are not committed (team rule). Ask Is
 
 | Step | Where |
 |---|---|
-| Cleaning, split, cache, Tiny training and evaluation | `model/mainmodel_convnext.ipynb`, sections 1 to 17 (keep `seed = 42`) |
-| Base 22K (full data) | `model/overnight_queue.py` (`%run -i` after sections 1 to 11) |
-| Base 22K, 16 frames per YouTube video | `model/train_base_cap16.py` |
-| Not run yet | `model/overnight_queue_v2.py` (training without YouTube), `model/train_convnextv2_base.py` (ConvNeXt V2 Base) |
+Everything is in `model/mainmodel.ipynb`; there are no separate training scripts. Run sections 1 to 11 (data, split, data audit), then Part 3.
+
+| Step | Where in `model/mainmodel.ipynb` |
+|---|---|
+| Cleaning and split (keep `seed = 42`, `split_reference_run = "dropout_040_run"`) | Sections 1 to 9 |
+| Data audit and fixes (`data_audit/data_audit_report.md`) | Section 10 |
+| Image cache, ConvNeXt models, training function | Sections 20 and 21 |
+| Every run in the table above, and the cleaned-data run | Section 22: `convnext_runs` lists each run's settings; put names in `runs_to_train` |
+| Evaluation, ensembles, horizontal-flip TTA | Sections 23 and 24 |
+| Weight soup, knowledge distillation | Section 25 |
+| Not run yet | `convnextv2_base_22k_v1`, `*_noyt_v1`, `convnext_small_22k_*`, `convnext_base_22k_cleandata_v1` in section 22 |
 
 Environment used: Windows, RTX 4050 Laptop 6 GB, Python 3.14.7, torch 2.11.0+cu128, timm 1.0.31. About 10 to 14 minutes per Base epoch.
 

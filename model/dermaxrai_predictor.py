@@ -1,6 +1,6 @@
 """DermaXRAI skin-disease classifier: inference for the backend.
 
-Loads one or more ConvNeXt checkpoints trained in `model/mainmodel_convnext.ipynb` and
+Loads one or more ConvNeXt checkpoints trained in `model/mainmodel.ipynb` (Part 3) and
 returns the averaged class probabilities for an image. The preprocessing is the same as in
 training: colour handling of `load_image` (EXIF rotation, ICC profile to sRGB, alpha on
 white), padding to a square with colour (124, 116, 104), resize to 224 x 224 (bilinear),
