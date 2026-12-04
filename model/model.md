@@ -177,13 +177,9 @@ Here, `warmup_epochs = 2` means two epochs of classifier-only training. It does 
 
 ### Continuing a saved run
 
-Set `resume_training = True` and keep the original `run_name` to continue from that run's **best saved checkpoint**. This can be earlier than its last completed epoch. Keep the same architecture, sampling mode, model settings, and data split, then restart the kernel and run the notebook from the beginning. `number_of_epochs` is the total target, not the number of additional epochs. Older checkpoints without architecture or sampling metadata are treated as ResNet18 with balanced sampling disabled.
-
-Before continuing, the notebook backs up the existing checkpoint and history. The active history keeps the entries up to the saved epoch and then records the new continuation. The best checkpoint is replaced only when validation macro F1 improves.
-
-Older checkpoints restore the model weights and recover learning rates from the saved history, but start fresh AdamW estimates, scheduler state, and early-stopping counters. Newly saved checkpoints also contain these training states and the phase settings needed to restore them. Random generators are reseeded on restart, so resumed training is not guaranteed to reproduce an uninterrupted run exactly.
-
-For a fresh experiment, leave `resume_training = False` and choose an unused run name.
+Resuming a run was removed when the notebook was simplified (December 2026): a run always starts fresh, and the
+training cell refuses to start if `<run_name>_model.pth` or `<run_name>_history.csv` already exist. Choose an unused
+`run_name` for every experiment. The old resume code is in the git history.
 
 For each batch, learning follows this sequence:
 

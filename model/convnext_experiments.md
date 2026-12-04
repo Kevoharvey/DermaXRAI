@@ -134,7 +134,7 @@ Everything is in `model/mainmodel.ipynb`; there are no separate training scripts
 | Image cache, ConvNeXt models, training function | Sections 20 and 21 |
 | Every run in the table above, and the cleaned-data run | Section 22: `convnext_runs` lists each run's settings; put names in `runs_to_train` |
 | Evaluation, ensembles, horizontal-flip TTA | Sections 23 and 24 |
-| Weight soup, knowledge distillation | Section 25 |
+| Weight soup, knowledge distillation (results only; the code was removed to keep the notebook short and is in the git history) | Section 25 |
 | 5-fold cross-validation of one recipe (`cv_recipe`, `cv_data`); folds keep groups and near-duplicate clusters together and keep the last epoch | Section 27: results in `<cv_name>_summary.csv`, `<cv_name>_fold_scores.csv` and `<cv_name>_out_of_fold_predictions.csv` |
 | Not run yet | `convnextv2_base_22k_v1`, `*_noyt_v1`, `convnext_small_22k_*`, `convnext_base_22k_cleandata_v1` in section 22; `cv5_convnext_base_22k_v1` in section 27 (5 to 7 hours) |
 
