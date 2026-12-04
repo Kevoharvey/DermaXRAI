@@ -406,7 +406,8 @@ private fun takePhoto(context: Context, controller: LifecycleCameraController) {
 
 private fun openResult(context: Context, uri: Uri) {
     context.startActivity(
-        Intent(context, ScanResultActivity::class.java).putExtra("image_uri", uri.toString())
+        Intent(context, ScanResultActivity::class.java)
+            .putExtra(ScanResultActivity.EXTRA_IMAGE_URI, uri.toString())
     )
 }
 
