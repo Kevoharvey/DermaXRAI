@@ -22,7 +22,7 @@ The medicine data is kept per label rather than copied onto each of the 106,000 
 
 ## Source
 
-[repoDB](https://doi.org/10.6084/m9.figshare.3811674) (Brown & Patel, *Scientific Data* 2017,
+[repoDB](https://doi.org/10.6084/m9.figshare.3811674.v1) (Brown & Patel, *Scientific Data* 2017,
 [paper](https://pmc.ncbi.nlm.nih.gov/articles/PMC5349249/)) lists drug–indication pairs from DrugCentral. Only its
 6,677 "Approved" pairs are used. Section 28 of `model/mainmodel.ipynb` (Part 4, which runs on its own) downloads
 `full.csv` (1 MB) from figshare, checks its MD5, and keeps it in `medicine/.cache/`, which git ignores. To use a copy
