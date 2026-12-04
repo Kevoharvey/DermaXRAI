@@ -5,7 +5,7 @@ import pytest
 from fastapi.testclient import TestClient
 from PIL import Image
 
-from server import create_app
+from server import MEDICINE_DIR, create_app, load_medicines, medicines_for
 from dermaxrai_predictor import load_image
 
 
@@ -100,3 +100,25 @@ def test_curl_default_content_type_is_accepted(client):
     response = client.post("/predict", content=jpeg_bytes(),
                            headers={"Content-Type": "application/x-www-form-urlencoded"})
     assert response.status_code == 200
+
+
+def test_medicines_for_the_top_prediction(client):
+    medicines = client.post("/predict", content=jpeg_bytes()).json()["medicines"]
+    assert medicines["label"] == "melanoma"  # the fake model's top class
+    names = [item["generic_name"] for item in medicines["items"]]
+    assert len(names) == 10 and "Dabrafenib" in names
+    assert {item["scope"] for item in medicines["items"]} == {"exact"}
+    assert "not a prescription" in medicines["disclaimer"]
+
+
+def test_label_without_medicines_explains_why():
+    table = load_medicines(MEDICINE_DIR)
+    rosacea = medicines_for(table, "rosacea")
+    assert rosacea["items"] == [] and "rosacea" in rosacea["note"].lower()
+    assert medicines_for(table, "not a label")["items"] == []
+
+
+def test_missing_medicine_tables(fake, tmp_path):
+    with TestClient(create_app(predictor=fake, medicine_dir=tmp_path)) as test_client:
+        assert test_client.post("/predict", content=jpeg_bytes()).json()["medicines"] is None
+        assert test_client.get("/health").json()["medicines_loaded"] is False
