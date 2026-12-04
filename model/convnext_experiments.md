@@ -14,7 +14,7 @@
 | Without YouTube frames (6,740 images) | accuracy 0.6743, macro F1 0.6106 |
 | Baseline ResNet18 (`gpu_run_1`) | accuracy 0.5119, macro F1 0.4279 |
 
-The validation set also chose the best epoch and the final model, so these numbers are slightly optimistic. There is no independent test score yet. **The Android app shows "96.4%" (hard-coded in `ScanResultActivity.kt`); that number is wrong and must be replaced.**
+The validation set also chose the best epoch and the final model, so these numbers are slightly optimistic. There is no independent test score yet. Section 27 of the notebook can now cross-validate a recipe over 5 folds without letting the held-out images choose the model; it has not been run yet. **The Android app shows "96.4%" (hard-coded in `ScanResultActivity.kt`); that number is wrong and must be replaced.**
 
 ## Results
 
@@ -135,7 +135,8 @@ Everything is in `model/mainmodel.ipynb`; there are no separate training scripts
 | Every run in the table above, and the cleaned-data run | Section 22: `convnext_runs` lists each run's settings; put names in `runs_to_train` |
 | Evaluation, ensembles, horizontal-flip TTA | Sections 23 and 24 |
 | Weight soup, knowledge distillation | Section 25 |
-| Not run yet | `convnextv2_base_22k_v1`, `*_noyt_v1`, `convnext_small_22k_*`, `convnext_base_22k_cleandata_v1` in section 22 |
+| 5-fold cross-validation of one recipe (`cv_recipe`, `cv_data`); folds keep groups and near-duplicate clusters together and keep the last epoch | Section 27: results in `<cv_name>_summary.csv`, `<cv_name>_fold_scores.csv` and `<cv_name>_out_of_fold_predictions.csv` |
+| Not run yet | `convnextv2_base_22k_v1`, `*_noyt_v1`, `convnext_small_22k_*`, `convnext_base_22k_cleandata_v1` in section 22; `cv5_convnext_base_22k_v1` in section 27 (5 to 7 hours) |
 
 Environment used: Windows, RTX 4050 Laptop 6 GB, Python 3.14.7, torch 2.11.0+cu128, timm 1.0.31. About 10 to 14 minutes per Base epoch.
 
