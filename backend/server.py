@@ -1,7 +1,9 @@
 """DermaXRAI backend: HTTP API between the Android app and the skin-disease classifier.
 
 The app sends one photo to `POST /predict` (the raw image bytes as the request body) and
-gets the most likely classes back as JSON. The model code is `model/dermaxrai_predictor.py`.
+gets the most likely classes back as JSON, with the generic medicines approved for the top
+class (looked up in `medicine/`, built by section 28 of the notebook). The model code is
+`model/dermaxrai_predictor.py`.
 
 Privacy: the app tells users their photo is analysed and never stored. The image is only
 held in memory for the request; it is never written to disk, and the logs hold no image
@@ -19,6 +21,7 @@ Configuration (command-line flags take priority over environment variables):
 Research model, not a medical diagnosis.
 """
 import argparse
+import csv
 import logging
 import os
 import sys
@@ -41,8 +44,11 @@ DEFAULT_WEIGHTS = [
     REPO_ROOT / "model" / "convnext_base_22k_cap16_v1_model.pth",
 ]
 DEFAULT_MAX_UPLOAD_MB = 15
+MEDICINE_DIR = REPO_ROOT / "medicine"
 
 DISCLAIMER = "Research model, not a medical diagnosis. Consult a dermatologist."
+MEDICINE_DISCLAIMER = ("Generic medicines approved for this condition in repoDB. General information, "
+                       "not a prescription: ask a doctor or pharmacist before using any medicine.")
 
 log = logging.getLogger("dermaxrai")
 
@@ -74,7 +80,36 @@ def display_name(label):
     return label[:1].upper() + label[1:]
 
 
-def create_app(predictor=None, weights=None, device=None, max_upload_mb=None):
+def load_medicines(folder):
+    """Disease label -> generic medicines, from the tables built by notebook section 28.
+
+    Returns None (and the API answers `"medicines": null`) when the tables are missing.
+    """
+    rows_path = Path(folder) / "disease_medicines.csv"
+    summary_path = Path(folder) / "disease_medicine_summary.csv"
+    if not (rows_path.is_file() and summary_path.is_file()):
+        log.warning("Medicine tables not found in %s; predictions will have no medicines", folder)
+        return None
+    table = {}
+    with summary_path.open(newline="", encoding="utf-8") as file:
+        for row in csv.DictReader(file):
+            table[row["label"]] = {"items": [], "note": row["note"]}
+    with rows_path.open(newline="", encoding="utf-8") as file:
+        for row in csv.DictReader(file):  # rows are sorted exact, related, broader within a label
+            entry = table.setdefault(row["label"], {"items": [], "note": ""})
+            entry["items"].append({"generic_name": row["generic_name"], "scope": row["scope"]})
+    return table
+
+
+def medicines_for(table, label):
+    """The generic medicines for one predicted label, most specific matches first."""
+    if table is None:
+        return None
+    entry = table.get(label, {"items": [], "note": "No medicine table entry for this label."})
+    return {"label": label, "items": entry["items"], "note": entry["note"], "disclaimer": MEDICINE_DISCLAIMER}
+
+
+def create_app(predictor=None, weights=None, device=None, max_upload_mb=None, medicine_dir=None):
     """Build the API. Pass `predictor` to skip loading weights (used by the tests)."""
     if max_upload_mb is None:
         max_upload_mb = float(os.environ.get("DERMAXRAI_MAX_UPLOAD_MB", DEFAULT_MAX_UPLOAD_MB))
@@ -87,6 +122,7 @@ def create_app(predictor=None, weights=None, device=None, max_upload_mb=None):
         # One prediction at a time: PyTorch already uses every CPU core for a single image,
         # and parallel requests would only add memory use.
         app.state.lock = threading.Lock()
+        app.state.medicines = load_medicines(medicine_dir or MEDICINE_DIR)
         yield
 
     app = FastAPI(
@@ -104,6 +140,7 @@ def create_app(predictor=None, weights=None, device=None, max_upload_mb=None):
             "models": state.predictor.model_names,
             "device": str(getattr(state.predictor, "device", "unknown")),
             "classes": state.predictor.class_names,
+            "medicines_loaded": state.medicines is not None,
         }
 
     @app.post(
@@ -157,6 +194,8 @@ def create_app(predictor=None, weights=None, device=None, max_upload_mb=None):
             "models": result["models"],
             "warnings": result["warnings"],
             "disclaimer": DISCLAIMER,
+            # Only for the top class: the lookup follows the single most likely disease.
+            "medicines": medicines_for(state.medicines, result["predictions"][0]["label"]),
         }
 
     return app
