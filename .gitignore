@@ -3,6 +3,9 @@
 *.npy
 *.jpg
 *.csv
+# The small disease -> medicine tables are committed; the downloaded repoDB copy is not.
+!/medicine/*.csv
+/medicine/.cache/
 *.log
 /model/*.csv
 /model/*.pth
