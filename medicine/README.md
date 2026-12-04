@@ -13,7 +13,8 @@ medicine depends on the patient, so the app should never present these names as 
 | `disease_medicines.csv` | One row per label and medicine: generic name, DrugBank ID, match `scope`, and the repoDB indications and UMLS IDs it came from |
 | `label_indications.csv` | Hand-checked: which repoDB indications count for each label, and why some labels have none |
 | `excluded_drugs.csv` | Hand-checked: drugs removed from a label, with the reason (labelling noise, withdrawn from the market, or not an active treatment) |
-| `build_disease_medicines.py` | Rebuilds the two output tables from repoDB and checks the two hand-made files |
+
+The two output tables are rebuilt by section 28 of `model/mainmodel.ipynb`, which also checks the two hand-made files.
 
 To join it with an image manifest, merge on the label, for example
 `manifest.merge(pd.read_csv("medicine/disease_medicine_summary.csv"), on="label", how="left")`.
@@ -23,12 +24,9 @@ The medicine data is kept per label rather than copied onto each of the 106,000 
 
 [repoDB](https://doi.org/10.6084/m9.figshare.3811674) (Brown & Patel, *Scientific Data* 2017,
 [paper](https://pmc.ncbi.nlm.nih.gov/articles/PMC5349249/)) lists drug–indication pairs from DrugCentral. Only its
-6,677 "Approved" pairs are used. The script downloads `full.csv` (1 MB) from figshare, checks its MD5, and keeps it in
-`medicine/.cache/`, which git ignores.
-
-```bash
-python medicine/build_disease_medicines.py
-```
+6,677 "Approved" pairs are used. Section 28 of `model/mainmodel.ipynb` (Part 4, which runs on its own) downloads
+`full.csv` (1 MB) from figshare, checks its MD5, and keeps it in `medicine/.cache/`, which git ignores. To use a copy
+you already have, set `repodb_path` in that cell.
 
 **License: check before publishing.** The repoDB paper is CC BY 4.0, but the figshare data item has no license
 set. Cite the paper when this data is shown or shared.
