@@ -14,7 +14,7 @@
 | Without YouTube frames (6,740 images) | accuracy 0.6743, macro F1 0.6106 |
 | Baseline ResNet18 (`gpu_run_1`) | accuracy 0.5119, macro F1 0.4279 |
 
-The validation set also chose the best epoch and the final model, so these numbers are slightly optimistic. There is no independent test score yet. **The Android app shows "96.4%" (hard-coded in `ScanResultActivity.kt`); that number is wrong and must be replaced.**
+The validation set also chose the best epoch and the final model, so these numbers are slightly optimistic. There is no independent test score yet. The Android app no longer shows a model accuracy (it used to show a hard-coded "96.4%", which was wrong).
 
 ## Results
 
@@ -87,7 +87,7 @@ YouTube frames are 26.5% of validation but 38% of the errors. 55% of YouTube fra
 
 ## Using the model in the backend
 
-Code: `model/inference/dermaxrai_predictor.py`. Install: `pip install -r model/inference/requirements.txt`.
+Code: `model/dermaxrai_predictor.py`. Install: `pip install -r model/requirements.txt`. The HTTP server the app calls is `backend/server.py` (see `backend/README.md`).
 
 ```python
 from dermaxrai_predictor import DermaXRAIPredictor
@@ -102,7 +102,7 @@ result = predictor.predict(image_bytes, top_k=3)  # path, bytes, file object or 
 #  "models": ["convnext_base_22k_v1", "convnext_base_22k_cap16_v1"], "warnings": []}
 ```
 
-Command line test: `python model/inference/dermaxrai_predictor.py photo.jpg --weights <file1> <file2>`
+Command line test: `python model/dermaxrai_predictor.py photo.jpg --weights <file1> <file2>`
 
 | Item | Value |
 |---|---|

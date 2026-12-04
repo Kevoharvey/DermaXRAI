@@ -227,7 +227,6 @@
     <string name="result_legend_high">High</string>
     <string name="result_inferred_type">Inferred type:</string>
     <string name="result_skin_type">Skin type: oily and combination</string>
-    <string name="result_model_accuracy">Model accuracy %1$s</string>
     <string name="result_findings_title">Detected skin challenges</string>
     <string name="result_findings_count">%1$d priority areas</string>
     <string name="result_xrai_label">XRAI explanation:</string>
@@ -242,6 +241,15 @@
     <string name="result_disclaimer">This app is for awareness and support, not a final medical diagnosis.</string>
     <string name="result_export_pdf">Export the full care report as PDF</string>
     <string name="result_open_routine">Go to your personalized care routine</string>
+    <string name="result_analyzing">Analyzing your photo…</string>
+    <string name="result_analyzing_hint">This usually takes a few seconds.</string>
+    <string name="result_error_title">We couldn\'t analyze this photo</string>
+    <string name="result_error_network">Could not reach the DermaXRAI server. Check your internet connection and try again.</string>
+    <string name="result_error_server">The analysis server had a problem. Please try again in a moment.</string>
+    <string name="result_error_bad_image">This photo could not be used. Please take or choose another one.</string>
+    <string name="result_error_no_image">The photo could not be opened. Please take or choose it again.</string>
+    <string name="result_retry">Try again</string>
+    <string name="result_new_photo">Take another photo</string>
     <string name="home">Home</string>
     <string name="skin">Skin</string>
     <string name="title_activity_about">AboutActivity</string>

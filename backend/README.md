@@ -1,0 +1,107 @@
+# DermaXRAI backend
+
+HTTP server between the Android app and the skin-disease model. The app sends a photo, the server runs the ConvNeXt model (`model/dermaxrai_predictor.py`) and answers with the most likely classes.
+
+Photos stay in memory for the request only. They are never written to disk, and the logs hold no image data and no prediction, as the app's privacy text promises.
+
+## Run it
+
+From the repository root:
+
+```bash
+pip install -r backend/requirements.txt
+python backend/server.py
+```
+
+The server listens on port 8000 on all network interfaces, so a phone on the same Wi-Fi can reach it. API docs with a "Try it out" button: http://localhost:8000/docs
+
+### Weights
+
+The weight files (about 350 MB each) are not in Git. By default the server loads the final model, the ensemble of these two files in `model/`:
+
+| File | SHA-256 |
+|---|---|
+| `model/convnext_base_22k_v1_model.pth` | `a89806d6…8e17ce` |
+| `model/convnext_base_22k_cap16_v1_model.pth` | `ce3f850c…cd7cf97` |
+
+To use other files, for example the `fast_v1` test runs:
+
+```bash
+python backend/server.py --weights model/convnext_base_22k_fast_v1_model.pth model/convnext_base_22k_cap16_fast_v1_model.pth
+```
+
+| Option | Environment variable | Default |
+|---|---|---|
+| `--weights` | `DERMAXRAI_WEIGHTS` (comma-separated) | the two files above |
+| `--device` | `DERMAXRAI_DEVICE` | `auto` (CUDA if available, else CPU); `mps` for Apple GPUs |
+| `--max-upload-mb` | `DERMAXRAI_MAX_UPLOAD_MB` | 15 |
+| `--host`, `--port` | | `0.0.0.0`, `8000` |
+
+Speed: about 1 s per photo for the two-model ensemble on an Apple-silicon CPU, after a few seconds of start-up.
+
+## API
+
+### `POST /predict?top_k=3`
+
+The request body is the image file itself (JPEG, PNG or WebP), not a form. `top_k` is 1 to 20 (default 3).
+
+```bash
+curl -X POST "http://localhost:8000/predict?top_k=3" --data-binary @photo.jpg
+```
+
+```json
+{
+  "scan_id": "751F9001",
+  "predictions": [
+    {"label": "basal cell carcinoma", "display_name": "Basal cell carcinoma", "probability": 0.5967},
+    {"label": "squamous cell carcinoma", "display_name": "Squamous cell carcinoma", "probability": 0.3767},
+    {"label": "melanoma", "display_name": "Melanoma", "probability": 0.014}
+  ],
+  "models": ["convnext_base_22k_v1", "convnext_base_22k_cap16_v1"],
+  "warnings": [],
+  "disclaimer": "Research model, not a medical diagnosis. Consult a dermatologist."
+}
+```
+
+- `warnings` lists unknown weight files, and images whose colours could not be handled exactly as in training.
+
+| Status | When |
+|---|---|
+| 400 | Empty body, not an image, or a damaged image |
+| 413 | Larger than the upload limit |
+| 415 | Sent as a multipart form instead of raw bytes |
+| 422 | `top_k` outside 1 to 20 |
+
+Error bodies look like `{"detail": "..."}`.
+
+### `GET /health`
+
+Returns `status`, the loaded `models`, `device` and the 20 `classes`.
+
+## Connect the Android app
+
+The app reads the server address from `dermaxrai.apiUrl` in `android/DermaXRAI/local.properties` (that file is not committed):
+
+| Where the app runs | Value |
+|---|---|
+| Android emulator on the same computer as the server | nothing to set (default `http://10.0.2.2:8000`) |
+| Real phone on the same Wi-Fi | `dermaxrai.apiUrl=http://<computer's IP>:8000` (macOS: `ipconfig getifaddr en0`) |
+| Deployed server | `dermaxrai.apiUrl=https://your-server.example.com` |
+
+Sync Gradle after changing it. Debug builds allow plain `http://`; release builds require `https://`. If a phone can't connect, check that the computer's firewall allows incoming connections on port 8000.
+
+App code: `core/data/remote/DermaApi.kt` (HTTP call) and `features/scan/ScanResultViewModel.kt` (loading, result and error states).
+
+## Tests
+
+```bash
+pytest backend/
+```
+
+The tests use a fake model, so they don't need the weight files.
+
+## Limitations
+
+- The model always answers with one of its 20 classes, even for a photo that isn't skin or shows another condition. There is no rejection threshold yet.
+- No authentication: run it on a trusted network, or put it behind HTTPS and an API key before exposing it to the internet.
+- Research model, not a medical device. Derm1M is CC BY-NC 4.0 (non-commercial use only).

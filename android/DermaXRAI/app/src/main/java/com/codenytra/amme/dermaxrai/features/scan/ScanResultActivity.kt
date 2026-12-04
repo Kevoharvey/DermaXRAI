@@ -1,10 +1,11 @@
 package com.codenytra.amme.dermaxrai.features.scan
 
+import android.net.Uri
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.annotation.StringRes
+import androidx.activity.viewModels
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -35,12 +36,15 @@ import androidx.compose.material.icons.rounded.TableChart
 import androidx.compose.material.icons.rounded.VerifiedUser
 import androidx.compose.material.icons.rounded.Warning
 import androidx.compose.material.icons.rounded.WaterDrop
+import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -61,22 +65,29 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.codenytra.amme.dermaxrai.R
+import com.codenytra.amme.dermaxrai.core.data.remote.ScanResult
 import com.codenytra.amme.dermaxrai.ui.Dot
 import com.codenytra.amme.dermaxrai.ui.IconCircle
 import com.codenytra.amme.dermaxrai.ui.Panel
 import com.codenytra.amme.dermaxrai.ui.dermaType
 import com.codenytra.amme.dermaxrai.ui.theme.DermaXRAITheme
 import com.codenytra.amme.dermaxrai.ui.theme.derma
+import kotlin.math.roundToInt
 
 class ScanResultActivity : ComponentActivity() {
+
+    private val viewModel: ScanResultViewModel by viewModels()
+
     @OptIn(ExperimentalMaterial3Api::class)
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        viewModel.start(intent.getStringExtra(EXTRA_IMAGE_URI)?.let(Uri::parse))
         setContent {
             DermaXRAITheme {
                 Scaffold(
@@ -120,42 +131,59 @@ class ScanResultActivity : ComponentActivity() {
                     },
                     modifier = Modifier.fillMaxSize()
                 ) { innerPadding ->
-                    ScanResultScreen(
-                        modifier = Modifier.padding(innerPadding)
-                    )
+                    val contentModifier = Modifier.padding(innerPadding)
+                    when (val state = viewModel.state) {
+                        ScanUiState.Loading -> ScanLoading(contentModifier)
+                        is ScanUiState.Error -> ScanError(
+                            state = state,
+                            onRetry = viewModel::retry,
+                            onBack = { finish() },
+                            modifier = contentModifier
+                        )
+                        is ScanUiState.Success -> ScanResultScreen(
+                            modifier = contentModifier,
+                            scanId = state.result.scanId,
+                            findings = state.result.toFindings()
+                        )
+                    }
                 }
             }
         }
+    }
+
+    companion object {
+        /** The photo to analyse, as a Uri string (file:// from the camera or content:// from the gallery). */
+        const val EXTRA_IMAGE_URI = "image_uri"
     }
 }
 
 /** نتيجة واحدة في قائمة "التحديات المرصودة". */
 data class Finding(
     val percent: Int,
-    @StringRes val name: Int,
-    @StringRes val explanation: Int
+    val name: String,
+    /** Shown in the "XRAI explanation" box; null hides the box. */
+    val explanation: String? = null
 )
+
+/** The model's top classes, most likely first, as findings for the screen. */
+private fun ScanResult.toFindings() = predictions.map {
+    Finding(percent = (it.probability * 100).roundToInt(), name = it.displayName)
+}
 
 /** نقطة حرارية على الخريطة (إحداثيات 0..1 جوه مربع الخريطة). */
 data class HeatSpot(val x: Float, val y: Float, val strong: Boolean = false)
 
-val sampleFindings = listOf(
-    Finding(82, R.string.result_f1_name, R.string.result_f1_expl),
-    Finding(64, R.string.result_f2_name, R.string.result_f2_expl),
-    Finding(45, R.string.result_f3_name, R.string.result_f3_expl)
-)
-
+// Placeholder: the model does not produce an attribution map yet.
 private val sampleSpots = listOf(
     HeatSpot(0.38f, 0.20f), HeatSpot(0.35f, 0.52f, strong = true), HeatSpot(0.40f, 0.82f)
 )
 
 @Composable
 fun ScanResultScreen(
+    scanId: String,
+    findings: List<Finding>,
     modifier: Modifier = Modifier,
-    scanId: String = "DX-8492",
-    findings: List<Finding> = sampleFindings,
     spots: List<HeatSpot> = sampleSpots,
-    modelAccuracy: String = "96.4%",
     onExportPdf: () -> Unit = {},
     onOpenRoutine: () -> Unit = {}
 ) {
@@ -178,8 +206,7 @@ fun ScanResultScreen(
             MapCard(
                 visible = mapVisible,
                 onToggle = { mapVisible = !mapVisible },
-                spots = spots,
-                accuracy = modelAccuracy
+                spots = spots
             )
             Spacer(Modifier.height(20.dp))
 
@@ -248,7 +275,7 @@ private fun StatusRow(scanId: String) {
 // ───────────────────────── Map card ─────────────────────────
 
 @Composable
-private fun MapCard(visible: Boolean, onToggle: () -> Unit, spots: List<HeatSpot>, accuracy: String) {
+private fun MapCard(visible: Boolean, onToggle: () -> Unit, spots: List<HeatSpot>) {
     val derma = MaterialTheme.derma
     val colors = MaterialTheme.colorScheme
 
@@ -332,11 +359,6 @@ private fun MapCard(visible: Boolean, onToggle: () -> Unit, spots: List<HeatSpot
                         Icon(Icons.Rounded.WaterDrop, null, tint = derma.peach, modifier = Modifier.size(16.dp))
                     }
                 }
-                Text(
-                    text = stringResource(R.string.result_model_accuracy, accuracy),
-                    style = dermaType(10, 14),
-                    color = colors.onSurfaceVariant
-                )
             }
         }
     }
@@ -427,7 +449,7 @@ private fun FindingCard(index: Int, finding: Finding) {
             ) {
                 IconCircleNumber(index)
                 Text(
-                    text = stringResource(finding.name),
+                    text = finding.name,
                     modifier = Modifier.weight(1f),
                     style = dermaType(14, 20, FontWeight.Medium),
                     color = colors.onSurface
@@ -458,26 +480,29 @@ private fun FindingCard(index: Int, finding: Finding) {
                 )
             }
 
-            Spacer(Modifier.height(10.dp))
+            val explanation = finding.explanation
+            if (explanation != null) {
+                Spacer(Modifier.height(10.dp))
 
-            Panel(shape = RoundedCornerShape(24.dp), color = derma.zoneBox, modifier = Modifier.fillMaxWidth()) {
-                Row(
-                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    Icon(Icons.Rounded.Search, null, tint = derma.peach, modifier = Modifier.size(18.dp))
-                    Text(
-                        text = buildAnnotatedString {
-                            withStyle(SpanStyle(fontWeight = FontWeight.Bold, color = colors.onSurface)) {
-                                append(stringResource(R.string.result_xrai_label))
-                            }
-                            append(" ")
-                            append(stringResource(finding.explanation))
-                        },
-                        modifier = Modifier.weight(1f),
-                        style = dermaType(12, 20),
-                        color = colors.onSurfaceVariant
-                    )
+                Panel(shape = RoundedCornerShape(24.dp), color = derma.zoneBox, modifier = Modifier.fillMaxWidth()) {
+                    Row(
+                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Icon(Icons.Rounded.Search, null, tint = derma.peach, modifier = Modifier.size(18.dp))
+                        Text(
+                            text = buildAnnotatedString {
+                                withStyle(SpanStyle(fontWeight = FontWeight.Bold, color = colors.onSurface)) {
+                                    append(stringResource(R.string.result_xrai_label))
+                                }
+                                append(" ")
+                                append(explanation)
+                            },
+                            modifier = Modifier.weight(1f),
+                            style = dermaType(12, 20),
+                            color = colors.onSurfaceVariant
+                        )
+                    }
                 }
             }
         }
@@ -607,12 +632,111 @@ private fun ActionButtons(onExportPdf: () -> Unit, onOpenRoutine: () -> Unit) {
     }
 }
 
+// ───────────────────────── Loading + error ─────────────────────────
+
+@Composable
+private fun ScanLoading(modifier: Modifier = Modifier) {
+    val colors = MaterialTheme.colorScheme
+    Column(
+        modifier = modifier
+            .fillMaxSize()
+            .background(colors.background)
+            .padding(24.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center
+    ) {
+        CircularProgressIndicator(color = MaterialTheme.derma.peach)
+        Spacer(Modifier.height(20.dp))
+        Text(
+            text = stringResource(R.string.result_analyzing),
+            style = dermaType(18, 24, FontWeight.Medium),
+            color = colors.onSurface,
+            textAlign = TextAlign.Center
+        )
+        Spacer(Modifier.height(6.dp))
+        Text(
+            text = stringResource(R.string.result_analyzing_hint),
+            style = dermaType(12, 18),
+            color = colors.onSurfaceVariant,
+            textAlign = TextAlign.Center
+        )
+    }
+}
+
+@Composable
+private fun ScanError(
+    state: ScanUiState.Error,
+    onRetry: () -> Unit,
+    onBack: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val derma = MaterialTheme.derma
+    val colors = MaterialTheme.colorScheme
+    Column(
+        modifier = modifier
+            .fillMaxSize()
+            .background(colors.background)
+            .padding(24.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center
+    ) {
+        IconCircle(
+            icon = Icons.Rounded.Warning,
+            size = 56.dp,
+            container = derma.alertCard,
+            tint = derma.alertTitle,
+            iconSize = 28.dp,
+            borderColor = derma.noticeBorder
+        )
+        Spacer(Modifier.height(16.dp))
+        Text(
+            text = stringResource(R.string.result_error_title),
+            style = dermaType(18, 24, FontWeight.Medium),
+            color = colors.onSurface,
+            textAlign = TextAlign.Center
+        )
+        Spacer(Modifier.height(6.dp))
+        Text(
+            text = state.detail ?: stringResource(state.message),
+            style = dermaType(13, 20),
+            color = colors.onSurfaceVariant,
+            textAlign = TextAlign.Center
+        )
+        Spacer(Modifier.height(24.dp))
+        if (state.canRetry) {
+            Button(onClick = onRetry) { Text(stringResource(R.string.result_retry)) }
+        }
+        TextButton(onClick = onBack) { Text(stringResource(R.string.result_new_photo)) }
+    }
+}
+
 // ───────────────────────── Preview ─────────────────────────
 
-@Preview(showBackground = true, widthDp = 390, heightDp = 1600, locale = "ar")
 @Composable
-private fun ResultLightPreview() { DermaXRAITheme(darkTheme = false) { ScanResultScreen() } }
+private fun sampleFindings() = listOf(
+    Finding(82, stringResource(R.string.result_f1_name), stringResource(R.string.result_f1_expl)),
+    Finding(64, stringResource(R.string.result_f2_name), stringResource(R.string.result_f2_expl)),
+    Finding(45, stringResource(R.string.result_f3_name), stringResource(R.string.result_f3_expl))
+)
 
 @Preview(showBackground = true, widthDp = 390, heightDp = 1600, locale = "ar")
 @Composable
-private fun ResultDarkPreview() { DermaXRAITheme(darkTheme = true) { ScanResultScreen() } }
+private fun ResultLightPreview() {
+    DermaXRAITheme(darkTheme = false) { ScanResultScreen("DX-8492", sampleFindings()) }
+}
+
+@Preview(showBackground = true, widthDp = 390, heightDp = 1600, locale = "ar")
+@Composable
+private fun ResultDarkPreview() {
+    DermaXRAITheme(darkTheme = true) { ScanResultScreen("DX-8492", sampleFindings()) }
+}
+
+@Preview(showBackground = true, widthDp = 390, heightDp = 800)
+@Composable
+private fun LoadingPreview() { DermaXRAITheme { ScanLoading() } }
+
+@Preview(showBackground = true, widthDp = 390, heightDp = 800)
+@Composable
+private fun ErrorPreview() {
+    DermaXRAITheme { ScanError(ScanUiState.Error(R.string.result_error_network), onRetry = {}, onBack = {}) }
+}
