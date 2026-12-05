@@ -19,15 +19,9 @@
 /model/reddit
 /model/twitter
 /model/validation_data
-# Extra images from outside Derm1M and the scripts' output tables (rebuilt by external_data/download_*.py).
-# The hand check of the Wikimedia photos is kept.
-/model/external_data/fitzpatrick17k/
-/model/external_data/skindisnet/
-/model/external_data/wikimedia/
-/model/external_data/downloads/
-/model/external_data/__pycache__/
-/model/external_data/*.csv
-!/model/external_data/wikimedia_review.csv
+# Hand checks of the extra images from outside Derm1M (notebook sections 3a-3f). The images and the other tables
+# live outside the repository, in ~/DermaXRAI_extra_images.
+!/model/external_data/*_review.csv
 
 # Android Studio
 .idea/
