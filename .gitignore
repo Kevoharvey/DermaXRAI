@@ -19,6 +19,15 @@
 /model/reddit
 /model/twitter
 /model/validation_data
+# Extra images from outside Derm1M and the scripts' output tables (rebuilt by external_data/download_*.py).
+# The hand check of the Wikimedia photos is kept.
+/model/external_data/fitzpatrick17k/
+/model/external_data/skindisnet/
+/model/external_data/wikimedia/
+/model/external_data/downloads/
+/model/external_data/__pycache__/
+/model/external_data/*.csv
+!/model/external_data/wikimedia_review.csv
 
 # Android Studio
 .idea/
