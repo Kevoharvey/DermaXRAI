@@ -104,6 +104,21 @@ validation images) and 1 different photo right at the limit (it errs on the safe
 `tables/derm1m_copies.csv`. If two near-copies among the extra photos have different diagnoses, both are dropped.
 Heavily cropped or recoloured copies can still slip through.
 
+## The same cleaning as the Derm1M training data (section 10a)
+
+After that, the extra photos get the checks section 10 gives the Derm1M training images, with the same switches and
+limits. Every image gets frozen ImageNet Swin-T features, and a photo is dropped when it is:
+
+- the same image or lesion (cosine similarity of at least 0.93) as a Derm1M validation image (`drop_train_copies_of_val`),
+- the same image or lesion as an image with another diagnosis, in Derm1M or among the extra photos
+  (`drop_conflicting_duplicates`),
+- a likely wrong label (`drop_likely_wrong_labels`): a probe trained on the cleaned Derm1M training data gives its
+  label less than 3% and another diagnosis over 60%, and none of its 15 nearest neighbours from other groups has its
+  label.
+
+The YouTube caption check does not apply. Every flag is saved in `tables/external_audit_flags.csv`. The Derm1M
+features are made once and saved in `tables/derm1m_swin_features.npy`.
+
 ## Licences
 
 All sources allow non-commercial research use, like Derm1M (CC BY-NC 4.0). CC BY-SA and CC BY-NC-SA ask that
