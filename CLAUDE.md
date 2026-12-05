@@ -62,7 +62,7 @@ Data pipeline invariants (do not break them):
   with (124, 116, 104); `dermaxrai_predictor.py` must keep the same preprocessing.
 - Quote scores on the **"clean, max 5 per group"** validation view.
 - `fast_mode = True` trains on 300 images per class per epoch; set `False` for a real run.
-- ConvNeXt cache folders default to `D:\...` (the Windows RTX 4050 training laptop); change per machine.
+- ConvNeXt cache folders default to `model/dermaxrai_cache` (and `_288`); point them elsewhere if the disk is small.
 
 To check a refactor of Part 1, run sections 1–11 before and after and compare the resulting tables
 (`data`, `training_pool`, `full_validation_data`, `clean_training_pool`, `extra_training_rows`,
