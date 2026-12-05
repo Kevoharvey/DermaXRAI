@@ -118,9 +118,17 @@ class DermaXRAIPredictor:
     def __init__(self, weight_files, device="auto", check_hash=True):
         if isinstance(weight_files, (str, Path)):
             weight_files = [weight_files]
+        # "auto": NVIDIA GPU (cuda), then Apple Silicon GPU (mps), else the CPU.
         if device == "auto":
-            device = "cuda" if torch.cuda.is_available() else "cpu"
+            if torch.cuda.is_available():
+                device = "cuda"
+            elif torch.backends.mps.is_available():
+                device = "mps"
+            else:
+                device = "cpu"
         self.device = torch.device(device)
+        # float16 on the GPU (cuda or mps), normal float32 on the CPU; the same rule as the notebook.
+        self.use_float16 = self.device.type in ["cuda", "mps"]
         self.networks, self.model_names, self.load_warnings = [], [], []
         self.class_names, self.image_size = None, None
         for file in weight_files:
@@ -144,7 +152,7 @@ class DermaXRAIPredictor:
         batch = torch.from_numpy(np.stack([preprocess(image, self.image_size) for image in images])).to(self.device)
         total = None
         for network in self.networks:
-            with torch.autocast(self.device.type, dtype=torch.float16, enabled=self.device.type == "cuda"):
+            with torch.autocast(self.device.type, dtype=torch.float16, enabled=self.use_float16):
                 outputs = network(batch)
             probabilities = torch.softmax(outputs.float(), 1)
             total = probabilities if total is None else total + probabilities

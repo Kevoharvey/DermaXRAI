@@ -15,7 +15,7 @@ Run from the repository root:
 
 Configuration (command-line flags take priority over environment variables):
     DERMAXRAI_WEIGHTS         weight files, separated by commas (default: the two final models in model/)
-    DERMAXRAI_DEVICE          auto, cpu, cuda or mps (default: auto = cuda if available, else cpu)
+    DERMAXRAI_DEVICE          auto, cpu, cuda or mps (default: auto = cuda, else mps, else cpu)
     DERMAXRAI_MAX_UPLOAD_MB   largest accepted image in MB (default: 15)
 
 Research model, not a medical diagnosis.
