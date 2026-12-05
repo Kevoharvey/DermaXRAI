@@ -1,6 +1,6 @@
 # DermaXRAI backend
 
-HTTP server between the Android app and the skin-disease model. The app sends a photo, the server runs the ConvNeXt model (`model/dermaxrai_predictor.py`) and answers with the most likely classes.
+HTTP server between the Android app and the skin-disease model. The app sends a photo, the server runs the ConvNeXt model (`model/dermaxrai_predictor.py`) and answers with the most likely classes and the generic medicines approved for the top class.
 
 Photos stay in memory for the request only. They are never written to disk, and the logs hold no image data and no prediction, as the app's privacy text promises.
 
@@ -59,11 +59,23 @@ curl -X POST "http://localhost:8000/predict?top_k=3" --data-binary @photo.jpg
   ],
   "models": ["convnext_base_22k_v1", "convnext_base_22k_cap16_v1"],
   "warnings": [],
-  "disclaimer": "Research model, not a medical diagnosis. Consult a dermatologist."
+  "disclaimer": "Research model, not a medical diagnosis. Consult a dermatologist.",
+  "medicines": {
+    "label": "basal cell carcinoma",
+    "items": [
+      {"generic_name": "Fluorouracil", "scope": "exact"},
+      {"generic_name": "Imiquimod", "scope": "exact"},
+      {"generic_name": "Sonidegib", "scope": "exact"},
+      {"generic_name": "Vismodegib", "scope": "exact"}
+    ],
+    "note": "",
+    "disclaimer": "Generic medicines approved for this condition in repoDB. General information, not a prescription: ask a doctor or pharmacist before using any medicine."
+  }
 }
 ```
 
 - `warnings` lists unknown weight files, and images whose colours could not be handled exactly as in training.
+- `medicines` is a lookup for the **top class only** in `medicine/disease_medicines.csv` (built by section 28 of the notebook; see `medicine/README.md`). `items` are ordered by `scope`: `exact` (approved for this disease), then `related`, then `broader` (approved for a wider group that includes it). `items` is empty for classes with no reliable medicine (for example rosacea, nevus), and `note` says why. `medicines` is `null` if the tables are missing. The tables have not been reviewed by a clinician yet.
 
 | Status | When |
 |---|---|
@@ -76,7 +88,7 @@ Error bodies look like `{"detail": "..."}`.
 
 ### `GET /health`
 
-Returns `status`, the loaded `models`, `device` and the 20 `classes`.
+Returns `status`, the loaded `models`, `device`, the 20 `classes` and `medicines_loaded`.
 
 ## Connect the Android app
 

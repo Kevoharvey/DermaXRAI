@@ -1,0 +1,53 @@
+label,repodb_indication,umls_id,scope,note
+acne,Acne Vulgaris,C0001144,exact,
+basal cell carcinoma,Basal cell carcinoma,C0007117,exact,
+basal cell carcinoma,Superficial basal cell carcinoma,C0862889,exact,A subtype of basal cell carcinoma
+bullous pemphigoid,,,none,No bullous pemphigoid indication in repoDB. Pemphigus is a different disease and is not used
+cellulitis,Erysipelas,C0014733,related,A superficial form of cellulitis
+cellulitis,Staphylococcal Skin Infections,C0038166,broader,Covers cellulitis and other bacterial skin infections
+cellulitis,Streptococcal infection of skin,C1274355,broader,Covers cellulitis and other bacterial skin infections
+cellulitis,"Skin Diseases, Bacterial",C0162627,broader,Covers cellulitis and other bacterial skin infections
+cellulitis,Infection of skin AND/OR subcutaneous tissue,C0178299,broader,Broad antibiotic label; includes hospital (intravenous) antibiotics
+eczema,Eczema,C0013595,exact,
+eczema,"Dermatitis, Atopic",C0011615,exact,Atopic eczema
+eczema,Nummular eczema,C0085656,exact,A subtype of eczema
+eczema,Contact Dermatitis,C0011616,related,Contact eczema; the 6-class dataset counts contact dermatitis as eczema
+eczema,Contact dermatitis due to Rhus diversiloba,C0263283,related,Contact dermatitis from poison oak
+folliculitis,Folliculitis,C0016436,exact,
+folliculitis,Furunculosis,C0016867,related,Boils: deeper infection of hair follicles
+herpes zoster,Herpes zoster disease,C0019360,exact,Eye-only forms (zoster keratitis) are not used
+impetigo,Impetigo,C0021099,exact,
+impetigo,Superficial bacterial infection of skin,C0342985,related,The label of retapamulin covers impetigo
+lichen planus,Lichen Planus,C0023646,exact,
+melanoma,melanoma,C0025202,exact,
+melanoma,"Malignant melanoma, metastatic",C0860594,exact,Melanoma that has spread
+molluscum contagiosum,,,none,No molluscum contagiosum indication in repoDB
+nevus,,,none,A benign mole usually needs no medicine; no indication in repoDB
+benign_nevus,,,none,A benign mole usually needs no medicine; no indication in repoDB
+pityriasis rosea,,,none,No pityriasis rosea indication in repoDB; it usually clears on its own
+psoriasis,Psoriasis,C0033860,exact,
+psoriasis,Chronic small plaque psoriasis,C0406317,exact,Plaque psoriasis
+psoriasis,Scalp psoriasis,C0406326,exact,Psoriasis of the scalp
+rosacea,,,none,"repoDB's Rosacea entries list eye drops and corticosteroids (an ocular-rosacea label), and corticosteroids can make skin rosacea worse. Usual rosacea medicines (metronidazole gel, azelaic acid, ivermectin cream) are missing, so no indication is used"
+scabies,Scabies <infestation>,C0036262,exact,
+seborrheic keratoses,,,none,No seborrheic keratosis indication in repoDB. Actinic keratosis is a different disease and is not used
+squamous cell carcinoma,Squamous cell carcinoma,C0007137,broader,"Not specific to the skin (bleomycin covers several squamous cell cancers). Squamous cell cancers of the lung, mouth, nose, pharynx and larynx are not used"
+urticaria,Urticaria,C0042109,exact,
+urticaria,Chronic idiopathic urticaria,C0578870,exact,Long-lasting urticaria
+urticaria,Allergic urticaria,C0149526,exact,
+vitiligo,Vitiligo,C0042900,exact,
+fungal_infection,Tinea,C0040247,exact,
+fungal_infection,Tinea corporis (disorder),C0040252,exact,
+fungal_infection,Tinea cruris,C1384589,exact,
+fungal_infection,Tinea Pedis,C0040259,exact,
+fungal_infection,Tinea Capitis,C0040250,exact,
+fungal_infection,Tinea barbae,C2349994,exact,
+fungal_infection,Tinea manus,C0153246,exact,
+fungal_infection,Tinea Versicolor,C0040262,exact,Pityriasis versicolor
+fungal_infection,Cutaneous Candidiasis,C0006846,exact,
+fungal_infection,Mucocutaneous candidiasis,C0006848,related,Candida infection of skin and mucous membranes
+fungal_infection,Onychomycosis,C0040261,exact,Fungal nail infection
+fungal_infection,Onychomycosis of fingernails,C1274469,exact,
+fungal_infection,Onychomycosis of toenails,C1274470,exact,
+fungal_infection,Onychomycosis due to Trichophyton rubrum,C0276754,exact,
+fungal_infection,Onychomycosis due to Trichophyton mentagrophytes,C0276755,exact,
