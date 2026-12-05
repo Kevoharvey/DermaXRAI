@@ -33,7 +33,7 @@ python backend/server.py --weights model/convnext_base_22k_fast_v1_model.pth mod
 | Option | Environment variable | Default |
 |---|---|---|
 | `--weights` | `DERMAXRAI_WEIGHTS` (comma-separated) | the two files above |
-| `--device` | `DERMAXRAI_DEVICE` | `auto` (CUDA if available, else CPU); `mps` for Apple GPUs |
+| `--device` | `DERMAXRAI_DEVICE` | `auto` (CUDA, else MPS on an Apple Silicon Mac, else CPU) |
 | `--max-upload-mb` | `DERMAXRAI_MAX_UPLOAD_MB` | 15 |
 | `--host`, `--port` | | `0.0.0.0`, `8000` |
 
