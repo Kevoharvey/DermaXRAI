@@ -19,6 +19,8 @@
 /model/reddit
 /model/twitter
 /model/validation_data
+# ConvNeXt image caches (notebook section 20).
+/model/dermaxrai_cache*/
 # Hand checks of the extra images from outside Derm1M (notebook sections 3a-3f). The images and the other tables
 # live outside the repository, in ~/DermaXRAI_extra_images.
 !/model/external_data/*_review.csv
