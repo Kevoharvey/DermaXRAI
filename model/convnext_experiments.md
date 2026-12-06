@@ -132,7 +132,7 @@ Everything is in `model/mainmodel.ipynb`; there are no separate training scripts
 | Cleaning and split (keep `seed = 42`, `split_reference_run = "dropout_040_run"`) | Sections 1 to 9 |
 | Data audit and fixes (`data_audit/data_audit_report.md`) | Section 10 |
 | Image cache, ConvNeXt models, training function | Sections 20 and 21 |
-| Every run in the table above, and the cleaned-data run | Section 22: `convnext_runs` lists each run's settings; put names in `runs_to_train` |
+| Every run in the table above, and the cleaned-data run | Section 22: `convnextRuns` lists each run's settings; put names in `runsToTrain` (section 2) |
 | Evaluation, ensembles, horizontal-flip TTA | Sections 23 and 24 |
 | Weight soup, knowledge distillation (results only; the code was removed to keep the notebook short and is in the git history) | Section 25 |
 | 5-fold cross-validation of one recipe (`cv_recipe`, `cv_data`); folds keep groups and near-duplicate clusters together and keep the last epoch | Section 27: results in `<cv_name>_summary.csv`, `<cv_name>_fold_scores.csv` and `<cv_name>_out_of_fold_predictions.csv` |
