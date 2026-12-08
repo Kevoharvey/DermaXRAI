@@ -36,7 +36,7 @@ The images are saved one folder per source and diagnosis:
               <source>_steps.csv     images per diagnosis after every step
               <source>_to_review.csv photos waiting for the hand check
               wikimedia_candidates.csv, openi_search_results.csv   saved searches (reused)
-              derm1m_hashes_256.csv, external_*hashes_256.csv      saved fingerprints (reused)
+              external_*hashes_256.csv                              saved fingerprints (reused; the Derm1M ones are in model/data_audit/)
               derm1m_copies.csv, external_steps.csv                made by section 10a
 ```
 
