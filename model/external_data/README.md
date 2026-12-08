@@ -84,6 +84,13 @@ The check asks: is it a clinical photo of human skin, in colour, with no panel t
 dermoscopy, a chart, an arrow-only close-up of another body part), that plausibly shows the diagnosis? It is **not** a
 dermatologist's confirmation of the diagnosis.
 
+Results so far: Open-i 221 of 481 figures kept; Wikimedia 250 of 1,262 photos kept. Most Wikimedia files that were
+dropped are not skin photos at all, because the search words also match other things ("BP" petrol stations for bullous
+pemphigoid, roof shingles and the Temple of Apollo Zoster for herpes zoster, barnacles for seborrheic keratoses, "MC"
+for molluscum contagiosum, roses and nudibranchs for rosacea, black-and-white "BW" photos for vitiligo). Wikimedia
+photos were also dropped when they were in black and white, drawings, several panels or before/after pairs, inside the
+mouth, after treatment, a different condition (for example chickenpox under herpes zoster) or a repeat of another photo.
+
 ## Removing copies of images we already have (section 10a)
 
 Derm1M already contains some of these photos (for example Atlas Dermatologico images with the "SFS" watermark, some of
