@@ -21,6 +21,13 @@ An AI-powered skincare application that uses Deep Learning to analyze skin image
 
 ---
 
+## 🗺️ Infograph
+<p align="center">
+  <img width="2560" height="1440" alt="image" src="https://github.com/user-attachments/assets/c936ce73-4cb7-4b72-bbaa-25ba6ee5b731" />
+</p>
+
+---
+
 ## 📌 About the Project
 
 **Derma-X-R{AI}** is an Android application project focused on analyzing skin images and providing users with information about potential skin conditions.
