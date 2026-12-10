@@ -23,7 +23,7 @@ The project has two separate timelines:
 
 | Step | Notebook section | Part | What happens |
 |---|---|---|---|
-| 1 | 1 | 4 | Libraries, paths, Hugging Face login (token kept out of git and deleted after use) |
+| 1 | 1 | 4 | Libraries, paths, Hugging Face login (browser sign-in, cached on this machine, nothing saved in the notebook or git; updated after `798a966`) |
 | 2 | 2 | 4 | Experiment settings: `seed = 42`, `fast_mode`, images per class, hyperparameters |
 | 3 | 3–5 | 4 | Download the gated Derm1M CSVs and images from Hugging Face at a fixed revision; check every image path |
 | 4 | 6–8 | 4 | Keep single-label images of the 20 chosen diseases; check that each file opens, measure it and fingerprint its pixels; drop exact duplicates and copies of the official validation images |

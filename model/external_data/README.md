@@ -24,8 +24,9 @@ externalImagesFolder = Path("~/DermaXRAI_extra_images").expanduser()
 - **`downloadExternalImages = False`:** the download sections print "Skipped"; section 10a uses whatever is already
   in `externalImagesFolder`.
 - **`useExternalImages = True`:** Swin-T and ResNet18 train on the extra photos too; the ConvNeXt cells use them in runs with
-  `data="plus_external"`. Compare `convnext_base_22k_external_v1` with `convnext_base_22k_v1` (same settings, without
-  them).
+  `data` ending in `plus_external`:
+  - `convnext_base_22k_cleandata_v2` and `convnext_base_22k_cleandata_noyt_v2` (trained by default).
+  - `convnext_base_22k_external_v1`; compare it with `convnext_base_22k_v1` (same settings, without them).
 - **Cross-validation (section 21):** `cvData = "cleaned_plus_external"` (the default) or `"plus_external"` adds the
   extra photos to every training fold; they are never held out. Cell 21.2 first checks that no extra photo is the same
   image or lesion as **any** Derm1M image (not only the validation images, as in section 10a), using
@@ -114,6 +115,15 @@ For Wikimedia and Open-i, only photos marked `keep = yes` in `<source>_review.cs
   (histology, dermoscopy, a chart, an arrow-only close-up of another body part), that plausibly shows the diagnosis?
 
 **Note:** the hand check is **not** a dermatologist's confirmation of the diagnosis.
+
+**Results so far:** Open-i 221 of 481 figures kept; Wikimedia 250 of 1,262 photos kept.
+
+- **Not skin at all:** most dropped Wikimedia files, because the search words also match other things ("BP" petrol
+  stations for bullous pemphigoid, roof shingles and the Temple of Apollo Zoster for herpes zoster, barnacles for
+  seborrheic keratoses, "MC" for molluscum contagiosum, roses and nudibranchs for rosacea, black-and-white "BW" photos
+  for vitiligo).
+- **Also dropped:** black-and-white photos, drawings, several panels or before/after pairs, inside the mouth, after
+  treatment, a different condition (for example chickenpox under herpes zoster) or a repeat of another photo.
 
 ---
 

@@ -4,7 +4,7 @@
 
 **The new step for image-diagnosing models.**
 
-<img src="https://custom-icon-badges.demolab.com/badge/Status-In%20Progress-yellow?logoColor=fff" alt="Status: In Progress">
+<img src="https://custom-icon-badges.demolab.com/badge/Status-Completed-brightgreen?logoColor=fff" alt="Status: Completed">
 <p align="center">
   <img src="https://custom-icon-badges.demolab.com/badge/Kotlin-7F52FF?logo=kotlin&logoColor=fff" alt="Kotlin" height="50">
   <img src="https://custom-icon-badges.demolab.com/badge/Android-3DDC84?logo=android&logoColor=fff" alt="Android" height="50">
