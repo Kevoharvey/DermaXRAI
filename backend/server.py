@@ -2,7 +2,7 @@
 
 The app sends one photo to `POST /predict` (the raw image bytes as the request body) and
 gets the most likely classes back as JSON, with the generic medicines approved for the top
-class (looked up in `medicine/`, built by section 28 of the notebook). The model code is
+class (looked up in `medicine/`, built by section 22 of the notebook). The model code is
 `model/dermaxrai_predictor.py`.
 
 Privacy: the app tells users their photo is analysed and never stored. The image is only
@@ -81,7 +81,7 @@ def display_name(label):
 
 
 def load_medicines(folder):
-    """Disease label -> generic medicines, from the tables built by notebook section 28.
+    """Disease label -> generic medicines, from the tables built by notebook section 22.
 
     Returns None (and the API answers `"medicines": null`) when the tables are missing.
     """

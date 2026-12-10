@@ -166,12 +166,23 @@ data audit), then the ConvNeXt cells.
 | Evaluation | Cell 17.2; cell 17.5 ranks every trained model on one view (`rankingView`, `rankingMetric`) |
 | Ensembles, horizontal-flip TTA | Section 18 (`ensembleRuns`, `ensembleCombinations`, `useFlip`) |
 | Weight soup, knowledge distillation | Section 19 (`runWeightSoup`, `runDistillation`; off by default) |
-| 5-fold cross-validation of one recipe (`cvRecipe`, `cvData`); folds keep groups and near-duplicate clusters together and keep the last epoch (`cvKeepEpoch = "last"`) | Section 21: results in `<cvName>_summary.csv`, `<cvName>_fold_scores.csv` and `<cvName>_out_of_fold_predictions.csv` |
+| 5-fold cross-validation of one recipe (`cvRecipe`, `cvData`); folds keep groups and near-duplicate clusters together and keep the last epoch (`cvKeepEpoch = "last"`). Default: `cvData = "cleaned_plus_external"` (`cvName = "cv5_convnext_base_22k_external"`), the cleaned data plus the extra images of section 10a in every training fold, never held out | Section 21: results in `<cvName>_summary.csv`, `<cvName>_fold_scores.csv` and `<cvName>_out_of_fold_predictions.csv` |
 | Trained by default (`runsToTrain`) | `convnext_base_22k_v1`, `convnext_base_22k_cap16_v1`, `convnext_base_22k_cleandata_v2` and `convnext_base_22k_cleandata_noyt_v2` (the two v2 runs: the current cleaning plus the checked extra images). `convnext_base_22k_cleandata_v1` was trained before the section 10.9 cleaning fixes and is out of date |
 | Not run yet | `convnextv2_base_22k_v1`, `*_noyt_v1`, `convnext_small_22k_*`, both v2 cleaned runs in cell 15.6; the cross-validation in section 21 (5 to 7 hours) |
 
 - **Environment used:** Windows, RTX 4050 Laptop 6 GB, Python 3.14.7, torch 2.11.0+cu128, timm 1.0.31.
 - **Time:** about 10 to 14 minutes per Base epoch.
+
+### Cross-validation with the extra images
+
+- **Choices:** `cvData = "plus_external"` (original data) or `"cleaned_plus_external"` (cleaned data) add the extra
+  images of section 10a to every training fold. They are never held out, so the scores are still on Derm1M images only.
+- **Needs:** `useExternalImages = True` and sections 3a–3e and 10a run first; otherwise the folds stop with "No extra images".
+- **Extra leak check (cell 21.2):** section 10a only compares the extra images with the validation images, but in
+  cross-validation every Derm1M image is held out once. So cell 21.2 compares every extra image with every Derm1M image
+  (the Swin-T features saved by section 10a) and stops if one is the same image or lesion (cosine similarity
+  ≥ `duplicateSimilarity`, 0.93). It also stops if those saved features are out of date (run section 10a again).
+- **New name:** the fold assignment is saved under `cvName`, so a different `cvData` needs a different `cvName`.
 
 ---
 

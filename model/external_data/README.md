@@ -26,6 +26,10 @@ externalImagesFolder = Path("~/DermaXRAI_extra_images").expanduser()
 - **`useExternalImages = True`:** Swin-T and ResNet18 train on the extra photos too; the ConvNeXt cells use them in runs with
   `data="plus_external"`. Compare `convnext_base_22k_external_v1` with `convnext_base_22k_v1` (same settings, without
   them).
+- **Cross-validation (section 21):** `cvData = "cleaned_plus_external"` (the default) or `"plus_external"` adds the
+  extra photos to every training fold; they are never held out. Cell 21.2 first checks that no extra photo is the same
+  image or lesion as **any** Derm1M image (not only the validation images, as in section 10a), using
+  `tables/derm1m_swin_features.npy` and `tables/external_swin_features.npy`, and stops if one is.
 
 ### Folder layout
 
@@ -153,7 +157,8 @@ Every image gets frozen ImageNet Swin-T features, and a photo is dropped when it
 
 - **Not applied:** the YouTube caption check.
 - **Saved:** every flag in `tables/external_audit_flags.csv`; the Derm1M features once, in
-  `tables/derm1m_swin_features.npy`.
+  `tables/derm1m_swin_features.npy`, and the extra photos' features in `tables/external_swin_features.npy` (with
+  `_files.csv` listing the image of every row). Section 21 reuses both for its leak check.
 
 ---
 

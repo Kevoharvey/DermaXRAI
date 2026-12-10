@@ -8,9 +8,10 @@ generic medicines for the top class. It is not a medical device; keep the "not a
 
 | Path | What |
 |---|---|
-| `model/mainmodel.ipynb` | **The whole ML pipeline in one notebook**: data cleaning, training, evaluation, medicine tables |
+| `model/mainmodel.ipynb` | **The whole ML pipeline in one notebook**: data cleaning, extra images, training, evaluation, medicine tables |
 | `model/dermaxrai_predictor.py` | Inference for the backend (ConvNeXt ensemble); must match the notebook's preprocessing |
 | `model/data_audit/` | `image_flags.csv` (audit flags reused by the notebook) and the audit report |
+| `model/external_data/` | README and hand checks for the extra training images from outside Derm1M (images live outside the repo) |
 | `model/*.md` | Experiment notes (`convnext_experiments.md` = current model and results) |
 | `backend/` | FastAPI server (`server.py`), tests (`test_server.py`) |
 | `android/DermaXRAI/` | Kotlin + Jetpack Compose app (package `com.codenytra.amme.dermaxrai`) |
@@ -35,38 +36,38 @@ Training deps beyond `requirements.txt`: `timm`, `scipy`, `opencv-python`, `seab
 
 ## The notebook (`model/mainmodel.ipynb`)
 
-Four parts, **section numbers 1–28 are referenced from `backend/`, `medicine/README.md` and `docs/`; keep them stable**
-(update those references if a section moves).
+Three parts, **section numbers 1–22 are referenced from `backend/`, `medicine/README.md` and `model/*.md`; keep them
+stable** (update those references if a section moves). `docs/` describes commit `798a966` and its old numbering (1–28).
 
-**One switch picks the model:** `model_name` in section 2 is `"convnext"`, `"swin_t"` or `"resnet18"`. All settings
-(including `runsToTrain`, the list of ConvNeXt runs to train, and `convnextCacheFolders`, `convnextPretrained`, `runCrossValidation`)
-live in that one cell. It sets `uses_part_2` / `uses_part_3`; every training or evaluation cell of the other part
-prints "Skipped", so "Run All" works for each choice. New action cells in Parts 2–3 must check these flags.
+**One switch picks the model:** `modelName` in section 2.1 is `"convnext"`, `"swin_t"` or `"resnet18"`. All settings
+(including `runsToTrain`, the list of ConvNeXt runs to train, `convnextCacheFolders`, `useExternalImages`, the `cv*`
+cross-validation settings and `runCrossValidation`) live in section 2 (2.1 the ones changed often, 2.2 the rest), each
+listed in a markdown table there. Part 2 cells check `modelName in ["resnet18", "swin_t"]` or `modelName == "convnext"`,
+so "Run All" works for each choice. New action cells in Part 2 must check `modelName` too.
 
 | Part | Sections | Notes |
 |---|---|---|
-| 1. Data | 1–11 | Always run. Reads CSVs, groups, cleans labels, checks images, keeps 20 classes, split, audit, per-epoch sampling |
-| 2. Swin-T / ResNet18 | 12–19 | Only when `model_name` is `swin_t` / `resnet18`. Refuses to overwrite an existing `run_name` |
-| 3. ConvNeXt | 20–27 | Only when `model_name` is `convnext`. Backend model = average of `convnext_base_22k_v1` + `convnext_base_22k_cap16_v1`; 27 = 5-fold CV (off unless `run_cross_validation = True`) |
-| 4. Medicines | 28 | Always runs, needs nothing else; rebuilds `medicine/disease_medicines.csv` and `disease_medicine_summary.csv` |
+| 1. Data | 1–11 | Always run. Reads CSVs, extra images from outside Derm1M (3a–3f, 10a; training only), groups, cleans labels, checks images, keeps 20 classes, split, audit, per-epoch sampling |
+| 2. Train and evaluate | 12–21 | Swin-T / ResNet18 cells run when `modelName` is `swin_t` / `resnet18` (refuse to overwrite an existing `runName`); ConvNeXt cells when it is `convnext`. Backend model = average of `convnext_base_22k_v1` + `convnext_base_22k_cap16_v1`; 21 = 5-fold CV (`runCrossValidation`; `cvData = "cleaned_plus_external"` adds the extra images to every training fold, after a leak check against all Derm1M images) |
+| 3. Medicines | 22 | Always runs, needs nothing else; rebuilds `medicine/disease_medicines.csv` and `disease_medicine_summary.csv` |
 
 Data pipeline invariants (do not break them):
 
 - The split is reused from `dropout_040_run_training.csv` / `_validation.csv` and verified column by column.
-  Cleaning changes that alter `data` make section 9 stop on purpose. Expected sizes: 45,972 images in the 20 classes
+  Cleaning changes that alter `df` make section 9 stop on purpose. Expected sizes: 45,972 images in the 20 classes
   → 36,777 train / 9,195 val → after the audit 32,966 train (incl. 2,061 recovered subtypes) / 7,007 clean val.
 - A **group** (YouTube video, PubMed article, IIYI/Reddit/Twitter post, textbook page) never spans train and val.
   Exact pixel copies (`pixel_hash`) and near-duplicate clusters (audit flags) never span them either.
-- `training_pool` and `full_validation_data` never change after section 9; Part 3 image caches are keyed on them.
-- Images are read only through `load_image` (EXIF rotation, ICC → sRGB, alpha on white). Part 3 pads to a square
+- `trainingPool` and `validationPool` never change after section 10.11; the ConvNeXt image caches are keyed on them.
+- Images are read only through `loadImage` (EXIF rotation, ICC → sRGB, alpha on white). ConvNeXt pads to a square
   with (124, 116, 104); `dermaxrai_predictor.py` must keep the same preprocessing.
 - Quote scores on the **"clean, max 5 per group"** validation view.
-- `fast_mode = True` trains on 300 images per class per epoch; set `False` for a real run.
+- `fastMode = True` trains on 300 images per class per epoch; set `False` for a real run.
 - ConvNeXt cache folders default to `model/dermaxrai_cache` (and `_288`); point them elsewhere if the disk is small.
 
 To check a refactor of Part 1, run sections 1–11 before and after and compare the resulting tables
-(`data`, `training_pool`, `full_validation_data`, `clean_training_pool`, `extra_training_rows`,
-`clean_validation_data`, `training_rows`); they must be identical.
+(`df`, `trainingPool`, `validationPool`, `cleanTrainingPool`, `subtypeRows`, `externalRows`, `cleanValidation`,
+`trainingRows`); they must be identical.
 
 ## Code style
 
