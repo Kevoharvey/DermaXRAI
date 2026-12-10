@@ -28,9 +28,10 @@ MainActivity bottom bar (Part 8)
 
 - **`isLight = derma.border == Color.Transparent`.** The light colour set has no card borders, so a transparent
   border means the light theme is active. Several components read the theme this way instead of asking for it.
-- **Callbacks passed in from outside (state hoisting).** A screen takes `onXClick` parameters instead of deciding
-  itself what a click does. `MainActivity` passes empty lambdas `{ }` for almost all of them (Part 8), so most
-  buttons on these screens do nothing yet.
+- **Callbacks passed in from outside (state hoisting).**
+  - A screen takes `onXClick` parameters instead of deciding itself what a click does.
+  - `MainActivity` passes empty lambdas `{ }` for almost all of them (Part 8), so most buttons on these screens do
+    nothing yet.
 
 ---
 
@@ -109,12 +110,14 @@ fun HomeScreen(
 ```
 
 
-- **Explanation:** Three callbacks (scan, details, routine) and `contentPadding`. The column scrolls, has 16 dp side
-  margins, and adds the bottom bar's height plus 12 dp at the bottom so the last card is not hidden behind the
-  floating bar.
-- **Interaction:** `MainActivity` shows it for `AppDestinations.HOME` and passes `{ }` for all three callbacks. So the
-  big "Scan your skin now" button, "View full details" and both routine cards do nothing. Scanning is only reachable
-  through the centre button of the bottom bar.
+- **Explanation:**
+  - Three callbacks (scan, details, routine) and `contentPadding`.
+  - The column scrolls and has 16 dp side margins.
+  - At the bottom it adds the bottom bar's height plus 12 dp, so the last card is not hidden behind the floating bar.
+- **Interaction:**
+  - `MainActivity` shows it for `AppDestinations.HOME` and passes `{ }` for all three callbacks.
+  - So the big "Scan your skin now" button, "View full details" and both routine cards do nothing.
+  - Scanning is only reachable through the centre button of the bottom bar.
 
 ## File: `…/home/components/WelcomeHeader.kt`
 
@@ -400,9 +403,10 @@ fun ScanHeroCard(onScanClick: () -> Unit) {
 ```
 
 
-- **Explanation:** A 52 dp pill with a horizontal gradient, an icon, the label and an arrow. `clickable(role =
-  Role.Button)` tells accessibility services it is a button. The icon has a content description ("Scan") for screen
-  readers.
+- **Explanation:**
+  - A 52 dp pill with a horizontal gradient, an icon, the label and an arrow.
+  - `clickable(role = Role.Button)` tells accessibility services it is a button.
+  - The icon has a content description ("Scan") for screen readers.
 - **Interaction:** Calls `onScanClick`, which is `{ }` from `MainActivity`, so the button does nothing. Making it
   open `CameraActivity`, as the bottom bar does, would be a one-line change in `MainActivity`.
 
@@ -843,9 +847,11 @@ fun IndicatorRow(indicator: SkinIndicator) {
 ```
 
 
-- **How it works:** A 9 dp grey track with a coloured bar inside, `fillMaxWidth(percent / 100f)` wide. The Arabic
-  comment means "the bar fills from the start of the layout direction (the right, in Arabic) automatically":
-  Compose mirrors `Row` and `Box` layouts in right-to-left languages.
+- **How it works:**
+  - A 9 dp grey track with a coloured bar inside, `fillMaxWidth(percent / 100f)` wide.
+  - The Arabic comment means "the bar fills from the start of the layout direction (the right, in Arabic)
+    automatically".
+  - Compose mirrors `Row` and `Box` layouts in right-to-left languages.
 - **Example:** At 78%, the bar covers 78% of the track width.
 
 ## File: `…/home/components/QuickRoutineSection.kt`
@@ -982,9 +988,11 @@ fun RowScope.RoutineCard(
 ```
 
 
-- **How it works:** `RowScope.RoutineCard` is an *extension* on `RowScope`. That gives the function access to
-  `Modifier.weight(1f)`, which exists only inside a `Row`, so the two cards split the width equally. Each card is
-  160 dp tall. The top row holds the routine icon and a smaller status icon.
+- **How it works:**
+  - `RowScope.RoutineCard` is an *extension* on `RowScope`. That gives it `Modifier.weight(1f)`, which exists only
+    inside a `Row`, so the two cards split the width equally.
+  - Each card is 160 dp tall.
+  - The top row holds the routine icon and a smaller status icon.
 
 ### 4. Lines 112–149 — `RoutineCard`: text and chip
 
@@ -1272,10 +1280,11 @@ class OnboardingActivity : ComponentActivity() {
 ```
 
 
-- **How it works:** If `isOnboardingDone` (Part 8, `OnboardingUtiles.kt`, a SharedPreferences flag) is true, it opens
-  `MainActivity` and closes itself straight away, so returning users never see the pages. Otherwise it shows
-  `OnboardingScreen`. Finishing saves the flag, opens `MainActivity` and closes the onboarding, so Back does not
-  return to it.
+- **How it works:**
+  - **Returning users:** if `isOnboardingDone` (Part 8, `OnboardingUtiles.kt`, a SharedPreferences flag) is true, it
+    opens `MainActivity` and closes itself straight away, so they never see the pages.
+  - **First run:** shows `OnboardingScreen`.
+  - **Finishing:** saves the flag, opens `MainActivity` and closes the onboarding, so Back does not return to it.
 - **Example:** First launch → pages; every later launch → home tab directly.
 
 ### 4. Lines 90–100 — Section comment and KDoc
@@ -1295,10 +1304,12 @@ class OnboardingActivity : ComponentActivity() {
 ```
 
 
-- **Explanation (translated):** "The onboarding screen (3 pages). `onFinish` is called when the user presses 'Start
-  now' (after the acknowledgement on the last page). `onSkip` is called on 'Skip'. `logo`: the app icon (optional,
-  otherwise a temporary letter D). `wordmark`: the DERMA-X-R{AI} logo image on the first page (optional).
-  `scanImage`: the picture in the middle of the first page's hero (optional)."
+- **Explanation (translated):** "The onboarding screen (3 pages)."
+  - `onFinish`: called when the user presses "Start now" (after the acknowledgement on the last page).
+  - `onSkip`: called on "Skip".
+  - `logo`: the app icon (optional, otherwise a temporary letter D).
+  - `wordmark`: the DERMA-X-R{AI} logo image on the first page (optional).
+  - `scanImage`: the picture in the middle of the first page's hero (optional).
 - **Note:** The function has no `logo` or `wordmark` parameters; the KDoc describes an earlier version.
 
 ### 5. Lines 101–115 — `OnboardingScreen`: parameters and state
@@ -1322,12 +1333,15 @@ fun OnboardingScreen(
 ```
 
 
-- **Explanation:** `rememberPagerState` holds the current page. `rememberCoroutineScope` gives a scope for the page
-  animation. `acknowledged` (the checkbox on page 3) uses `rememberSaveable`, so it survives a screen rotation. Page
-  0 has 16 dp side margins and the others 20 dp.
-- **Note:** `onSkip` defaults to `onFinish`. The activity does not pass `onSkip`, so **Skip completes onboarding
-  without the disclaimer acknowledgement** that the Start button requires. `scanImage` is never passed either, so
-  page 1 always shows the fallback icon.
+- **Explanation:**
+  - `rememberPagerState` holds the current page.
+  - `rememberCoroutineScope` gives a scope for the page animation.
+  - `acknowledged` (the checkbox on page 3) uses `rememberSaveable`, so it survives a screen rotation.
+  - Page 0 has 16 dp side margins; the others 20 dp.
+- **Note:**
+  - `onSkip` defaults to `onFinish`, and the activity does not pass `onSkip`. So **Skip completes onboarding without
+    the disclaimer acknowledgement** that the Start button requires.
+  - `scanImage` is never passed either, so page 1 always shows the fallback icon.
 
 ### 6. Lines 117–140 — Top bar: logo
 
@@ -1480,9 +1494,10 @@ private fun OnboardingDarkPreview() {
 ```
 
 
-- **Explanation:** Light and dark previews at 390 × 800 dp with `locale = "ar"`. The project has no Arabic strings,
-  so the previews show a right-to-left layout with English text. Both previews look the same because
-  `DermaXRAITheme` ignores its `darkTheme` argument (Part 8).
+- **Explanation:**
+  - Light and dark previews at 390 × 800 dp with `locale = "ar"`.
+  - The project has no Arabic strings, so the previews show a right-to-left layout with English text.
+  - Both previews look the same, because `DermaXRAITheme` ignores its `darkTheme` argument (Part 8).
 
 ## File: `…/onboarding/components/Shared.kt`
 
@@ -1579,9 +1594,11 @@ fun ScaledIllustration(
 
 - **Explanation (comment translated):** "Draws the illustration at the design size (350 dp) and shrinks or enlarges it
   to the screen width."
-- **How it works:** `BoxWithConstraints` reports the available width. `scale = maxWidth / designWidth`. The outer box
-  reserves `designHeight × scale` of height. The inner box is forced to the exact design size (`requiredSize`) and
-  then visually scaled with `graphicsLayer`, so the hand-placed coordinates in the canvases stay valid on any screen.
+- **How it works:**
+  - `BoxWithConstraints` reports the available width; `scale = maxWidth / designWidth`.
+  - The outer box reserves `designHeight × scale` of height.
+  - The inner box is forced to the exact design size (`requiredSize`) and then visually scaled with `graphicsLayer`.
+  - So the hand-placed coordinates in the canvases stay valid on any screen.
 - **Example:** On a 320 dp wide column, scale = 320 / 350 ≈ 0.914, and a 262 dp illustration takes ≈ 240 dp.
 
 ### 3. Lines 79–93 — `SkipPill`
@@ -1847,9 +1864,11 @@ fun CtaButton(
 ```
 
 
-- **Explanation:** The gradient call-to-action button: a coloured glow shadow, a pill shape, a horizontal gradient
-  and a click handler that respects `enabled`. With `spaced = true` the content spreads to both ends (used by
-  Start, which has an icon and text on one side and an arrow on the other).
+- **Explanation:** the gradient call-to-action button:
+  - a coloured glow shadow, a pill shape, a horizontal gradient;
+  - a click handler that respects `enabled`;
+  - with `spaced = true` the content spreads to both ends (used by Start, which has an icon and text on one side and
+    an arrow on the other).
 
 ### 11. Lines 289–309 — `PagerDots`
 
@@ -3203,9 +3222,11 @@ fun RoutineScreen(
 
 - **Explanation:** The reminder card, a button whose label matches the tab ("Log morning routine as done"), and a
   centred note: "Consistent use improves skin response by 42% over 28 days".
-- **Note:** The reminder switch only changes the `reminderEnabled` state: the app has no notification, alarm or
-  WorkManager code, and the manifest does not request the notification permission. The log button calls an empty
-  callback, so nothing is recorded. The 42% figure has no source.
+- **Note:**
+  - The reminder switch only changes the `reminderEnabled` state. The app has no notification, alarm or WorkManager
+    code, and the manifest does not request the notification permission.
+  - The log button calls an empty callback, so nothing is recorded.
+  - The 42% figure has no source.
 
 ### 8. Lines 204–240 — `StatusRow`
 
@@ -3441,9 +3462,10 @@ private fun IngredientsCard() {
 ```
 
 
-- **How it works:** A header row ("Recommended active ingredients" and "High match" in green) and a `FlowRow` of
-  green chips. `FlowRow` (an experimental layout, hence `@OptIn(ExperimentalLayoutApi::class)`) puts chips side by
-  side and wraps to a new line when the row is full.
+- **How it works:**
+  - A header row: "Recommended active ingredients" and "High match" in green.
+  - A `FlowRow` of green chips: it puts chips side by side and wraps to a new line when the row is full.
+  - `FlowRow` is an experimental layout, hence `@OptIn(ExperimentalLayoutApi::class)`.
 
 ### 13. Lines 403–438 — `LogButton`
 
@@ -3825,9 +3847,10 @@ fun StepCard(step: RoutineStep, onActionClick: () -> Unit) {
 ```
 
 
-- **How it works:** The label uses a format string with two arguments: `"Step %1$d • %2$s"` filled with the number and
-  the translated category, for example "Step 2 • Targeted treatment". The Arabic comment means "the step + the
-  meta"; the meta item sits at the other end of the same row.
+- **How it works:**
+  - The label uses a format string with two arguments, `"Step %1$d • %2$s"`, filled with the number and the
+    translated category, for example "Step 2 • Targeted treatment".
+  - The Arabic comment means "the step + the meta"; the meta item sits at the other end of the same row.
 
 ### 4. Lines 99–133 — Divider and footer
 
@@ -3870,9 +3893,11 @@ fun StepCard(step: RoutineStep, onActionClick: () -> Unit) {
 ```
 
 
-- **Explanation:** A divider, the footer icon and text (green icon when `footerPositive`), and the action text
-  ("Usage details", "AI note", "Compatibility check", "Morning only"), which is clickable and calls
-  `onActionClick(step.number)`. Those callbacks are empty, so the actions do nothing.
+- **Explanation:**
+  - A divider, then the footer icon and text (green icon when `footerPositive`).
+  - The action text ("Usage details", "AI note", "Compatibility check", "Morning only") is clickable and calls
+    `onActionClick(step.number)`.
+  - Those callbacks are empty, so the actions do nothing.
 
 ### 5. Lines 137–155 — `StepsHeader`
 
@@ -3946,9 +3971,10 @@ fun StepMetaView(meta: StepMeta) {
 ```
 
 
-- **How it works:** A `when` over the sealed `StepMeta`. Because the type is sealed, the compiler knows these are the
-  only two cases, so no `else` branch is needed. `Label` draws an icon and text; `Tag` draws bold text in an outlined
-  box.
+- **How it works:**
+  - A `when` over the sealed `StepMeta`. Because the type is sealed, the compiler knows these are the only two cases,
+    so no `else` branch is needed.
+  - `Label` draws an icon and text; `Tag` draws bold text in an outlined box.
 
 ### 7. Lines 197–214 — `EveningPlaceholder`
 
@@ -4079,9 +4105,10 @@ class SettingsActivity : ComponentActivity() {
 ```
 
 
-- **How it works:** Takes the app-wide `ThemeViewModel` from `DermaApp.instance` (Part 8), so a theme change here also
-  changes `MainActivity`. Checks the camera permission once; `remember(context)` keeps the answer for as long as
-  the screen is shown.
+- **How it works:**
+  - Takes the app-wide `ThemeViewModel` from `DermaApp.instance` (Part 8), so a theme change here also changes
+    `MainActivity`.
+  - Checks the camera permission once; `remember(context)` keeps the answer while the screen is shown.
 - **Note:** Because the check is remembered, the switch does not update after the user changes the permission in the
   system settings and comes back; the activity has to be reopened.
 
@@ -4155,10 +4182,11 @@ class SettingsActivity : ComponentActivity() {
 ```
 
 
-- **Explanation:** Passes the current theme and `vm.updateThemeMode`, which saves the choice (Part 8,
-  `ThemePreferences`). Language is fixed to English and its callback is empty. Toggling the camera switch opens the
-  system's app-details page (`ACTION_APPLICATION_DETAILS_SETTINGS` for this package), because an app cannot grant or
-  revoke its own permissions.
+- **Explanation:**
+  - **Theme:** passes the current theme and `vm.updateThemeMode`, which saves the choice (Part 8, `ThemePreferences`).
+  - **Language:** fixed to English; its callback is empty.
+  - **Camera switch:** opens the system's app-details page (`ACTION_APPLICATION_DETAILS_SETTINGS` for this package),
+    because an app cannot grant or revoke its own permissions.
 
 ### 5. Line 140 — `AppLanguage`
 
@@ -4354,14 +4382,16 @@ private fun PrivacyGuaranteeCard() {
 ```
 
 
-- **Explanation:** Comment: "the lock square". The card reads "Absolute privacy guarantee", a "No storage" badge, and:
-  the face image "is sent encrypted for cloud analysis and deleted immediately … Only the mathematical interpretation
-  maps (XRAI Vectors) are kept locally on your phone."
-- **Note:** These claims go beyond the code. Encryption in transit depends entirely on `API_BASE_URL`: the default
-  is `http://10.0.2.2:8000`, which debug builds allow and release builds refuse (`network_security_config.xml`,
-  Part 11), so a release build works only with an `https://` address, and then the photo is encrypted by TLS, not by
-  the app. The backend does not store the photo, but the phone keeps it in its cache. No XRAI vectors exist or are
-  stored.
+- **Explanation:** comment: "the lock square". The card shows:
+  - "Absolute privacy guarantee" and a "No storage" badge;
+  - the face image "is sent encrypted for cloud analysis and deleted immediately … Only the mathematical
+    interpretation maps (XRAI Vectors) are kept locally on your phone."
+- **Note:** these claims go beyond the code.
+  - **Encryption** depends entirely on `API_BASE_URL`. The default is `http://10.0.2.2:8000`, which debug builds allow
+    and release builds refuse (`network_security_config.xml`, Part 11).
+  - So a release build works only with an `https://` address, and then TLS encrypts the photo, not the app.
+  - **Storage:** the backend does not store the photo, but the phone keeps it in its cache.
+  - **XRAI vectors:** none exist or are stored.
 
 ### 12. Lines 287–317 — E2EE strip
 
@@ -4601,9 +4631,10 @@ private val teamMembers = listOf(
 ```
 
 
-- **Explanation:** Six entries named "Member 1" … "Member 6" with role "Role" and example links
-  (`linkedin.com/in/username`, `github.com/username`, `example.com`). The `TODO` says to replace them with the real
-  team.
+- **Explanation:**
+  - Six entries named "Member 1" … "Member 6" with role "Role".
+  - Example links: `linkedin.com/in/username`, `github.com/username`, `example.com`.
+  - The `TODO` says to replace them with the real team.
 - **Note:** As shipped, the About page shows placeholder people whose buttons open placeholder sites.
 
 ### 4. Lines 102–116 — `AboutActivity`
@@ -4757,10 +4788,11 @@ fun AboutScreen(modifier: Modifier = Modifier) {
 ```
 
 
-- **How it works:** The comment explains why it is not a `LazyVerticalGrid`: a lazy grid cannot sit inside a
-  `verticalScroll` column. Instead `chunked(2)` splits the list into pairs, and each pair becomes a `Row` of two
-  equal-weight cards. `height(IntrinsicSize.Min)` plus `fillMaxHeight()` makes both cards in a row as tall as the
-  taller one. With an odd count, a `Spacer` keeps the last card at half width.
+- **How it works:**
+  - **Why not `LazyVerticalGrid`:** a lazy grid cannot sit inside a `verticalScroll` column (as the comment explains).
+  - `chunked(2)` splits the list into pairs; each pair becomes a `Row` of two equal-weight cards.
+  - `height(IntrinsicSize.Min)` plus `fillMaxHeight()` makes both cards in a row as tall as the taller one.
+  - With an odd count, a `Spacer` keeps the last card at half width.
 - **Example:** 6 members → 3 rows of 2; 5 members → 2 rows of 2 and a last row of 1 card plus a spacer.
 
 ### 9. Lines 217–231 — Footer
@@ -5315,9 +5347,10 @@ fun MedicalDisclaimerCard() {
 ```
 
 
-- **Explanation:** "Explicit medical disclaimer": DermaXRAI "is a smart skin-care assistant, not a licensed medical
-  diagnosis tool" and the information is for education and self-care tracking only. The text is indented 28 dp to
-  line up with the title after the icon.
+- **Explanation:** "Explicit medical disclaimer":
+  - DermaXRAI "is a smart skin-care assistant, not a licensed medical diagnosis tool";
+  - the information is for education and self-care tracking only.
+  - The text is indented 28 dp to line up with the title after the icon.
 - **Interaction:** Shown only on the About page.
 
 ## File: `…/settings/components/SettingRow.kt`

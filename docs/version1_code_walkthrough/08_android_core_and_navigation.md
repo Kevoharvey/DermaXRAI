@@ -179,9 +179,11 @@ class MainActivity : ComponentActivity() {
 ```
 
 
-- **How it works:** `ComponentActivity` is the base activity for Compose. `enableEdgeToEdge()` draws the app behind
-  the status and navigation bars (the `Scaffold` padding keeps content clear of them). `setContent { … }` replaces
-  XML layouts with a composable tree wrapped in the app theme.
+- **How it works:**
+  - `ComponentActivity` is the base activity for Compose.
+  - `enableEdgeToEdge()` draws the app behind the status and navigation bars; the `Scaffold` padding keeps content
+    clear of them.
+  - `setContent { … }` replaces XML layouts with a composable tree wrapped in the app theme.
 
 ### 3. Lines 60–65 — `DermaXRAIApp`: annotations and state
 
@@ -195,10 +197,11 @@ fun DermaXRAIApp() {
 ```
 
 
-- **How it works:** `@OptIn(ExperimentalMaterial3Api::class)` allows `TopAppBar`, which Material 3 marks as
-  experimental. `@PreviewScreenSizes` shows the composable in Android Studio on several screen sizes.
-  `currentDestination` is the selected tab, kept across rotation. `LocalContext.current` is the activity, needed to
-  start other activities.
+- **How it works:**
+  - `@OptIn(ExperimentalMaterial3Api::class)` allows `TopAppBar`, which Material 3 marks as experimental.
+  - `@PreviewScreenSizes` shows the composable in Android Studio on several screen sizes.
+  - `currentDestination` is the selected tab, kept across rotation.
+  - `LocalContext.current` is the activity, needed to start other activities.
 
 ### 4. Lines 67–88 — Top bar: logo and tab name
 
@@ -229,9 +232,10 @@ fun DermaXRAIApp() {
 
 
 - **Explanation:** Shows the `banner` image 40 dp high and, under it, "Home" or "Skin" from `strings.xml`.
-- **How it works:** `when (currentDestination)` is Kotlin's switch expression; because `AppDestinations` is an
-  enum, the compiler checks that every case is handled. `dermaType(12, 12, FontWeight.Medium)` is the app's text
-  style helper (below).
+- **How it works:**
+  - `when (currentDestination)` is Kotlin's switch expression. Because `AppDestinations` is an enum, the compiler
+    checks that every case is handled.
+  - `dermaType(12, 12, FontWeight.Medium)` is the app's text style helper (below).
 
 ### 5. Lines 89–105 — Top bar: settings button
 
@@ -296,9 +300,11 @@ fun DermaXRAIApp() {
 ```
 
 
-- **How it works:** `Scaffold` passes `innerPadding`, the space taken by the bars. The top part is applied as padding;
-  the bottom part is passed to the screens as `contentPadding` so their scrolling lists can run under the bar and
-  still end above it.
+- **How it works:**
+  - `Scaffold` passes `innerPadding`, the space taken by the bars.
+  - The top part is applied as padding.
+  - The bottom part is passed to the screens as `contentPadding`, so their scrolling lists can run under the bar and
+    still end above it.
 
 ### 8. Lines 130–151 — Showing the selected tab
 
@@ -329,8 +335,8 @@ fun DermaXRAIApp() {
 
 
 - **Explanation:** `HomeScreen` or `RoutineScreen`, each filling the remaining height (`weight(1f)`).
-- **Note:** The callbacks (`onScanClick`, `onDetailsClick`, `onRoutineClick`, `onLogRoutineClick`,
-  `onStepActionClick`, `onTimeClick`) are all empty `{ }`, so those buttons do nothing yet. Only the bottom bar's
+- **Note:** the callbacks `onScanClick`, `onDetailsClick`, `onRoutineClick`, `onLogRoutineClick`,
+  `onStepActionClick` and `onTimeClick` are all empty `{ }`, so those buttons do nothing yet. Only the bottom bar's
   scan button starts a scan.
 
 ---
@@ -366,9 +372,11 @@ sealed interface StepMeta {
 ```
 
 
-- **How it works:** A `sealed interface` has a fixed set of implementations known at compile time, so a `when`
-  over it can be exhaustive. A step shows either a `Label` (icon, text, optionally styled as positive) or a `Tag`
-  (text in a bordered box, such as "SPF 50").
+- **How it works:**
+  - A `sealed interface` has a fixed set of implementations known at compile time, so a `when` over it can be
+    exhaustive.
+  - A step shows either a `Label` (icon, text, optionally styled as positive) or a `Tag` (text in a bordered box, such
+    as "SPF 50").
 - **Why:** Stores string IDs, not strings, so the text follows the device language.
 
 ### 3. Lines 16–27 — `RoutineStep`
@@ -693,9 +701,10 @@ fun CradleBottomBar(
 ```
 
 
-- **How it works:** The notch radius is half the 56 dp button plus an 8 dp margin. `remember(cradleMargin)` creates
-  the shape once and again only if the margin changes. The tabs are split in two halves around the button; with two
-  tabs, one goes on each side.
+- **How it works:**
+  - The notch radius is half the 56 dp button plus an 8 dp margin.
+  - `remember(cradleMargin)` creates the shape once, and again only if the margin changes.
+  - The tabs are split into two halves around the button; with two tabs, one goes on each side.
 
 ### 3. Lines 56–66 — The bar surface
 
@@ -819,9 +828,10 @@ private class FabCradleShape(
 ```
 
 
-- **How it works:** A custom `Shape` builds an outline from paths: a rectangle the size of the bar minus
-  (`PathOperation.Difference`) a circle centred on the bar's top edge. The result is the bar with a round bite out of
-  the middle.
+- **How it works:**
+  - A custom `Shape` builds an outline from paths: a rectangle the size of the bar minus (`PathOperation.Difference`)
+    a circle centred on the bar's top edge.
+  - The result is the bar with a round bite out of the middle.
 
 ---
 
@@ -985,9 +995,11 @@ private val LightColorScheme = lightColorScheme(
 ```
 
 
-- **Explanation:** Material 3 roles: `primary` (the scan button and selected tab, a cocoa brown), `on…` colours for
-  text on top of each colour, containers, `surface` (top bar), `surfaceContainer` (bottom bar), error colours and
-  outlines. Comments: "FAB + home tab", "TopAppBar", "unselected navigation text/icons", "BottomBar".
+- **Explanation:** Material 3 roles:
+  - `primary`: the scan button and selected tab (a cocoa brown);
+  - `on…` colours: text on top of each colour;
+  - containers, `surface` (top bar), `surfaceContainer` (bottom bar), error colours and outlines.
+  - Comments: "FAB + home tab", "TopAppBar", "unselected navigation text/icons", "BottomBar".
 
 ### 4. Lines 70–113 — Dark Material colour scheme
 
@@ -1140,14 +1152,21 @@ class DermaColors(
 ```
 
 
-- **Explanation:** About 70 named colours that Material's roles do not cover, grouped by comments: texts, icons,
-  surfaces, hero, scan button, skin indicators, routine page, settings page, onboarding, camera and result.
-  `@Immutable` tells Compose the object never changes, so it can skip work.
-- **Translations of the comments:** large headings, the skin-type value and the "view details" text; secondary text
-  inside cards; small chip text and the status dot; transparent in light (border); transparent in dark (shadow); text
-  and icons of actions and chips (`#FFB59A` in dark); high compatibility, excellent response and ingredients (green);
-  border of the SPF tag; glow of the log button; the shield circle (`5E2817` in light, `A85A3C` in dark); the lock
-  tile; circles of the permission icons; circle of the header icon; the E2EE (end-to-end encryption) row.
+- **Explanation:**
+  - About 70 named colours that Material's roles do not cover.
+  - Grouped by comments: texts, icons, surfaces, hero, scan button, skin indicators, routine page, settings page,
+    onboarding, camera and result.
+  - `@Immutable` tells Compose the object never changes, so it can skip work.
+- **Translations of the comments:**
+  - large headings, the skin-type value and the "view details" text;
+  - secondary text inside cards; small chip text and the status dot;
+  - transparent in light (border); transparent in dark (shadow);
+  - text and icons of actions and chips (`#FFB59A` in dark);
+  - high compatibility, excellent response and ingredients (green);
+  - border of the SPF tag; glow of the log button;
+  - the shield circle (`5E2817` in light, `A85A3C` in dark); the lock tile;
+  - circles of the permission icons; circle of the header icon;
+  - the E2EE (end-to-end encryption) row.
 
 ### 7. Lines 201–268 — Light values
 
@@ -1313,9 +1332,10 @@ val MaterialTheme.derma: DermaColors
 ```
 
 
-- **How it works:** A `CompositionLocal` passes a value down the UI tree without passing it as a parameter.
-  `staticCompositionLocalOf` suits values that rarely change. The extension property lets any composable write
-  `MaterialTheme.derma.card`.
+- **How it works:**
+  - A `CompositionLocal` passes a value down the UI tree without passing it as a parameter.
+  - `staticCompositionLocalOf` suits values that rarely change.
+  - The extension property lets any composable write `MaterialTheme.derma.card`.
 
 ### 10. Lines 346–360 — `DermaXRAITheme`: choosing light or dark
 
@@ -1340,9 +1360,10 @@ fun DermaXRAITheme(
 
 - **How it works:** Reads the mode from the shared `ThemeViewModel`; `SYSTEM` follows the phone's setting. Because
   the mode is Compose state, changing it in Settings recolours every open screen.
-- **Note:** The local `val darkTheme` hides the `darkTheme` parameter, which is therefore ignored. The previews that
-  call `DermaXRAITheme(darkTheme = true)` show the saved or system theme instead. The function also needs
-  `DermaApp.instance`, which is not set in Android Studio's preview.
+- **Note:**
+  - The local `val darkTheme` hides the `darkTheme` parameter, which is therefore ignored.
+  - So previews that call `DermaXRAITheme(darkTheme = true)` show the saved or system theme instead.
+  - The function also needs `DermaApp.instance`, which is not set in Android Studio's preview.
 
 ### 11. Lines 362–370 — Choosing the colour scheme
 

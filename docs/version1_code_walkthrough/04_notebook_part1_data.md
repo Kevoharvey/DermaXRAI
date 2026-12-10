@@ -41,9 +41,10 @@ from concurrent.futures import ThreadPoolExecutor
 ```
 
 
-- **Explanation:** `io` (bytes as files), `re` (regular expressions), `math`, `time`, `random` (seeding),
-  `hashlib` (pixel fingerprints), `traceback` (printing errors during training), `Path` (file paths) and
-  `ThreadPoolExecutor` (reading images in parallel threads).
+- **Explanation:**
+  - `io` (bytes as files), `re` (regular expressions), `math`, `time`, `random` (seeding);
+  - `hashlib` (pixel fingerprints), `traceback` (printing errors during training);
+  - `Path` (file paths), `ThreadPoolExecutor` (reading images in parallel threads).
 
 ### 2. Cell 2, lines 11–17 — Data and image libraries
 
@@ -91,9 +92,12 @@ from torchvision.models import resnet18, ResNet18_Weights, swin_t, Swin_T_Weight
 ```
 
 
-- **Explanation:** `torch` and `nn` (layers and losses); `Dataset`, `DataLoader` and `WeightedRandomSampler`
-  (batching and balanced sampling); `transforms` (image augmentation); and three torchvision architectures with their
-  ImageNet weights. `convnext_tiny` is imported but the ConvNeXt models in Part 3 come from `timm` instead.
+- **Explanation:**
+  - `torch` and `nn`: layers and losses.
+  - `Dataset`, `DataLoader`, `WeightedRandomSampler`: batching and balanced sampling.
+  - `transforms`: image augmentation.
+  - Three torchvision architectures with their ImageNet weights. `convnext_tiny` is imported, but the ConvNeXt models
+    in Part 3 come from `timm` instead.
 
 ## Optional: log in to Hugging Face (cells 3–4)
 
@@ -127,9 +131,11 @@ if login_to_hugging_face:
 ```
 
 
-- **How it works:** `getpass` reads text without showing it on screen. `login(token=…)` stores the token in the
-  Hugging Face cache on this machine; `add_to_git_credential=False` keeps it out of Git's credential store. The
-  `finally` block deletes the variable even if the login fails, so the token does not stay in the notebook's memory.
+- **How it works:**
+  - `getpass` reads text without showing it on screen.
+  - `login(token=…)` stores the token in the Hugging Face cache on this machine; `add_to_git_credential=False` keeps it
+    out of Git's credential store.
+  - The `finally` block deletes the variable even if the login fails, so the token does not stay in memory.
 - **Why:** Derm1M is a *gated* dataset: downloads need an account that accepted its terms.
 
 ## Section 2. Choose the experiment (cells 5–6)
@@ -153,10 +159,13 @@ resume_training = False  # Set True to continue from this run's best saved check
 ```
 
 
-- **Explanation:** `model_name` picks the Part 2 architecture. `balanced_sampling` and
-  `adjust_for_class_frequency` control class balance (section 15). `denoise_images` turns on bilateral filtering
-  (section 12). `run_name` names every file a Part 2 run writes. `use_cleaned_data` chooses the audited data from
-  section 10. `split_reference_run` names the saved split. `resume_training` continues a saved run.
+- **Explanation:**
+  - `model_name`: the Part 2 architecture.
+  - `balanced_sampling`, `adjust_for_class_frequency`: class balance (section 15).
+  - `denoise_images`: bilateral filtering (section 12).
+  - `run_name`: names every file a Part 2 run writes.
+  - `use_cleaned_data`: use the audited data from section 10.
+  - `split_reference_run`: the saved split; `resume_training`: continue a saved run.
 
 ### 8. Cell 6, lines 9–20 — Data source and run-size switches
 
@@ -203,10 +212,12 @@ seed = 42
 ```
 
 
-- **Explanation:** Batch size 32; up to 50 epochs; 2 warm-up epochs that train only the new head at learning rate
-  0.001; afterwards learning rates 5e-5 for the pretrained backbone and 3e-4 for the head; stop after 4 epochs without
-  improvement; halve the learning rate after 1 epoch without improvement; dropout 0.40; label smoothing 0.1; weight
-  decay 0.05; random seed 42.
+- **Explanation:**
+  - Batch size 32; up to 50 epochs; random seed 42.
+  - 2 warm-up epochs that train only the new head, at learning rate 0.001.
+  - Afterwards: 5e-5 for the pretrained backbone, 3e-4 for the head.
+  - Stop after 4 epochs without improvement; halve the learning rate after 1 epoch without improvement.
+  - Dropout 0.40; label smoothing 0.1; weight decay 0.05.
 - **Why:** A pretrained backbone needs a much smaller learning rate than a new head, or fine-tuning destroys what it
   learned on ImageNet.
 - **Interaction:** Used by the Part 2 training loop (cell 41). Part 3 has its own settings (cell 54).
@@ -291,9 +302,10 @@ def extract_image_archive(archive_path, destination, filenames):
 
 
 - **Explanation:** If the destination folder already exists, checks that every image the manifest needs is there.
-- **How it works:** `next((… for …), None)` returns the first missing name, or `None` if nothing is missing. A
-  complete folder returns at once; an incomplete one stops with a clear error instead of silently training on less
-  data.
+- **How it works:**
+  - `next((… for …), None)` returns the first missing name, or `None` if nothing is missing.
+  - A complete folder returns at once.
+  - An incomplete one stops with a clear error instead of silently training on less data.
 
 ### 15. Cell 8, lines 19–32 — `extract_image_archive`: extract into a staging folder, then rename
 
@@ -346,9 +358,11 @@ if download_dataset_from_hugging_face:
 ```
 
 
-- **How it works:** `snapshot_download` fetches only the files matching `allow_patterns`: the two CSVs and nine ZIP
-  archives (one per source folder). It returns the local cache folder, named after the revision's commit hash. The
-  images are extracted under `hf_dataset_directory/<commit>`.
+- **How it works:**
+  - `snapshot_download` fetches only the files matching `allow_patterns`: the two CSVs and nine ZIP archives (one per
+    source folder).
+  - It returns the local cache folder, named after the revision's commit hash.
+  - The images are extracted under `hf_dataset_directory/<commit>`.
 - **Why:** Naming the folder after the commit keeps two dataset versions from mixing.
 
 ### 17. Cell 8, lines 50–58 — CSV-only download
@@ -472,9 +486,11 @@ data = data.drop_duplicates(subset="filename")
 ```
 
 
-- **How it works:** `groupby("filename")["disease_label"].nunique()` counts different labels per file; files with
-  more than one are removed entirely. Then rows without a clean label or filename go, and repeated rows for the same
-  file keep the first.
+- **How it works:**
+  1. `groupby("filename")["disease_label"].nunique()` counts different labels per file; files with more than one are
+     removed entirely.
+  2. Rows without a clean label or filename are removed.
+  3. Repeated rows for the same file keep the first.
 - **Why:** If the same image is listed as both melanoma and nevus, neither label can be trusted.
 
 ### 24. Cell 10, lines 22–26 — Removing uncertain captions
@@ -587,9 +603,10 @@ def load_image(filename):
 ```
 
 
-- **Explanation:** The training version of the backend's `_training_color_handling` (Part 3, items 8–12). The code
-  is identical except that it opens a file under `image_root` itself and has no fallback: a `ValueError` here means
-  the image is marked `needs_review` and left out (section 7).
+- **Explanation:**
+  - The training version of the backend's `_training_color_handling` (Part 3, items 8–12).
+  - Same code, except it opens a file under `image_root` itself and has no fallback.
+  - A `ValueError` here marks the image `needs_review` and leaves it out (section 7).
 - **How it works:** `with Image.open(...) as original` closes the file when the block ends.
 
 ### 32. Cell 14, lines 9–14 — Separating transparency and reading the ICC profile
@@ -690,9 +707,10 @@ else:
 ```
 
 
-- **How it works:** For each training and official file, opens the image to record its original mode, runs
-  `load_image`, and stores the size and a *pixel hash*: SHA-256 of the size plus the raw RGB bytes after colour
-  handling. Any of six error types marks the image `needs_review` with the error text.
+- **How it works:** for each training and official file:
+  - open the image to record its original mode, then run `load_image`;
+  - store the size and a *pixel hash*: SHA-256 of the size plus the raw RGB bytes after colour handling;
+  - any of six error types marks the image `needs_review` with the error text.
 - **Why:** Hashing the decoded pixels rather than the file finds the same picture saved twice under different names
   or with different metadata.
 
@@ -710,9 +728,10 @@ else:
 ```
 
 
-- **How it works:** After a full download the audit is written to a temporary file and then moved over the real
-  path with `replace`, an atomic step, so a crash never leaves half a CSV. Otherwise it is saved as
-  `<run_name>_image_checks.csv`.
+- **How it works:**
+  - After a full download, the audit is written to a temporary file, then moved over the real path with `replace`.
+    This is one atomic step, so a crash never leaves half a CSV.
+  - Otherwise it is saved as `<run_name>_image_checks.csv`.
 
 ### 39. Cell 16, lines 29–35 — Joining the audit to the data
 
@@ -749,7 +768,7 @@ print("Official images needing review:", (official_checks["status"] != "ok").sum
   1. Keep images that loaded and are at least 64 × 64 pixels.
   2. Remove every copy of a pixel hash that carries more than one label.
   3. Remove training images whose pixels equal an official image.
-  4. For the remaining duplicates, sort by filename, keep the first per hash, then restore the original order with
+  4. For the remaining duplicates: sort by filename, keep the first per hash, then restore the original order with
      `sort_index()`.
 - **Why:** Sorting by filename makes the kept copy the same on every run.
 
@@ -835,10 +854,12 @@ if use_reference_split:
 ```
 
 
-- **How it works:** For both manifests: the file must exist and have no repeated filenames; every filename must
-  still be in the cleaned data; and the saved filename, label, group and pixel hash must equal the current ones
-  (compared as strings so `int`/`str` types cannot cause false mismatches). `set_index(..., verify_integrity=True)`
-  fails if the cleaned data has a repeated filename.
+- **How it works:** for both manifests:
+  - the file must exist and have no repeated filenames;
+  - every filename must still be in the cleaned data;
+  - the saved filename, label, group and pixel hash must equal the current ones (compared as strings, so `int`/`str`
+    types cannot cause false mismatches);
+  - `set_index(..., verify_integrity=True)` fails if the cleaned data has a repeated filename.
 - **Why:** Comparing models is only fair on exactly the same validation images. Any change in the data is caught
   before training rather than discovered in the scores.
 
@@ -918,9 +939,10 @@ add_synonym_labels = True            # add rows whose label is a subtype of a cl
 ```
 
 
-- **Explanation:** Where flags are saved, whether to reuse them, the near-duplicate threshold (cosine similarity
-  0.93, which on inspection meant the same image or lesion) and one switch per fix. `collapse_duplicates` is off
-  because it gave no gain.
+- **Explanation:**
+  - Where flags are saved, and whether to reuse them.
+  - The near-duplicate threshold: cosine similarity 0.93, which on inspection meant the same image or lesion.
+  - One switch per fix. `collapse_duplicates` is off because it gave no gain.
 
 ### 49. Cell 22, lines 13–23 — Words that show a caption names a class
 
@@ -983,9 +1005,11 @@ caption_by_file = pd.Series(captions["caption"].str.lower().to_numpy(), index=ca
 ```
 
 
-- **How it works:** A caption's *signature* is its first 90 lower-case letters and spaces. The video ID is the part
-  of the filename before `_frame_`. `videos_per_signature` counts how many different videos share each signature.
-  Two lookup Series map a filename to its signature and to its lower-case caption.
+- **How it works:**
+  - A caption's *signature* is its first 90 lower-case letters and spaces.
+  - The video ID is the part of the filename before `_frame_`.
+  - `videos_per_signature` counts how many different videos share each signature.
+  - Two lookup Series map a filename to its signature and to its lower-case caption.
 - **Why:** A caption that opens the same way in 20 or more different videos is a channel template, not a
   description of the image.
 
@@ -1019,9 +1043,11 @@ def synonym_label(value):
 ```
 
 
-- **How it works:** Builds the set of comma-separated names. One name: looked up in `synonym_singles`. Several
-  names: returns the class if the class name is present and every other name is in its allowed extras (`<=` is the
-  subset test for sets).
+- **How it works:**
+  - Builds the set of comma-separated names.
+  - **One name:** looked up in `synonym_singles`.
+  - **Several names:** returns the class if the class name is present and every other name is in its allowed extras
+    (`<=` is the subset test for sets).
 - **Example:** `"psoriasis, pustular psoriasis"` → `"psoriasis"`; `"psoriasis, eczema"` → `None`.
 
 ### 54. Cell 22, lines 69–81 — Candidate subtype rows: same cleaning as sections 4–5
@@ -1043,9 +1069,11 @@ if add_synonym_labels:
 ```
 
 
-- **How it works:** `training_pool.iloc[:0].copy()` is an empty table with the right columns, used when the option
-  is off. Otherwise the raw rows are relabelled with `synonym_label` and go through the same conflict, uncertainty and
-  grouping steps. Rows in official or validation groups are removed.
+- **How it works:**
+  - **Option off:** `training_pool.iloc[:0].copy()`, an empty table with the right columns.
+  - **Option on:** the raw rows are relabelled with `synonym_label` and go through the same conflict, uncertainty and
+    grouping steps.
+  - Rows in official or validation groups are removed.
 
 ### 55. Cell 22, lines 82–88 — Candidate subtype rows: same image checks as section 7
 
@@ -1092,9 +1120,11 @@ if compute_audit:
 ```
 
 
-- **How it works:** Loads ImageNet-pretrained Swin-T and replaces its classification head with `nn.Identity()`, so
-  the network outputs its 768-number *embedding* of the image. `eval()` freezes dropout. The mean and std tensors are
-  shaped `(1, 3, 1, 1)` to broadcast over a batch.
+- **How it works:**
+  - Loads ImageNet-pretrained Swin-T and replaces its classification head with `nn.Identity()`, so the network outputs
+    its 768-number *embedding* of the image.
+  - `eval()` turns dropout off.
+  - The mean and std tensors are shaped `(1, 3, 1, 1)` to broadcast over a batch.
 - **Why:** A general-purpose embedding places visually similar images close together, which is all the audit needs.
 
 ### 58. Cell 23, lines 9–11 — `audit_pixels`
@@ -1123,9 +1153,11 @@ if compute_audit:
 ```
 
 
-- **How it works:** Batches of 64; eight threads read and decode images while the GPU works. Pixels are reordered to
-  channels-first and normalised. Each embedding is divided by its length (L2 norm), so the dot product of two
-  embeddings is their *cosine similarity* (1 = same direction).
+- **How it works:**
+  - Batches of 64; eight threads read and decode images while the GPU works.
+  - Pixels are reordered to channels-first and normalised.
+  - Each embedding is divided by its length (L2 norm), so the dot product of two embeddings is their *cosine
+    similarity* (1 = same direction).
 
 ### 60. Cell 23, lines 23–34 — 30 nearest neighbours of every image
 
@@ -1166,9 +1198,11 @@ if compute_audit:
 ```
 
 
-- **How it works:** Every neighbour pair with similarity ≥ 0.93 becomes an edge of a sparse graph (`coo_matrix`).
-  `connected_components` gives each connected set of images one cluster number, so if A≈B and B≈C, all three share a
-  cluster. A cluster with more than one label raises `dup_label_conflict`.
+- **How it works:**
+  - Every neighbour pair with similarity ≥ 0.93 becomes an edge of a sparse graph (`coo_matrix`).
+  - `connected_components` gives each connected set of images one cluster number: if A≈B and B≈C, all three share a
+    cluster.
+  - A cluster with more than one label raises `dup_label_conflict`.
 
 ### 62. Cell 24, lines 13–16 — One representative per cluster
 
@@ -1180,9 +1214,10 @@ if compute_audit:
 ```
 
 
-- **How it works:** Sorting by cluster, then non-video first, then larger area first (area is negated), and keeping
-  the first row of each cluster picks the representative. The others are `duplicate_extra`, unless the cluster has a
-  label conflict.
+- **How it works:**
+  - Sort by cluster, then non-video first, then larger area first (area is negated).
+  - The first row of each cluster is the representative.
+  - The others are `duplicate_extra`, unless the cluster has a label conflict.
 
 ### 63. Cell 24, lines 17–21 — Cross-split copies
 
@@ -1195,9 +1230,11 @@ if compute_audit:
 ```
 
 
-- **How it works:** For each cluster, the set of splits it touches. A training or extra image in a cluster that also
-  holds a validation image is `train_copy_of_val`; the validation image is `val_copy_of_train`. Clusters of one image
-  get number −1.
+- **How it works:**
+  - For each cluster, the set of splits it touches.
+  - A training or extra image in a cluster that also holds a validation image is `train_copy_of_val`; the validation
+    image is `val_copy_of_train`.
+  - Clusters of one image get number −1.
 
 ### 64. Cell 24, lines 22–24 — Printing cluster counts
 
@@ -1233,9 +1270,11 @@ def fit_probe(train_features, train_labels, test_features, sample_weights=None, 
 
 - **Explanation:** A *probe* is a small classifier trained on frozen features. This one is a multilayer perceptron:
   768 → 1,024 (GELU activation, dropout 0.3) → 20.
-- **How it works:** Features are multiplied by 10 so the unit-length vectors give a useful range of logits. Class
-  weights are `1/√count`, scaled to average 1, so rare classes count more. Optional row weights do the same per
-  image. AdamW with a cosine learning-rate schedule.
+- **How it works:**
+  - Features are multiplied by 10, so the unit-length vectors give a useful range of logits.
+  - Class weights are `1/√count`, scaled to average 1, so rare classes count more.
+  - Optional row weights do the same per image.
+  - AdamW with a cosine learning-rate schedule.
 
 ### 66. Cell 25, lines 15–29 — `fit_probe`: training and prediction
 
@@ -1258,9 +1297,11 @@ def fit_probe(train_features, train_labels, test_features, sample_weights=None, 
 ```
 
 
-- **How it works:** Each epoch shuffles the rows and trains in batches of 4,096 with class-weighted cross-entropy and
-  label smoothing 0.1. `reduction="none"` returns one loss per row so the row weights can be applied before
-  averaging. Finally returns softmax probabilities for the test features.
+- **How it works:**
+  - Each epoch shuffles the rows and trains in batches of 4,096.
+  - Loss: class-weighted cross-entropy with label smoothing 0.1.
+  - `reduction="none"` returns one loss per row, so the row weights can be applied before averaging.
+  - Finally returns softmax probabilities for the test features.
 
 ### 67. Cell 25, lines 32–38 — Out-of-fold probabilities
 
@@ -1293,9 +1334,11 @@ if compute_audit:
 ```
 
 
-- **How it works:** For each image, takes up to 15 nearest neighbours from different groups. Each neighbour votes for
-  its own label with weight `exp((similarity − 1) × 20)`. `np.add.at` adds correctly when two neighbours share a
-  label. Votes are normalised to sum to 1.
+- **How it works:**
+  - For each image, takes up to 15 nearest neighbours from different groups.
+  - Each neighbour votes for its own label with weight `exp((similarity − 1) × 20)`.
+  - `np.add.at` adds correctly when two neighbours share a label.
+  - Votes are normalised to sum to 1.
 - **Example:** Similarity 1.0 gives weight 1, 0.9 gives 0.14 and 0.8 gives 0.02, so only close neighbours matter.
 
 ### 69. Cell 25, lines 49–53 — Likely wrong labels
@@ -1405,9 +1448,11 @@ clean_validation_scored = clean_validation_data[group_rank <= 5].reset_index(dro
 ```
 
 
-- **How it works:** Validation drops generic frames, copies of training images, label conflicts and extra cluster
-  members, but never likely-wrong labels. For scoring, each image gets a random number from a seeded generator,
-  images are ranked within their group, and the first five per group are kept.
+- **How it works:**
+  - **Clean validation** drops generic frames, copies of training images, label conflicts and extra cluster members,
+    but never likely-wrong labels.
+  - **For scoring:** each image gets a random number from a seeded generator, images are ranked within their group,
+    and the first five per group are kept.
 - **Why:** One near-duplicate video can hold most of a class's validation images; capping groups stops it from
   deciding the score alone.
 
@@ -1461,9 +1506,10 @@ def score_views(predictions):
 
 - **Explanation:** Scores a predictions table on five views: original validation, without YouTube, YouTube only,
   clean validation, and clean with at most 5 per group.
-- **How it works:** *Macro F1* averages each class's F1 score (the harmonic mean of precision and recall) with equal
-  weight, so rare classes count as much as common ones. `zero_division=0` scores a never-predicted class as 0 instead
-  of warning.
+- **How it works:**
+  - *Macro F1* averages each class's F1 score (the harmonic mean of precision and recall) with equal weight, so rare
+    classes count as much as common ones.
+  - `zero_division=0` scores a never-predicted class as 0 instead of warning.
 - **Interaction:** Used by sections 17, 23, 24 and 27.
 
 ### 79. Cell 26, lines 69–73 — Printing what changed
@@ -1531,9 +1577,11 @@ if run_audit_ablation:
 ```
 
 
-- **Explanation:** An *ablation* removes one change at a time to measure its effect. Variants A–F add the fixes
-  cumulatively: drop generic frames, add subtypes, drop leaks and conflicts, drop likely wrong labels, then weight
-  rows by `1/√(group size)`. It needs the features computed in this session.
+- **Explanation:**
+  - An *ablation* removes one change at a time to measure its effect.
+  - Variants A–F add the fixes one after another: drop generic frames, add subtypes, drop leaks and conflicts, drop
+    likely wrong labels, then weight rows by `1/√(group size)`.
+  - It needs the features computed in this session.
 
 ### 82. Cell 28, lines 35–44 — Running the ablation
 
@@ -1609,9 +1657,10 @@ def training_rows_for_epoch(epoch):
 ```
 
 
-- **How it works:** For each diagnosis, shuffles with the seed, then orders by each image's number within its group
-  so the first pass takes one image per group. It takes `images_per_class` rows from a starting point that moves
-  every epoch, wrapping around.
+- **How it works:** for each diagnosis:
+  - shuffle with the seed, then order by each image's number within its group, so the first pass takes one image per
+    group;
+  - take `images_per_class` rows from a starting point that moves every epoch, wrapping around.
 - **Why:** Small runs still see as many different groups as possible.
 
 ### 86. Cell 30, lines 31–41 — First epoch's data and the selection set

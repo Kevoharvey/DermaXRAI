@@ -37,9 +37,12 @@ The project has two separate timelines:
 | 12 | 27 | 6 | 5-fold cross-validation of one recipe (defined, not run) |
 | 13 | 28 | 7 | Medicine tables from repoDB (independent of steps 1–12) |
 
-**Result:** `convnext_base_22k_v1_model.pth` and `convnext_base_22k_cap16_v1_model.pth` (about 350 MB each, not in
-git). Their ensemble scores accuracy 0.6152 and macro F1 0.5671 on the internal validation set
-(`model/convnext_experiments.md`; slightly optimistic, see B7).
+**Result:**
+
+- **Files:** `convnext_base_22k_v1_model.pth` and `convnext_base_22k_cap16_v1_model.pth` (about 350 MB each, not in
+  git).
+- **Score:** their ensemble reaches accuracy 0.6152 and macro F1 0.5671 on the internal validation set
+  (`model/convnext_experiments.md`; slightly optimistic, see B7).
 
 ### 1.2 Online: one scan
 
@@ -74,26 +77,33 @@ sequenceDiagram
 
 **Step by step:**
 
-1. **App start (Part 10).** `OnboardingActivity` is the launcher. When the SharedPreferences flag is set, it opens
-   `MainActivity` at once.
-2. **Navigation (Part 8).** `MainActivity` shows the Home or Skin tab and a floating bottom bar. Only the bar's centre
-   button starts a scan.
-3. **Camera (Part 9).** `CameraActivity` asks for the camera permission. It shows a CameraX preview and runs
-   `FaceQualityAnalyzer` on frames every 300 ms. The capture button appears only in the GOOD state, while the gallery
-   button is always available. A photo is saved as a JPEG in the app's cache folder.
-4. **Request (Part 9).** `ScanResultActivity` creates `ScanResultViewModel`. It reads the photo's bytes and calls
-   `DermaApi.analyze`, which POSTs them unchanged to `{API_BASE_URL}/predict?top_k=3`. The timeouts are 10 s to
-   connect and 60 s to read.
+1. **App start (Part 10).**
+   - `OnboardingActivity` is the launcher.
+   - When the SharedPreferences flag is set, it opens `MainActivity` at once.
+2. **Navigation (Part 8).**
+   - `MainActivity` shows the Home or Skin tab and a floating bottom bar.
+   - Only the bar's centre button starts a scan.
+3. **Camera (Part 9).**
+   - `CameraActivity` asks for the camera permission, shows a CameraX preview and runs `FaceQualityAnalyzer` on frames
+     every 300 ms.
+   - The capture button appears only in the GOOD state; the gallery button is always available.
+   - A photo is saved as a JPEG in the app's cache folder.
+4. **Request (Part 9).**
+   - `ScanResultActivity` creates `ScanResultViewModel`, which reads the photo's bytes.
+   - It calls `DermaApi.analyze`, which POSTs them unchanged to `{API_BASE_URL}/predict?top_k=3`.
+   - Timeouts: 10 s to connect, 60 s to read.
 5. **Server (Part 1).** FastAPI receives the body:
    - Rejects multipart forms (415).
    - Reads the body in chunks and stops as soon as it passes 15 MB (413), or reports an empty body (400).
    - Runs the prediction in a thread-pool worker, one at a time behind a lock. Pillow decode errors in the predictor
      become 400.
    - Returns JSON with a random 8-character scan ID.
-6. **Model (Part 3).** `DermaXRAIPredictor` repeats the training preprocessing exactly, runs both ConvNeXt-Base
-   models, averages their softmax probabilities and returns the top-k.
-7. **Display (Part 9).** The view model maps the result to `Success` (one finding per prediction, as a percentage) or
-   to `Error`. Each `ScanException.Reason` has its own message, and a retry is offered only where it could help.
+6. **Model (Part 3).**
+   - `DermaXRAIPredictor` repeats the training preprocessing exactly.
+   - It runs both ConvNeXt-Base models, averages their softmax probabilities and returns the top-k.
+7. **Display (Part 9).**
+   - The view model maps the result to `Success` (one finding per prediction, as a percentage) or to `Error`.
+   - Each `ScanException.Reason` has its own message; a retry is offered only where it could help.
 
 ---
 
@@ -190,14 +200,16 @@ flowchart LR
 
 ## 5. How the major components work together
 
-- **Shared preprocessing is the contract between training and serving.** `dermaxrai_predictor.py` reproduces the
-  ConvNeXt validation transform: padding colour (124, 116, 104), 224 px, the ImageNet mean and standard deviation. It
-  reads the class list and the architecture name from each checkpoint. `model/convnext_experiments.md` records a check:
-  the predictor gave the same class as the training evaluation on 30 of 30 validation images. `DermaApi` sends the raw bytes unchanged, so
-  EXIF rotation and colour profiles reach the server intact.
-- **Configuration links the app to the server.** `local.properties` → `app/build.gradle.kts` → `BuildConfig.API_BASE_URL`
-  → `DermaApi`. The network security configs decide whether that address may be `http://` (debug) or must be
-  `https://` (release).
+- **Shared preprocessing is the contract between training and serving.**
+  - `dermaxrai_predictor.py` reproduces the ConvNeXt validation transform: padding colour (124, 116, 104), 224 px, the
+    ImageNet mean and standard deviation.
+  - It reads the class list and the architecture name from each checkpoint.
+  - `model/convnext_experiments.md` records a check: the predictor gave the same class as the training evaluation on
+    30 of 30 validation images.
+  - `DermaApi` sends the raw bytes unchanged, so EXIF rotation and colour profiles reach the server intact.
+- **Configuration links the app to the server.**
+  - `local.properties` → `app/build.gradle.kts` → `BuildConfig.API_BASE_URL` → `DermaApi`.
+  - The network security configs decide whether that address may be `http://` (debug) or must be `https://` (release).
 - **Errors are translated at each boundary:**
   - Pillow errors become HTTP 400.
   - Size and format problems become 413 and 415.

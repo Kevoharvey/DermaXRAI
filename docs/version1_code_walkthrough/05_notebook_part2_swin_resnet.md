@@ -42,9 +42,11 @@ padding_color = tuple(round(channel * 255) for channel in pretrained_transform.m
 
 
 - **Explanation:** Looks up the torchvision weights for `model_name` and reads their preprocessing settings.
-- **How it works:** `{…}.get(model_name)` returns `None` for an unknown name, which stops the run. Each weights object
-  knows the transform it was trained with; `crop_size[0]` is 224 for both models, and `mean` is the ImageNet mean, so
-  `padding_color` becomes (124, 116, 104), the same colour as Part 3's padding.
+- **How it works:**
+  - `{…}.get(model_name)` returns `None` for an unknown name, which stops the run.
+  - Each weights object knows the transform it was trained with: `crop_size[0]` is 224 for both models, and `mean` is
+    the ImageNet mean.
+  - So `padding_color` becomes (124, 116, 104), the same colour as Part 3's padding.
 
 ### 2. Cell 33, line 12 — The centre crop
 
@@ -71,9 +73,10 @@ def resize_image(image, apply_denoise):
 ```
 
 
-- **How it works:** `cv2.bilateralFilter` averages each pixel with neighbours that are both close in position
-  (`sigmaSpace=1.5`, within `d=5` pixels) and close in colour (`sigmaColor=18`). It smooths noise and JPEG artefacts
-  but not across strong edges such as a lesion border.
+- **How it works:**
+  - `cv2.bilateralFilter` averages each pixel with neighbours that are both close in position (`sigmaSpace=1.5`,
+    within `d=5` pixels) and close in colour (`sigmaColor=18`).
+  - It smooths noise and JPEG artefacts but not across strong edges such as a lesion border.
 
 ### 4. Cell 33, lines 24–30 — `preprocess_image` and the checkpoint check
 
@@ -120,10 +123,14 @@ training_transform = transforms.Compose([
 
 - **Explanation:** *Augmentation* shows the model a different random variant of each image every epoch, so it learns
   the disease rather than one exact picture.
-- **How it works:** In order: a random crop of 50–100% of the area with aspect ratio 0.8–1.25, resized to 224;
-  horizontal and vertical flips (skin has no "up"); a rotation up to 180° half of the time, with the corners filled in
-  the mean colour; random brightness, contrast, saturation (±30%) and hue (±3%); a Gaussian blur 20% of the time; the
-  validation transform; and finally `RandomErasing`, which blanks a random rectangle 25% of the time.
+- **How it works:** in order:
+  1. a random crop of 50–100% of the area, aspect ratio 0.8–1.25, resized to 224;
+  2. horizontal and vertical flips (skin has no "up");
+  3. a rotation up to 180° half of the time, corners filled with the mean colour;
+  4. random brightness, contrast, saturation (±30%) and hue (±3%);
+  5. a Gaussian blur 20% of the time;
+  6. the validation transform;
+  7. `RandomErasing`, which blanks a random rectangle 25% of the time.
 - **Note:** Because `validation_transform` runs after `RandomResizedCrop`, the image is already 224 × 224 and the
   centre crop inside it changes nothing.
 
@@ -188,9 +195,11 @@ print("Validation batches per epoch:", len(validation_loader))
 ```
 
 
-- **How it works:** A `DataLoader` groups items into batches of 32 (no shuffling by default). `validation_loader`
-  is the selection set (smaller in fast mode); `full_validation_loader` is the whole saved validation split.
-  `(n + 32 − 1) // 32` is a ceiling division: the number of batches including a last partial one.
+- **How it works:**
+  - A `DataLoader` groups items into batches of 32 (no shuffling by default).
+  - `validation_loader` is the selection set (smaller in fast mode); `full_validation_loader` is the whole saved
+    validation split.
+  - `(n + 32 − 1) // 32` is a ceiling division: the number of batches including a last partial one.
 
 ## Section 14. Optional: simple feature engineering (cells 36–37)
 
@@ -212,9 +221,11 @@ def image_features(image):
 ```
 
 
-- **How it works:** On a 64 × 64 copy: mean and standard deviation of R, G and B (6 numbers); mean and standard
-  deviation of grey brightness (standard luma weights 0.299, 0.587, 0.114) and of saturation (4); and the mean absolute
-  difference between neighbouring rows and between neighbouring columns of grey, a simple measure of texture (2).
+- **How it works:** 12 numbers from a 64 × 64 copy:
+  - mean and standard deviation of R, G and B (6);
+  - mean and standard deviation of grey brightness (luma weights 0.299, 0.587, 0.114) and of saturation (4);
+  - mean absolute difference between neighbouring rows and between neighbouring columns of grey, a simple texture
+    measure (2).
 
 ### 11. Cell 37, lines 12–22 — Logistic-regression baseline
 
@@ -233,9 +244,10 @@ if run_feature_baseline:
 ```
 
 
-- **How it works:** `StandardScaler` rescales each feature to mean 0 and standard deviation 1, fitted on training
-  only so validation information does not leak in. `LogisticRegression(class_weight="balanced")` weights classes by
-  inverse frequency.
+- **How it works:**
+  - `StandardScaler` rescales each feature to mean 0 and standard deviation 1. It is fitted on training only, so no
+    validation information leaks in.
+  - `LogisticRegression(class_weight="balanced")` weights classes by inverse frequency.
 - **Why:** A floor to compare the neural network against. It is off by default (`run_feature_baseline = False`).
 
 ## Section 15. Write the validation step (cells 38–39)
@@ -257,9 +269,10 @@ print("Class-frequency correction:", "on" if use_logit_adjustment else "off")
 
 - **Explanation:** Computes each class's share of the training rows and, when balanced sampling and the correction
   are both on, keeps `log(share)` as a vector to add to the model's outputs.
-- **How it works:** With balanced sampling the model learns as if every class were equally likely (prior 1/20). By
-  Bayes' rule, adding `log(real prior)` to the logits moves its predictions back to the real class mix. This is called
-  *logit adjustment*.
+- **How it works:**
+  - With balanced sampling, the model learns as if every class were equally likely (prior 1/20).
+  - By Bayes' rule, adding `log(real prior)` to the logits moves its predictions back to the real class mix.
+  - This is called *logit adjustment*.
 - **Example:** If psoriasis is 20% of training rows and vitiligo 2%, psoriasis's output gets `log 0.20 = −1.61` and
   vitiligo's `log 0.02 = −3.91`, a difference of 2.3 in favour of psoriasis.
 
@@ -294,9 +307,11 @@ def evaluate_model(model, loader):
 ```
 
 
-- **How it works:** `model.eval()` turns off dropout and uses BatchNorm's stored statistics. Under `torch.no_grad()`
-  every batch is moved to the device, adjusted, and scored with cross-entropy summed over the batch
-  (`reduction="sum"`) so the average at the end weights every image equally. `argmax` picks the predicted class.
+- **How it works:**
+  - `model.eval()` turns off dropout and uses BatchNorm's stored statistics.
+  - Under `torch.no_grad()`, every batch is moved to the device, adjusted and scored with cross-entropy.
+  - The loss is summed per batch (`reduction="sum"`), so the final average weights every image equally.
+  - `argmax` picks the predicted class.
 - **Returns:** true labels, predicted labels and mean loss.
 
 ## Section 16. Build or resume the model and train it (cells 40–41)
@@ -339,9 +354,11 @@ if not 0 <= label_smoothing < 1 or not 0 < learning_rate_factor < 1:
 ```
 
 
-- **Explanation:** Learning rates must be positive; warm-up must be shorter than training; early stopping must
-  allow at least one epoch after a learning-rate cut (patience ≥ learning-rate patience + 2); label smoothing must be
-  in [0, 1) and the reduction factor in (0, 1).
+- **Explanation:** the checks:
+  - learning rates are positive;
+  - warm-up is shorter than training;
+  - early stopping allows at least one epoch after a learning-rate cut (patience ≥ learning-rate patience + 2);
+  - label smoothing is in [0, 1) and the reduction factor in (0, 1).
 - **Why:** Mistakes fail immediately rather than after hours of training.
 
 ### 17. Cell 41, lines 22–43 — `training_settings`
@@ -424,10 +441,12 @@ if resume_training:
 ```
 
 
-- **How it works:** Requires the model file; loads it on the CPU; checks the architecture, the sampling mode, the
-  classes and every training setting. The epoch must be below the new limit. The history CSV is cut to the
-  checkpoint's epoch and must list epochs 1…n with the same macro F1 as the checkpoint (`np.isclose` allows tiny
-  rounding differences).
+- **How it works:**
+  - Requires the model file and loads it on the CPU.
+  - Checks the architecture, the sampling mode, the classes and every training setting.
+  - The saved epoch must be below the new limit.
+  - The history CSV is cut to the checkpoint's epoch and must list epochs 1…n with the same macro F1 as the checkpoint
+    (`np.isclose` allows tiny rounding differences).
 - **Why:** The checkpoint is the *best* epoch, which can be earlier than the last logged one, so later history rows
   are discarded.
 
@@ -491,9 +510,11 @@ else:
 ```
 
 
-- **How it works:** Loads ImageNet weights (or none when resuming, since the checkpoint replaces them). The original
-  1,000-class layer (`fc` for ResNet18, `head` for Swin-T) is replaced by dropout and a 20-output linear layer.
-  `finetuning_modules` lists the last stage, unfrozen after warm-up.
+- **How it works:**
+  - Loads ImageNet weights (or none when resuming, since the checkpoint replaces them).
+  - The original 1,000-class layer (`fc` for ResNet18, `head` for Swin-T) is replaced by dropout and a 20-output
+    linear layer.
+  - `finetuning_modules` lists the last stage, unfrozen after warm-up.
 
 ### 24. Cell 41, lines 109–115 — Loading resumed weights and freezing
 
@@ -528,10 +549,12 @@ print("Model:", model_name, "| Balanced sampling:", balanced_sampling,
 ```
 
 
-- **How it works:** With balanced sampling the classes are already balanced, so the loss is unweighted. Without it,
-  class weights are `√(total / (20 × count))`, normalised to mean 1. Both use label smoothing: the target is 0.9 for
-  the true class plus 0.1 spread over all classes, which discourages over-confident outputs. The warm-up optimizer is
-  AdamW on the classifier only.
+- **How it works:**
+  - **Balanced sampling on:** classes are already balanced, so the loss is unweighted.
+  - **Off:** class weights are `√(total / (20 × count))`, normalised to mean 1.
+  - **Both:** label smoothing. The target is 0.9 for the true class plus 0.1 spread over all classes, which discourages
+    over-confident outputs.
+  - The warm-up optimizer is AdamW on the classifier only.
 
 ### 26. Cell 41, lines 129–131 — Best-score trackers
 
@@ -643,9 +666,10 @@ if resume_checkpoint is not None:
 ```
 
 
-- **How it works:** After warm-up the fine-tuning optimizer and scheduler are rebuilt and their saved states loaded.
-  Older checkpoints without optimizer state get their learning rates back from the history CSV instead, and a
-  message says the rest restarts.
+- **How it works:**
+  - After warm-up, the fine-tuning optimizer and scheduler are rebuilt and their saved states loaded.
+  - Older checkpoints without optimizer state get their learning rates back from the history CSV instead, and a
+    message says the rest restarts.
 
 ### 32. Cell 41, lines 196–213 — Seen images, backups and split manifests
 
@@ -671,9 +695,10 @@ else:
 ```
 
 
-- **How it works:** `seen_images` counts how many distinct images training has used. On resume it is restored or
-  rebuilt; the model and history files are copied with a UTC time stamp before anything changes. A new run saves its
-  training and validation manifests.
+- **How it works:**
+  - `seen_images` counts how many distinct images training has used; on resume it is restored or rebuilt.
+  - On resume, the model and history files are first copied with a UTC time stamp.
+  - A new run saves its training and validation manifests.
 - **Note:** Line 204 rebuilds the set from `training_pool`, although training uses `training_rows`; with cleaned
   data the count of distinct images can therefore be slightly off for old resumed runs.
 
@@ -752,10 +777,13 @@ for epoch in range(start_epoch, number_of_epochs):
 ```
 
 
-- **How it works:** For each batch: move to the device, clear old gradients (`zero_grad`), forward pass, loss, stop
-  if the loss is `NaN` or infinite, back-propagate (`backward` computes each parameter's gradient), limit the total
-  gradient length to 1.0 (*gradient clipping*, which prevents a single bad batch from making a huge update), and
-  update the weights (`step`). Running loss and accuracy are accumulated.
+- **How it works:** for each batch:
+  1. move it to the device and clear old gradients (`zero_grad`);
+  2. forward pass and loss; stop if the loss is `NaN` or infinite;
+  3. back-propagate (`backward` computes each parameter's gradient);
+  4. limit the total gradient length to 1.0 (*gradient clipping*, so one bad batch cannot make a huge update);
+  5. update the weights (`step`).
+  - Running loss and accuracy are added up along the way.
 
 ### 38. Cell 41, lines 255–258 — Validation scores
 
@@ -1005,9 +1033,11 @@ if predict_official_images:
 ```
 
 
-- **How it works:** Copies the official table and adds each image's audit status. Batches skip images that failed the
-  audit, so they keep an empty prediction. For each batch it computes corrected softmax probabilities and stores the
-  top class and its probability. The result goes to `_official_predictions.csv`.
+- **How it works:**
+  - Copies the official table and adds each image's audit status.
+  - Batches skip images that failed the audit, so they keep an empty prediction.
+  - For each batch: corrected softmax probabilities, then the top class and its probability.
+  - The result goes to `_official_predictions.csv`.
 
 ## Section 19. Optional: predict one image (cells 46–47)
 
@@ -1030,8 +1060,10 @@ if new_image_filename:
 ```
 
 
-- **How it works:** When `new_image_filename` is set, it is expanded (`~`), loaded with the training colour handling
-  and the validation transform, given a batch dimension with `unsqueeze(0)`, and the five most likely classes are
-  printed.
+- **How it works:** when `new_image_filename` is set:
+  - expand `~`;
+  - load it with the training colour handling and the validation transform;
+  - add a batch dimension with `unsqueeze(0)`;
+  - print the five most likely classes.
 - **Note:** `load_image` joins the name to `image_root`; an absolute path still works because joining a `Path` to an
   absolute path returns the absolute path.

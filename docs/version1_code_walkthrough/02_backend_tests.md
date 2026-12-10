@@ -38,12 +38,16 @@ from server import create_app
 from dermaxrai_predictor import load_image
 ```
 
-- **Explanation:** `io` builds in-memory files; `pytest` provides fixtures and parameterisation; `TestClient` sends
-  HTTP requests to the app without a network; `Image` creates test images; `create_app` is the server factory;
-  `load_image` is the real image loader.
-- **How it works:** pytest, in its default import mode, puts the test file's folder (`backend/`) on `sys.path`, so
-  `import server` works. Importing `server` runs its line 36, which puts `model/` on `sys.path`, so the next import of
-  `dermaxrai_predictor` works. The order of these two lines therefore matters.
+- **Explanation:**
+  - `io`: builds in-memory files.
+  - `pytest`: fixtures and parameterisation.
+  - `TestClient`: sends HTTP requests to the app without a network.
+  - `Image`: creates test images.
+  - `create_app`: the server factory; `load_image`: the real image loader.
+- **How it works:**
+  - pytest (default import mode) puts the test file's folder (`backend/`) on `sys.path`, so `import server` works.
+  - Importing `server` runs its line 36, which puts `model/` on `sys.path`, so `import dermaxrai_predictor` works next.
+  - So the order of these two lines matters.
 - **Interaction:** Importing `server` also runs `app = create_app()` (server line 165). That is safe because weights
   load only when the app starts.
 
@@ -105,9 +109,10 @@ def client(fake):
 ```
 
 - **Explanation:** Two *fixtures*, reusable setup objects that pytest passes to tests by parameter name.
-- **How it works:** `client` depends on `fake`, so both receive the same `FakePredictor` in one test. The `with`
-  block starts the app's `lifespan` (storing the fake and creating the lock) and shuts it down after the test.
-  `yield` hands the client to the test and resumes for teardown.
+- **How it works:**
+  - `client` depends on `fake`, so both receive the same `FakePredictor` in one test.
+  - The `with` block starts the app's `lifespan` (stores the fake, creates the lock) and shuts it down after the test.
+  - `yield` hands the client to the test, then resumes for teardown.
 - **Why:** A 1 MB limit lets `test_too_large` send just over 1 MB instead of 15 MB.
 
 ### 6. Lines 45–49 — `test_health`

@@ -87,9 +87,11 @@ class ScanException(val reason: Reason, message: String) : Exception(message) {
 ```
 
 
-- **Explanation:** One exception type with a `Reason`: the photo could not be read on the phone (`NO_IMAGE`), the
-  server could not be reached (`NETWORK`), the server refused the photo (`BAD_IMAGE`), or the server failed or
-  answered unexpectedly (`SERVER`).
+- **Explanation:** one exception type with a `Reason`:
+  - `NO_IMAGE`: the photo could not be read on the phone;
+  - `NETWORK`: the server could not be reached;
+  - `BAD_IMAGE`: the server refused the photo;
+  - `SERVER`: the server failed or answered unexpectedly.
 - **Why:** The screen shows a different message for each reason and allows a retry only when it could help.
 
 ### 4. Lines 42–50 — `DermaApi` object and timeouts
@@ -123,9 +125,11 @@ object DermaApi {
 ```
 
 
-- **How it works:** `suspend` means the function can pause without blocking a thread. `withContext(Dispatchers.IO)`
-  runs the body on a thread pool meant for network and disk work, never on the UI thread (Android forbids network on
-  the main thread). The URL is the configured base address without a trailing `/`, plus `/predict?top_k=3`.
+- **How it works:**
+  - `suspend` means the function can pause without blocking a thread.
+  - `withContext(Dispatchers.IO)` runs the body on a thread pool meant for network and disk work, never on the UI
+    thread (Android forbids network on the main thread).
+  - The URL is the configured base address without a trailing `/`, plus `/predict?top_k=3`.
 - **Why:** The comment explains that the photo bytes are sent unchanged, so the server sees the same EXIF rotation and
   colour profile the training images had (Part 3's `load_image` handles them).
 
@@ -157,10 +161,12 @@ object DermaApi {
 ```
 
 
-- **How it works:** A `POST` with the raw image bytes as the body, matching the server's design (Part 1, item 15).
-  `setFixedLengthStreamingMode` sends a `Content-Length` header and streams the body without buffering it twice; the
-  server uses that header to reject large photos early (413). The content type comes from Android's content resolver,
-  or `image/jpeg` for camera files. `use { }` closes the stream afterwards.
+- **How it works:**
+  - A `POST` with the raw image bytes as the body, matching the server's design (Part 1, item 15).
+  - `setFixedLengthStreamingMode` sends a `Content-Length` header and streams the body without buffering it twice. The
+    server uses that header to reject large photos early (413).
+  - The content type comes from Android's content resolver, or `image/jpeg` for camera files.
+  - `use { }` closes the stream afterwards.
 
 ### 8. Lines 74–86 — Reading the answer
 
@@ -181,9 +187,11 @@ object DermaApi {
 ```
 
 
-- **How it works:** For 2xx codes the body is the JSON result; otherwise the error stream holds FastAPI's
-  `{"detail": "…"}`. Codes 400, 413 and 415 mean the photo was refused; anything else is a server error. `runCatching`
-  turns a JSON parse failure into `null` instead of an exception.
+- **How it works:**
+  - **2xx codes:** the body is the JSON result.
+  - **Otherwise:** the error stream holds FastAPI's `{"detail": "…"}`. Codes 400, 413 and 415 mean the photo was
+    refused; anything else is a server error.
+  - `runCatching` turns a JSON parse failure into `null` instead of an exception.
 - **Example:** A 20 MB photo gives `ScanException(BAD_IMAGE, "Image is larger than 15 MB.")`.
 
 ### 9. Lines 87–94 — Error mapping and clean-up
@@ -380,9 +388,10 @@ class ScanResultViewModel(application: Application) : AndroidViewModel(applicati
 
 - **How it works:** `viewModelScope.launch` starts a coroutine that is cancelled automatically when the view model is
   destroyed. The result or the mapped error is assigned to `state`.
-- **Example:** No network → `Error(result_error_network)` with a retry button; a non-image file →
-  `Error(result_error_bad_image, detail = "This file is not a supported image (use JPEG, PNG or WebP).",
-  canRetry = false)`.
+- **Example:**
+  - No network → `Error(result_error_network)` with a retry button.
+  - A non-image file → `Error(result_error_bad_image, detail = "This file is not a supported image (use JPEG, PNG or
+    WebP).", canRetry = false)`.
 
 ---
 
@@ -528,9 +537,12 @@ class CameraActivity : ComponentActivity() {
 ```
 
 
-- **How it works:** `hasPermission` starts from the current permission. `rememberLauncherForActivityResult` registers
-  the system permission dialog and updates `hasPermission` with the answer. Two `LaunchedEffect(Unit)` blocks run once:
-  the first re-checks the permission, the second shows the dialog if it is missing.
+- **How it works:**
+  - `hasPermission` starts from the current permission.
+  - `rememberLauncherForActivityResult` registers the system permission dialog and updates `hasPermission` with the
+    answer.
+  - Two `LaunchedEffect(Unit)` blocks run once: the first re-checks the permission, the second shows the dialog if it
+    is missing.
 
 ### 4. Lines 118–125 — The camera controller
 
@@ -596,9 +608,11 @@ class CameraActivity : ComponentActivity() {
 ```
 
 
-- **How it works:** (Comment: "lighting + face analysis".) A single background thread runs `FaceQualityAnalyzer` on
-  camera frames; its callback updates `quality` and `lightPercent`. `DisposableEffect` removes the analyzer, closes
-  the face detector and stops the thread when the screen leaves or the permission changes.
+- **How it works:** (comment: "lighting + face analysis")
+  - A single background thread runs `FaceQualityAnalyzer` on camera frames; its callback updates `quality` and
+    `lightPercent`.
+  - `DisposableEffect` removes the analyzer, closes the face detector and stops the thread when the screen leaves or
+    the permission changes.
 
 ### 8. Lines 153–157 — Gallery picker
 
@@ -749,9 +763,10 @@ class CameraActivity : ComponentActivity() {
 ```
 
 
-- **How it works:** `AndroidView` embeds a classic Android view (`PreviewView`) in Compose. `FILL_CENTER` fills the
-  area and crops the edges. `COMPATIBLE` mode draws through a `TextureView`, which works with Compose's clipping and
-  overlays.
+- **How it works:**
+  - `AndroidView` embeds a classic Android view (`PreviewView`) in Compose.
+  - `FILL_CENTER` fills the area and crops the edges.
+  - `COMPATIBLE` mode draws through a `TextureView`, which works with Compose's clipping and overlays.
 
 ### 14. Lines 256–281 — With permission: actions
 
@@ -802,9 +817,12 @@ val ErrorChip = Color(0xFF622A24)
 ```
 
 
-- **Explanation:** `GOOD` or `BAD`; the height of the bottom sheet; the dark gradient behind the preview (comment:
-  "the viewport is always dark, it is the camera itself, in light and dark mode"); and two colours shared with the
-  components.
+- **Explanation:**
+  - `GOOD` or `BAD`;
+  - the height of the bottom sheet;
+  - the dark gradient behind the preview (comment: "the viewport is always dark, it is the camera itself, in light and
+    dark mode");
+  - two colours shared with the components.
 
 ### 16. Lines 293–298 — `CameraScreen` documentation
 
@@ -818,9 +836,9 @@ val ErrorChip = Color(0xFF622A24)
 ```
 
 
-- **Translation:** "The camera screen in its two states. `preview`: put the CameraX PreviewView here (AndroidView);
-  the screen draws the overlay on top of it. `quality`: GOOD = recognised face and excellent lighting, BAD = weak
-  lighting."
+- **Translation:** "The camera screen in its two states."
+  - `preview`: put the CameraX PreviewView here (AndroidView); the screen draws the overlay on top of it.
+  - `quality`: GOOD = recognised face and excellent lighting, BAD = weak lighting.
 
 ### 17. Lines 299–313 — `CameraScreen`: parameters
 
@@ -1565,9 +1583,10 @@ fun PrivacyNote() {
 
 - **Explanation:** Shows `camera_privacy`: "Photos are analyzed securely on encrypted servers using the XRAI clinical
   model, and your shots are never stored."
-- **Note:** The backend keeps the photo only in memory while predicting, so "never stored" matches `server.py`.
-  "Encrypted" holds only if `API_BASE_URL` is an `https://` address; the default debug address is plain `http://`
-  (Part 11).
+- **Note:**
+  - "Never stored" matches `server.py`: the backend keeps the photo only in memory while predicting.
+  - "Encrypted" holds only if `API_BASE_URL` is an `https://` address; the default debug address is plain `http://`
+    (Part 11).
 
 ---
 
@@ -2621,9 +2640,11 @@ private fun FindingCard(index: Int, finding: Finding) {
 ```
 
 
-- **How it works:** A numbered circle, the display name and the percentage, then a bar whose filled part is
-  `fillMaxWidth(percent / 100f)` of the track (comment: "the bar fills from the start of the reading direction", so it
-  fills from the right in a right-to-left language).
+- **How it works:**
+  - A numbered circle, the display name and the percentage.
+  - Then a bar whose filled part is `fillMaxWidth(percent / 100f)` of the track.
+  - Comment: "the bar fills from the start of the reading direction", so it fills from the right in a right-to-left
+    language.
 
 ### 16. Lines 483–510 — `FindingCard`: explanation box
 
@@ -2949,7 +2970,8 @@ private fun ErrorPreview() {
 ```
 
 
-- **Explanation:** Light and dark previews with `locale = "ar"` (right-to-left layout), and loading and error
-  previews. The app has only English strings (`res/values/strings.xml`, no `values-ar` folder), so the Arabic
-  previews mirror the layout but still show English text.
+- **Explanation:**
+  - Light and dark previews with `locale = "ar"` (right-to-left layout), plus loading and error previews.
+  - The app has only English strings (`res/values/strings.xml`, no `values-ar` folder), so the Arabic previews mirror
+    the layout but still show English text.
 - **Note:** As noted in Part 8, `darkTheme` is ignored by `DermaXRAITheme`, so the two result previews look the same.

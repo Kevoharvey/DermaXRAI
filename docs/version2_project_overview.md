@@ -1,9 +1,10 @@
 # DermaXRAI, Version 2: Project overview and development journey
 
-What DermaXRAI is for, how it is built, how it grew, where it stands and how to present it. It describes branch
-`feature/disease-medicine-dataset` at commit `798a966` (4 December 2026). The line-by-line explanation of every file
-is **Version 1** ([`version1_code_walkthrough/`](version1_code_walkthrough/00_scope_and_reading_guide.md)), cited
-here as "V1 Part N".
+- **Covers:** what DermaXRAI is for, how it is built, how it grew, where it stands and how to present it.
+- **Describes:** branch `feature/disease-medicine-dataset` at commit `798a966` (4 December 2026).
+- **Line-by-line companion:** **Version 1**
+  ([`version1_code_walkthrough/`](version1_code_walkthrough/00_scope_and_reading_guide.md)), cited here as
+  "V1 Part N".
 
 - **Behaviour:** from reading the code.
 - **Numbers:** from the repository's reports (`model/*.md`, logs) or from named checks run while writing.
@@ -21,9 +22,9 @@ here as "V1 Part N".
 - **The name:** *derma* (skin) + *X-ray* + *XAI* (explainable AI).
 - **What it is:** an educational/research project. A ConvNeXt model trained on Derm1M (public, non-commercial
   licence). Every part of the app and server says the result is **not a medical diagnosis**.
-- **The problem:** people often cannot tell if a skin change needs attention. A quick, private first look that ranks
-  likely conditions and always recommends a dermatologist can help them decide to seek care. It does not replace
-  that care.
+- **The problem:** people often cannot tell whether a skin change needs attention.
+  - A quick, private first look that ranks likely conditions can help them decide to seek care.
+  - It always recommends a dermatologist; it does not replace that care.
 
 **The 20 conditions:** acne, basal cell carcinoma, bullous pemphigoid, cellulitis, eczema, folliculitis, herpes
 zoster, impetigo, lichen planus, melanoma, molluscum contagiosum, nevus, pityriasis rosea, psoriasis, rosacea,
@@ -144,9 +145,11 @@ V1 Part 12 has the sequence diagram, the dependency map and the error translatio
 
 From the 67 commits in `git log` and the dated reports in `model/`.
 
-- **Contributors:** "Kevin Harvey" (GitHub commits) and "Kevoharvey" (local commits), probably the same person
-  **(inferred)**; Basmala Eslam (also "BasmalaEslam"); Ahmed Esmail. `model/convnext_experiments.md` names Ismaiel as
-  the holder of the weight files.
+- **Contributors:**
+  - "Kevin Harvey" (GitHub commits) and "Kevoharvey" (local commits), probably the same person **(inferred)**;
+  - Basmala Eslam (also "BasmalaEslam");
+  - Ahmed Esmail.
+  - `model/convnext_experiments.md` names Ismaiel as the holder of the weight files.
 
 | Date | Milestone | Commits / evidence |
 |---|---|---|
@@ -295,8 +298,10 @@ pytest backend/
 
 ### 8.4 Reproduce the model
 
-Run `model/mainmodel.ipynb` sections 1–11 (data), then Part 3 (sections 20–24) with
-`runs_to_train = ["convnext_base_22k_v1", "convnext_base_22k_cap16_v1"]`. It needs:
+1. Run `model/mainmodel.ipynb` sections 1–11 (data).
+2. Then Part 3 (sections 20–24) with `runs_to_train = ["convnext_base_22k_v1", "convnext_base_22k_cap16_v1"]`.
+
+It needs:
 
 - a Hugging Face account that accepted Derm1M's terms;
 - a CUDA GPU (the team used 6 GB);

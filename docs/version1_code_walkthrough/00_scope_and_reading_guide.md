@@ -46,12 +46,17 @@ and ConvNeXt together) is sections 12–21, and Part 3 (medicines) is section 22
   and its configuration. Inside each file the walkthrough keeps the original line order.
 - **Granularity.** Each numbered item is one statement or one logically connected group of statements, such as an
   import block, a function signature or a loop. The Python files are explained statement by statement.
-- **Kotlin UI files.** Layout and styling modifiers (padding, colours, font sizes, corner shapes) repeat hundreds of
-  times. They are explained once where they first appear and then grouped with the composable that uses them.
-  Every composable function, state variable, side effect, callback and non-trivial expression is explained.
-- **Questions answered per item.** *Explanation* (what it does), *How it works* (the mechanism underneath), *Why*
-  (the reason for writing it this way), *Interaction* (links to other files) and, where useful, an *Example*. An
-  answer is left out when it would only repeat another.
+- **Kotlin UI files.**
+  - Layout and styling modifiers (padding, colours, font sizes, corner shapes) repeat hundreds of times.
+  - They are explained once where they first appear, then grouped with the composable that uses them.
+  - Every composable function, state variable, side effect, callback and non-trivial expression is explained.
+- **Questions answered per item:**
+  - *Explanation:* what it does.
+  - *How it works:* the mechanism underneath.
+  - *Why:* the reason for writing it this way.
+  - *Interaction:* links to other files.
+  - *Example:* where useful.
+  - An answer is left out when it would only repeat another.
 - **Facts versus suggestions.** File parts describe the code as it is. Possible bugs, weaknesses and improvements
   are collected in Part 12 and labelled as such.
 

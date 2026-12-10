@@ -208,9 +208,11 @@ def build_disease_medicines(repodb):
 ```
 
 
-- **How it works:** Sorts so the most specific scope comes first, then groups by label and drug: `scope` takes the
-  first (most specific) value, and the indications and UMLS IDs are joined with `"; "`. Columns are renamed to
-  `generic_name` and `drugbank_id`, and rows are ordered by label, scope and name.
+- **How it works:**
+  1. Sort so the most specific scope comes first.
+  2. Group by label and drug: `scope` takes the first (most specific) value; indications and UMLS IDs are joined with
+     `"; "`.
+  3. Rename columns to `generic_name` and `drugbank_id`; order rows by label, scope and name.
 
 ### 14. Cell 66, lines 76–89 — The per-label summary
 
@@ -232,12 +234,14 @@ def build_disease_medicines(repodb):
 ```
 
 
-- **Explanation:** For each of the 22 labels: which models use it, how many medicines, how many exact matches, all
-  generic names, and a note. The note is shown only when no medicine is an exact match, explaining an empty label or
-  one whose medicines all come from less specific indications.
-- **Example:** `cellulitis` has 64 medicines and 0 exact matches; its note joins the mapping's notes, such as "Covers
-  cellulitis and other bacterial skin infections" and "Broad antibiotic label; includes hospital (intravenous)
-  antibiotics". `rosacea` has 0, and its note explains why (see the table below).
+- **Explanation:** for each of the 22 labels:
+  - which models use it, how many medicines, how many exact matches, and all generic names;
+  - a note, shown only when no medicine is an exact match. It explains an empty label, or one whose medicines all come
+    from less specific indications.
+- **Example:**
+  - `cellulitis`: 64 medicines, 0 exact matches. Its note joins the mapping's notes, such as "Covers cellulitis and
+    other bacterial skin infections" and "Broad antibiotic label; includes hospital (intravenous) antibiotics".
+  - `rosacea`: 0 medicines; its note explains why (see the table below).
 
 ### 15. Cell 66, lines 92–96 — Building and saving the tables
 
