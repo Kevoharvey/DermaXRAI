@@ -1,0 +1,28 @@
+label,drug_name,reason
+acne,Amphotericin B,An antifungal; not an acne medicine (labelling noise)
+acne,Cortisone acetate,A systemic corticosteroid with a broad label; not an acne treatment
+acne,Hydrocortisone,A corticosteroid with a broad label; not an acne treatment
+acne,Estradiol,Not an acne treatment on its own; the acne-approved contraceptives are kept by their other ingredients
+acne,Estrone,Not an acne treatment on its own; the acne-approved contraceptives are kept by their other ingredients
+acne,Fusidic Acid,"Listed under many unrelated infections in repoDB; not a usual acne treatment"
+cellulitis,Amphotericin B,An antifungal; does not treat bacterial skin infections
+eczema,Benzoyl peroxide,An acne medicine that can cause contact dermatitis; not an eczema treatment
+herpes zoster,Penciclovir,Approved as a cold-sore cream (herpes labialis); not a shingles treatment in most countries
+psoriasis,Triethylenetetramine,A copper chelator for Wilson's disease; not a psoriasis medicine (labelling noise)
+psoriasis,Efalizumab,Withdrawn from the market in 2009
+psoriasis,Alefacept,Discontinued in 2011
+scabies,Lidocaine,A local anaesthetic; does not treat scabies
+urticaria,Astemizole,Withdrawn from the market in 1999
+urticaria,Promazine,An antipsychotic; not an urticaria treatment
+urticaria,Emedastine,An eye drop for allergic conjunctivitis; not a skin treatment
+cellulitis,Trovafloxacin,Withdrawn from the market in 2001
+fungal_infection,Benzocaine,A local anaesthetic in combination antifungal products; not an antifungal
+fungal_infection,Pramocaine,A local anaesthetic in combination antifungal products; not an antifungal
+fungal_infection,Menthol,A cooling agent in combination products; not an antifungal
+fungal_infection,Betamethasone,"A corticosteroid in combination products; on its own it can make a fungal infection worse"
+fungal_infection,Cortisone acetate,"A corticosteroid in combination products; on its own it can make a fungal infection worse"
+fungal_infection,Hydrocortisone,"A corticosteroid in combination products; on its own it can make a fungal infection worse"
+fungal_infection,Triamcinolone,"A corticosteroid in combination products; on its own it can make a fungal infection worse"
+fungal_infection,Zinc oxide,A skin protectant in combination products; not an antifungal
+fungal_infection,Urea,A moisturiser in combination products; not an antifungal
+fungal_infection,Salicylic acid,A peeling agent in combination products; not an antifungal

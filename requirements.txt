@@ -9,3 +9,6 @@ Pillow
 torch
 torchvision
 torchaudio
+accelerate
+huggingface_hub>=2.5
+tqdm

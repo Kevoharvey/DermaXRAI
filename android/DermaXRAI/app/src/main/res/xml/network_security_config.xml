@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Release builds: photos only go to the server over HTTPS.
+     Debug builds replace this file (src/debug/res/xml) to allow a local HTTP backend. -->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="false" />
+</network-security-config>

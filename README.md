@@ -2,8 +2,9 @@
 
 # Derma-X-R{AI}
 
-> The new step for Image Diagnosing Models.
-<img src="https://custom-icon-badges.demolab.com/badge/Status-In%20Progress-yellow?logoColor=fff" alt="Status: In Progress">
+**The new step for image-diagnosing models.**
+
+<img src="https://custom-icon-badges.demolab.com/badge/Status-Completed-brightgreen?logoColor=fff" alt="Status: Completed">
 <p align="center">
   <img src="https://custom-icon-badges.demolab.com/badge/Kotlin-7F52FF?logo=kotlin&logoColor=fff" alt="Kotlin" height="50">
   <img src="https://custom-icon-badges.demolab.com/badge/Android-3DDC84?logo=android&logoColor=fff" alt="Android" height="50">
@@ -17,167 +18,139 @@
   <img src="https://custom-icon-badges.demolab.com/badge/Pillow-3776AB?logo=pillow&logoColor=fff" alt="Pillow" height="50">
 </p>
 
-An AI-powered skincare application that uses Deep Learning to analyze skin images and identify potential skin conditions.
+An AI skincare app: take a photo of a skin problem and get the most likely skin conditions back.
 
 ---
 
-## 📌 About the Project
+## Infograph
 
-**Derma-X-R{AI}** is an Android application project focused on analyzing skin images and providing users with information about potential skin conditions.
-
-The project combines:
-
-* 🧠 **Deep Learning** for skin-condition image classification
-* 📱 **Android** for the mobile application
-* 📸 **Image Analysis** for user-provided skin images
-* 🎨 **UI/UX Design** using Google Stitch and Figma
-* 📊 **Machine Learning Evaluation** to measure model performance
-
-> ⚠️ **Disclaimer:** Derma-X-R{AI} is an educational/research project and is not intended to provide a definitive medical diagnosis. Model predictions should not replace professional medical advice.
+<p align="center">
+  <img width="2560" height="1440" alt="image" src="https://github.com/user-attachments/assets/c936ce73-4cb7-4b72-bbaa-25ba6ee5b731" />
+</p>
 
 ---
 
-## 🎯 Project Goals
+## 1. About the project
 
-The main goals of Derma-X-R{AI} are to:
+**Derma-X-R{AI}** is an Android app that sends a skin photo to a Python server. The server runs a deep-learning model
+and answers with the most likely of **20 skin conditions**, their probabilities, and generic medicines for the top one.
 
-* 🧠 Develop a Deep Learning model capable of classifying selected skin conditions.
-* 📸 Allow users to provide skin images through the Android application.
-* 🔬 Evaluate the model using appropriate performance metrics.
-* 📱 Integrate the trained model into the Android application.
-* 🎨 Create a clear and accessible mobile interface.
-* 🚀 Build an end-to-end AI application from dataset collection to mobile deployment.
+- **Deep learning:** a ConvNeXt classifier trained on the Derm1M dataset.
+- **Android:** a Kotlin + Jetpack Compose app with a camera and a photo-quality check.
+- **Server:** a FastAPI backend that loads the model and answers `/predict`.
+- **Medicine tables:** generic medicines per condition, from repoDB.
+- **UI/UX design:** Google Stitch and Figma.
+- **Evaluation:** accuracy, macro F1, per-class reports and cross-validation.
+
+**Note:** Derma-X-R{AI} is an educational/research project, **not a medical diagnosis**. Its predictions do not
+replace a dermatologist.
+
+More detail: [project overview](docs/version2_project_overview.md) and the [documentation index](docs/README.md).
 
 ---
 
-## 🏗️ Project Development
+## 2. Project goals
 
-The project will be developed through several stages:
+- Train a deep-learning model that classifies selected skin conditions.
+- Let users take or choose a skin photo in the Android app.
+- Evaluate the model with suitable metrics.
+- Connect the trained model to the app.
+- Build a clear, accessible mobile interface.
+- Build an end-to-end AI app, from the dataset to the phone.
+
+---
+
+## 3. How the project is built
 
 ```text
-📊 Dataset
-    ↓
-🧹 Data Preparation
-    ↓
-🧠 Deep Learning Model
-    ↓
-📈 Model Evaluation
-    ↓
-📦 Model Optimization
-    ↓
-📱 Android Integration
-    ↓
-📸 Image Input
-    ↓
-🔍 Skin Analysis
-    ↓
-📋 Results
+Dataset → Data preparation → Model → Evaluation → Optimization
+→ App integration → Photo → Skin analysis → Results
 ```
 
----
+### Deep learning
 
-## 🧠 Deep Learning
+The model analyses skin photos and predicts one of the supported conditions. The work covers:
 
-The Deep Learning component will be responsible for analyzing skin images and predicting the supported skin-condition classes.
+- Dataset research and collection
+- Data cleaning
+- Preprocessing
+- Data augmentation
+- Model development and training
+- Evaluation and optimization
+- Serving the model to the app
 
-The model-development process will include:
+- **Framework:** PyTorch
 
-* 📊 Dataset research and collection
-* 🧹 Data cleaning
-* 🔄 Data preprocessing
-* 🖼️ Data augmentation
-* 🧠 Model development
-* 🏋️ Model training
-* 📈 Evaluation
-* ⚙️ Optimization
-* 📦 Mobile model conversion
-* 📱 Android inference
+- **Supported conditions:** chosen by the quality, availability and licence of the data.
 
-The final supported conditions will depend on the quality, availability, and licensing of suitable datasets.
+### Dataset
 
-### 🔥 Framework
+The project uses **Derm1M** and, where possible, other public dermatology datasets.
 
-The Deep Learning component will be developed using **PyTorch**.
+**Note:** every dataset must be used under its licence. Derm1M is CC BY-NC 4.0 (non-commercial only).
 
----
+### Android app
 
-## 📊 Dataset
+The app lets users give a skin photo and see the model's prediction. It covers:
 
-The project will use **Derma1M** and other publicly available dermatology datasets where possible.
-
-> ⚠️ Dataset usage must follow the applicable licensing and usage terms.
-
----
-
-## 📱 Android Application
-
-The Android application will eventually allow users to provide a skin image and receive the model's prediction.
-
-The Android development will include:
-
-* 📱 Application interface
-* 📸 Camera/image input
-* 🖼️ Image selection
-* 🧠 On-device model inference
-* 📊 Prediction results
-* 📋 Analysis history
-* ⚠️ Appropriate user guidance and limitations
+- The app interface
+- Camera input and gallery selection
+- Model predictions (through the server)
+- Prediction results
+- Analysis history
+- User guidance and limits
 
 ---
 
-## 🗂️ Project Structure
-
-The project structure will evolve as development progresses.
+## 4. Project structure
 
 ```text
 Derma-X-R{AI}/
 │
-├── 📱 android/
-├── 🧠 model/
-├── 📊 dataset/
-├── 📚 docs/
-└── 📄 README.md
+├──  android/      Kotlin + Jetpack Compose app
+├──  backend/      FastAPI server and its tests
+├──  model/        training notebook, inference code, experiment notes
+├──  medicine/     disease → generic medicine tables
+├──  dataset/      older 6-class pipeline outputs
+├──  docs/         project overview and code walkthrough
+└──  README.md
 ```
 
 ---
 
-## ⚙️ Project Setup
+## 5. Project setup
 
-### 📥 1. Clone the Repository
+### 5.1 Clone the repository
 
-Open **VS Code** and:
+In **VS Code**:
 
 1. Open **Source Control**.
 2. Select **Clone Repository**.
 3. Enter the GitHub repository URL.
-4. Select the location for the project.
-5. Open the cloned repository in VS Code.
+4. Choose where to save the project.
+5. Open the cloned folder in VS Code.
 
-### 🌿 2. Switch to `dev`
+### 5.2 Switch to `dev`
 
-The project uses **`dev`** as the main development branch.
-
-In VS Code:
+**`dev`** is the main development branch.
 
 1. Click the branch name in the bottom-left corner.
 2. Select **`dev`**.
 3. Use **Source Control → Pull** to get the latest changes.
 
-> ⚠️ **Do not work directly on `main`.**
+**Note:** do not work directly on `main`.
 
-### 🐍 3. Set Up Python
-
-In VS Code:
+### 5.3 Set up Python
 
 1. Open the Command Palette.
 2. Select **Python: Create Environment**.
 3. Select **Venv**.
 4. Select the project's Python version.
-5. Select `requirements.txt` when prompted.
+5. Select `requirements.txt` when asked.
 
-### 📦 4. Requirements
+### 5.4 Requirements
 
-Create or use `requirements.txt`:
+`requirements.txt` holds:
 
 ```txt
 numpy
@@ -193,9 +166,10 @@ torchvision
 torchaudio
 ```
 
-### 🧪 5. Verify PyTorch
+- **Server and inference:** `pip install -r backend/requirements.txt` (it also installs `model/requirements.txt`).
+- **Training extras:** `timm`, `scipy`, `opencv-python`, `seaborn`.
 
-Run the following in Python:
+### 5.5 Check PyTorch
 
 ```python
 import torch
@@ -206,26 +180,30 @@ print(
 )
 ```
 
+### 5.6 Run the project
+
+```bash
+python backend/server.py                 # server at http://localhost:8000/docs (needs the two .pth files in model/)
+pytest backend/                          # server tests, with a fake model (no weights needed)
+jupyter notebook model/mainmodel.ipynb   # training notebook; run it from model/
+```
+
 ---
 
-## 📜 Development Rules
+## 6. Development rules
 
-To keep the project organized and prevent conflicts between team members, everyone must follow these rules.
+Everyone follows these rules, so the project stays organized and team members do not overwrite each other.
 
-### 🌿 1. Always Create a New Branch
+### 6.1 Always create a new branch
 
-**Never make changes directly on the `main` or `dev` branch.**
-
-Before starting a task:
+**Never change `main` or `dev` directly.** Before a task:
 
 1. Make sure you are on **`dev`**.
 2. Pull the latest changes.
 3. Open **Source Control**.
 4. Select the current branch.
 5. Choose **Create New Branch**.
-6. Create a branch for your GitHub Issue.
-
-Examples:
+6. Name the branch after your GitHub Issue.
 
 ```text
 feature/android-layout
@@ -236,47 +214,27 @@ fix/image-validation
 docs/project-documentation
 ```
 
-### 🔄 2. One Task = One Branch
+### 6.2 One task = one branch
 
-Each GitHub Issue should have its own branch whenever practical.
-
-```text
-Issue #5
-   ↓
-feature/model-training
-   ↓
-Pull Request
-   ↓
-Review
-   ↓
-Merge into dev
-```
-
-Do not combine unrelated tasks into the same branch.
-
-### 🚫 3. Do Not Push Directly to `main` or `dev`
-
-All changes must go through a **Pull Request**.
+Each GitHub Issue gets its own branch whenever practical. Do not mix unrelated tasks in one branch.
 
 ```text
-Your Branch
-     ↓
-Pull Request
-     ↓
-Code Review
-     ↓
-Approved ✅
-     ↓
-dev
+Issue #5 → feature/model-training → Pull Request → Review → Merge into dev
 ```
 
-After final testing, `dev` can be merged into `main`.
+### 6.3 Do not push directly to `main` or `dev`
 
-### 📝 4. Keep Commits Clear
+Every change goes through a **Pull Request**. After final testing, `dev` is merged into `main`.
 
-Write meaningful commit messages that explain what changed.
+```text
+Your branch → Pull Request → Code review → Approved → dev
+```
 
-**Good:**
+### 6.4 Keep commits clear
+
+A commit message says what changed.
+
+- **Good:**
 
 ```text
 feat: add skin image preprocessing
@@ -285,7 +243,7 @@ fix: handle invalid image input
 docs: update dataset documentation
 ```
 
-**Avoid:**
+- **Avoid:**
 
 ```text
 update
@@ -296,122 +254,80 @@ test
 asdf
 ```
 
-### 🔗 5. Reference the GitHub Issue
+### 6.5 Reference the GitHub Issue
 
-Pull Requests and relevant commits should reference the GitHub Issue they are addressing.
+Pull Requests and related commits name the Issue they solve, for example `Closes #5`. GitHub then links the work to
+the Issue automatically.
 
-Example:
+### 6.6 Review before merging
 
-```text
-Closes #5
-```
+- Test the changes.
+- Review the code.
+- Check the documentation.
+- Make sure the Issue is solved.
+- Check that nothing that worked before is broken.
 
-This allows GitHub to automatically associate the work with the corresponding issue.
+### 6.7 Keep the repository clean
 
-### 👀 6. Review Before Merging
+Never commit:
 
-Before merging a Pull Request:
+- API keys
+- Passwords
+- Personal or private information
+- Large temporary files
+- Unneeded generated files
+- Local development settings
 
-* 🧪 Test the changes.
-* 🔍 Review the code.
-* 📖 Check documentation.
-* 🔗 Make sure the related issue is addressed.
-* ⚠️ Check that existing functionality has not been broken.
+Use `.gitignore` for these.
 
-### 🧹 7. Keep the Repository Clean
+### 6.8 Keep changes focused
 
-Do not commit:
-
-* ❌ API keys
-* ❌ Passwords
-* ❌ Personal/private information
-* ❌ Large temporary files
-* ❌ Unnecessary generated files
-* ❌ Local development configuration
-
-Use `.gitignore` appropriately.
-
-### 🤝 8. Keep Changes Focused
-
-A Pull Request should focus on a specific task or issue.
-
-Avoid mixing unrelated changes such as:
+A Pull Request covers one task or Issue. Do not mix unrelated changes, such as:
 
 ```text
-❌ Model training
-❌ UI redesign
-❌ Documentation changes
-❌ Random bug fixes
+Model training
+UI redesign
+Documentation changes
+Random bug fixes
 ```
 
-into one Pull Request unless they are directly related.
+unless they belong together.
 
-### 📚 9. Update Documentation
+### 6.9 Update the documentation
 
-If a change affects how the project works, update the relevant documentation.
+If a change affects how the project works, update the documentation. Write it in **English**, clearly enough for
+another team member to understand.
 
-Documentation should be written in **English** and should be clear enough for another team member to understand the implementation.
+### 6.10 Keep your branch up to date
 
-### 🔀 10. Keep Your Branch Updated
-
-Before creating a Pull Request:
+Before opening a Pull Request:
 
 1. Switch to **`dev`** in VS Code.
 2. Pull the latest changes.
-3. Return to your feature branch.
-4. Use the VS Code **Source Control** options to merge/rebase the latest `dev` changes into your branch.
+3. Go back to your feature branch.
+4. Merge or rebase the latest `dev` into your branch (**Source Control** options).
 5. Resolve any conflicts.
 6. Test your changes.
 7. Push the updated branch.
 
 ---
 
-## 🔀 Git Workflow
-
-The standard workflow for every task is:
+## 7. Git workflow
 
 ```text
-📋 GitHub Issue
-      ↓
-🌿 Create Branch from dev
-      ↓
-💻 Implement Changes
-      ↓
-🧪 Test
-      ↓
-📤 Push Branch
-      ↓
-🔀 Create Pull Request
-      ↓
-👀 Code Review
-      ↓
-✅ Merge into dev
-      ↓
-🧪 Integration Testing
-      ↓
-🚀 Merge into main
-      ↓
-🧹 Delete Branch
+GitHub Issue → Branch from dev → Implement → Test → Push
+→ Pull Request → Code review → Merge into dev → Integration testing
+→ Merge into main → Delete the branch
 ```
 
-### 🌳 Branch Structure
+### Branch structure
 
 ```text
-main
- │
- │  Stable project code
- │
- └── dev
-      │
-      │  Active development
-      │
+main                 stable project code
+ └── dev             active development and integration
       ├── feature/model-training
       ├── feature/dataset-preprocessing
       ├── feature/android-layout
       ├── feature/camera-integration
       └── fix/image-validation
 ```
-
-**`main` = stable project code.** 🛡️
-
-**`dev` = active development and integration.** 🚧
