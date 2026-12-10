@@ -1,9 +1,9 @@
 # Simple Derm1M notebook
 
-Open [`testing_2.ipynb`](testing_2.ipynb) and run it from top to bottom. All processing, training and prediction code
-is inside it: direct filenames, basic pandas, scikit-learn, and PyTorch for ResNet18.
+Describes the old `testing_2.ipynb`, which was run from top to bottom. All processing, training and prediction code
+was inside it: direct filenames, basic pandas, scikit-learn, and PyTorch for ResNet18.
 
-**Note:** an older notebook. The current pipeline is `mainmodel.ipynb`.
+**Note:** that notebook has been removed. The current pipeline is [`mainmodel.ipynb`](mainmodel.ipynb).
 
 ---
 

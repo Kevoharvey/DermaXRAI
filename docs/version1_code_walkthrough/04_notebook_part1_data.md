@@ -2,9 +2,9 @@
 
 ## Purpose
 
-Part 1 of the notebook turns the raw Derm1M tables and images into clean training and validation sets for 20
-diagnoses. Both model families (Part 2: Swin-T / ResNet18, Part 3: ConvNeXt) start from what it produces. It must run
-first, from top to bottom.
+- **Role:** turns the raw Derm1M tables and images into clean training and validation sets for 20 diagnoses.
+- **Used by:** both model families (Part 2: Swin-T / ResNet18, Part 3: ConvNeXt) start from its output.
+- **Run order:** it must run first, from top to bottom.
 
 | | |
 |---|---|
@@ -13,8 +13,9 @@ first, from top to bottom.
 | Main outputs (Python variables) | `class_names`, `label_numbers`, `training_pool` and `full_validation_data` (the fixed split), `clean_training_pool`, `extra_training_rows`, `training_rows`, `clean_validation_data`, `clean_validation_scored`, `score_views()`, `training_rows_for_epoch()` |
 | Files written | `data_audit/image_flags.csv` (only when the audit is recomputed), `image_color_audit.csv` or `<run_name>_image_checks.csv` (only when image checks are recomputed) |
 
-The cell numbers below count every cell from 0, markdown included, as Jupyter stores them. Line numbers are inside
-the cell. Markdown cells are summarised at the start of each section rather than copied.
+- **Cell numbers:** count every cell from 0, markdown included, as Jupyter stores them.
+- **Line numbers:** inside the cell.
+- **Markdown cells:** summarised at the start of each section rather than copied.
 
 **Cell 0 (markdown)** is the notebook's title and map: Part 1 data (sections 1–11, always run), Part 2 Swin-Tiny /
 ResNet18 (12–19), Part 3 ConvNeXt (20–27, the model the backend uses), Part 4 medicines (28, independent). It notes
@@ -897,8 +898,8 @@ print("Training images:", len(training_pool), "| Validation images:", len(full_v
 | Images dropped only because the label is a subtype | 2,000 | Add to training (eczema, psoriasis, acne, rosacea) |
 | A few groups dominate some validation classes | — | Score at most 5 images per group |
 
-It also says the flags come from ImageNet features and a non-clinician's checks, not a medical review, and that the
-score to quote is "clean, max 5 per group".
+- **Also states:** the flags come from ImageNet features and a non-clinician's checks, not a medical review.
+- **Score to quote:** "clean, max 5 per group".
 
 ### 48. Cell 22, lines 1–11 — Audit settings
 

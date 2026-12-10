@@ -20,4 +20,5 @@ Written on 4 December 2026 for branch `feature/disease-medicine-dataset` at comm
 - **"(inferred)":** a conclusion the code or history does not state directly.
 
 **Note:** the training notebook has changed since `798a966` (new cleaning steps, more runs, the ranking in
-section 17.5). Section numbers and data sizes here describe that commit.
+section 17.5). Section numbers and data sizes here describe that commit. In today's notebook, Part 1 is sections 1–11,
+Part 2 (Swin-T, ResNet18 and ConvNeXt) is sections 12–21 and Part 3 (medicines) is section 22.

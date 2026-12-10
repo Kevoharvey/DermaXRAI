@@ -15,8 +15,8 @@ CradleBottomBar scan button (Part 8)
       → Loading → Success (findings list) or Error (message, retry)
 ```
 
-Paths are under `android/DermaXRAI/app/src/main/java/com/codenytra/amme/dermaxrai/` (shortened to `…/`). Compose
-terms are explained at the start of Part 8.
+- **Paths:** under `android/DermaXRAI/app/src/main/java/com/codenytra/amme/dermaxrai/` (shortened to `…/`).
+- **Compose terms:** explained at the start of Part 8.
 
 ---
 

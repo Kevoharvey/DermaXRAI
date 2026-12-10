@@ -9,7 +9,8 @@ ConvNeXt model the backend uses is described in [convnext_experiments.md](convne
 
 **Image classification:** one skin photograph in, **one of 20 disease classes** out.
 
-- **Choosing the model:** `modelName` in section 2 is `"resnet18"` or `"swin_t"` (`"convnext"` is Part 3).
+- **Choosing the model:** `modelName` in section 2 is `"resnet18"` or `"swin_t"` (`"convnext"` uses the ConvNeXt cells of the same part,
+  see [convnext_experiments.md](convnext_experiments.md)).
   - **ResNet18:** a convolutional neural network (CNN); it learns visual patterns by passing the image through many small
     filters. Sections 2–7 below.
   - **Swin-Tiny:** a vision transformer; it splits the image into patches and relates them with attention. Section 8.

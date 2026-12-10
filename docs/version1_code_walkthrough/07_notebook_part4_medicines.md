@@ -2,9 +2,10 @@
 
 ## Purpose
 
-Section 28 links each disease label to the generic medicines approved for it, using the public repoDB database. It
-needs nothing from the other parts of the notebook and runs on its own. Its output is general reference information
-for the app, not a prescription.
+- **Role:** section 28 links each disease label to the generic medicines approved for it, using the public repoDB
+  database.
+- **Independent:** needs nothing from the other parts of the notebook and runs on its own.
+- **Output:** general reference information for the app, not a prescription.
 
 | | |
 |---|---|
@@ -289,12 +290,14 @@ print(f"\n{len(disease_medicines)} label-medicine rows, {disease_medicines['gene
 | urticaria | 20-class | 27 | 27 |
 | vitiligo | 20-class | 2 | 2 |
 
-Rosacea is empty on purpose: repoDB's rosacea entries are for ocular rosacea (eye drops and corticosteroids), and
-corticosteroids can worsen skin rosacea. Squamous cell carcinoma has only bleomycin, through a broader indication.
+- **Rosacea is empty on purpose:** repoDB's rosacea entries are for ocular rosacea (eye drops and corticosteroids),
+  and corticosteroids can worsen skin rosacea.
+- **Squamous cell carcinoma:** only bleomycin, through a broader indication.
 
 ### How the app could use them
 
-Nothing in the backend or the Android app reads these tables yet. A join on the label would attach them to a
-prediction, for example `predictions.merge(pd.read_csv("medicine/disease_medicine_summary.csv"), on="label")`.
-`medicine/README.md` asks for a dermatologist or pharmacist to review the hand-checked files first, and notes that the
-figshare item has no license set while the paper is CC BY 4.0.
+- **Not used yet:** nothing in the backend or the Android app reads these tables.
+- **How to attach them:** a join on the label, for example
+  `predictions.merge(pd.read_csv("medicine/disease_medicine_summary.csv"), on="label")`.
+- **Before use:** `medicine/README.md` asks for a dermatologist or pharmacist to review the hand-checked files.
+- **Licence:** the figshare item has no licence set, while the paper is CC BY 4.0.

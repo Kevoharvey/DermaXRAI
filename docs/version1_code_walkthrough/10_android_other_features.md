@@ -2,10 +2,11 @@
 
 ## Purpose
 
-These screens surround the scan feature of Part 9. They show the first-run introduction, the home dashboard, the
-skin-care routine, the settings and the "about" page. **Almost all of their content is fixed text from
-`res/values/strings.xml`.** None of them reads a scan result, the backend or the medicine tables. This part shows what
-each screen draws and flags every place where the text promises more than the code does.
+- **Role:** the screens around the scan feature of Part 9: first-run introduction, home dashboard, skin-care routine,
+  settings and the "about" page.
+- **Content:** almost all of it is **fixed text from `res/values/strings.xml`**.
+- **Not connected:** none of them reads a scan result, the backend or the medicine tables.
+- **This part:** shows what each screen draws and flags every place where the text promises more than the code does.
 
 ```
 App start → OnboardingActivity (LAUNCHER)
@@ -18,9 +19,10 @@ MainActivity bottom bar (Part 8)
                       └─ About row → AboutActivity (logo, MedicalDisclaimerCard, team grid)
 ```
 
-Paths are under `android/DermaXRAI/app/src/main/java/com/codenytra/amme/dermaxrai/features/` (shortened to `…/`).
-The shared building blocks `Panel`, `IconCircle`, `Dot` and `dermaType`, and the colour set `MaterialTheme.derma`,
-are explained in Part 8 (`ui/DermaComponents.kt`, `ui/theme/Theme.kt`). Compose terms are in Part 8's table.
+- **Paths:** under `android/DermaXRAI/app/src/main/java/com/codenytra/amme/dermaxrai/features/` (shortened to `…/`).
+- **Shared pieces:** `Panel`, `IconCircle`, `Dot`, `dermaType` and the colour set `MaterialTheme.derma` are explained
+  in Part 8 (`ui/DermaComponents.kt`, `ui/theme/Theme.kt`).
+- **Compose terms:** in Part 8's table.
 
 **Two patterns repeat across these files:**
 

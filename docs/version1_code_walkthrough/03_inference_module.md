@@ -2,9 +2,12 @@
 
 ## Purpose
 
-This module turns a photo into ranked disease probabilities. It loads the ConvNeXt checkpoints trained in Part 3 of
-`model/mainmodel.ipynb`, prepares an image exactly as training did, runs every network and averages their softmax
-outputs. That average is the *ensemble* prediction.
+- **Role:** turns a photo into ranked disease probabilities.
+- **Steps:**
+  1. loads the ConvNeXt checkpoints trained in Part 3 of `model/mainmodel.ipynb`;
+  2. prepares the image exactly as training did;
+  3. runs every network and averages their softmax outputs.
+- **Ensemble:** that average is the *ensemble* prediction.
 
 | | |
 |---|---|

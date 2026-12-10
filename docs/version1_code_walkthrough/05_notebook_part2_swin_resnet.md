@@ -2,10 +2,11 @@
 
 ## Purpose
 
-Part 2 fine-tunes one torchvision network, Swin-Tiny (`swin_t`, the default) or ResNet18, on the data from Part 1. It
-was the project's main model before ConvNeXt (Part 3 of the notebook, Part 6 of this document) replaced it. The
-backend cannot load its checkpoints: they have no `architecture` key and their preprocessing is a centre crop, while
-`dermaxrai_predictor.py` builds `timm` models and pads (Part 3).
+- **Role:** fine-tunes one torchvision network, Swin-Tiny (`swin_t`, the default) or ResNet18, on the data from
+  Part 1.
+- **History:** the project's main model before ConvNeXt (Part 3 of the notebook, Part 6 of this document) replaced it.
+- **Not loadable by the backend:** its checkpoints have no `architecture` key and use a centre crop, while
+  `dermaxrai_predictor.py` builds `timm` models and pads (Part 3).
 
 | | |
 |---|---|

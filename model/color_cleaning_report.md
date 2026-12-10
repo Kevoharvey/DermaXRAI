@@ -112,7 +112,7 @@ All 20 labels passed the image/group/source requirements: **45,972 images** afte
   [`train.csv`](../dataset/processed/student_v4_color_20/train.csv),
   [`val.csv`](../dataset/processed/student_v4_color_20/val.csv),
   [`val_full.csv`](../dataset/processed/student_v4_color_20/val_full.csv)
-- Notebook with the shared colour-correct loader: [`testing_2.ipynb`](testing_2.ipynb)
+- Notebook with the shared colour-correct loader: `testing_2.ipynb` (since replaced by [`mainmodel.ipynb`](mainmodel.ipynb), which keeps the same loader as `load_image`)
 
 - **Originals kept:** colour standardisation happens at load time; no second lossy copy of every image.
 - **Audit cache:** reused only when the policy version, file size and modification time match.

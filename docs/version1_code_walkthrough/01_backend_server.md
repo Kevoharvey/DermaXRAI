@@ -2,9 +2,10 @@
 
 ## Purpose
 
-`backend/server.py` is the HTTP server that sits between the Android app and the skin-disease model. The app sends
-one photo to `POST /predict`; the server passes the bytes to the model and returns the most likely diseases as JSON.
-A second endpoint, `GET /health`, reports whether the model is loaded.
+- **Role:** the HTTP server between the Android app and the skin-disease model.
+- **`POST /predict`:** the app sends one photo; the server passes the bytes to the model and returns the most likely
+  diseases as JSON.
+- **`GET /health`:** reports whether the model is loaded.
 
 | | |
 |---|---|
@@ -13,9 +14,12 @@ A second endpoint, `GET /health`, reports whether the model is loaded.
 | Used by | The Android app (`core/data/remote/DermaApi.kt`, Part 9) and the tests (`backend/test_server.py`, Part 2) |
 | Started by | `python backend/server.py` (the `main()` function) or `uvicorn server:app` |
 
-The file has four layers: configuration helpers (`weights_from_env`, `load_predictor`, `display_name`), an
-application factory (`create_app`) that defines the two endpoints, a module-level `app` object for Uvicorn, and a
-command-line entry point (`main`).
+The file has four layers:
+
+1. **Configuration helpers:** `weights_from_env`, `load_predictor`, `display_name`.
+2. **Application factory:** `create_app`, which defines the two endpoints.
+3. **Module-level `app`:** the object Uvicorn serves.
+4. **Command-line entry point:** `main`.
 
 ---
 

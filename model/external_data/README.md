@@ -23,7 +23,7 @@ externalImagesFolder = Path("~/DermaXRAI_extra_images").expanduser()
 
 - **`downloadExternalImages = False`:** the download sections print "Skipped"; section 10a uses whatever is already
   in `externalImagesFolder`.
-- **`useExternalImages = True`:** Part 2 trains on the extra photos too; Part 3 uses them in runs with
+- **`useExternalImages = True`:** Swin-T and ResNet18 train on the extra photos too; the ConvNeXt cells use them in runs with
   `data="plus_external"`. Compare `convnext_base_22k_external_v1` with `convnext_base_22k_v1` (same settings, without
   them).
 

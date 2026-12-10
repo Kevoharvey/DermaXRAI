@@ -1,9 +1,12 @@
 # Part 12. Architecture, execution flow, algorithms and review
 
-Parts 1–11 explain the code line by line. This part puts the pieces together. Sections 1–6 describe what the code
-**does**. Sections 7 and 8 list problems **found in the code and the documentation**, each with its evidence.
-Section 9 contains **suggestions only**: none of it is implemented. Section 10 is a glossary, and Section 11 records
-the coverage audit of this walkthrough.
+Parts 1–11 explain the code line by line; this part puts the pieces together.
+
+- **Sections 1–6:** what the code **does**.
+- **Sections 7–8:** problems **found in the code and the documentation**, each with its evidence.
+- **Section 9:** **suggestions only**; none of it is implemented.
+- **Section 10:** glossary.
+- **Section 11:** the coverage audit of this walkthrough.
 
 References such as "Part 9, item 21" point to the numbered items in the earlier parts.
 
@@ -11,8 +14,10 @@ References such as "Part 9, item 21" point to the numbered items in the earlier 
 
 ## 1. Execution flow
 
-The project has two separate timelines: **offline**, the model is trained once in the notebook; **online**, every scan
-travels from the phone to the server and back.
+The project has two separate timelines:
+
+- **Offline:** the model is trained once in the notebook.
+- **Online:** every scan travels from the phone to the server and back.
 
 ### 1.1 Offline: from Derm1M to two weight files (`model/mainmodel.ipynb`)
 
@@ -226,8 +231,9 @@ flowchart LR
 
 ## 7. Bugs, weaknesses and edge cases
 
-All entries come from reading the code; none were reproduced by running the Android app. **Severity:** *High* means
-wrong results or misleading users; *Medium* means a broken feature or a likely failure; *Low* means code quality.
+- **Source:** all entries come from reading the code; none were reproduced by running the Android app.
+- **Severity:** *High* = wrong results or misleading users; *Medium* = a broken feature or a likely failure;
+  *Low* = code quality.
 
 ### 7.1 Model and data
 
@@ -312,7 +318,7 @@ wrong results or misleading users; *Medium* means a broken feature or a likely f
 
 ## 9. Suggested improvements (not implemented)
 
-> Everything in this section is a **suggestion**. None of it exists in the code.
+**Note:** everything in this section is a **suggestion**. None of it exists in the code.
 
 ### 9.1 Safety and honesty of the app (highest priority)
 
@@ -406,8 +412,9 @@ wrong results or misleading users; *Medium* means a broken feature or a likely f
 
 ## 11. Coverage audit (Phase 4)
 
-Each walkthrough part was built by a script from the source files and the explanation notes. The script copies the
-exact source lines into the document and stops if any non-blank line is covered zero times or more than once.
+- **How it was built:** a script made each part from the source files and the explanation notes.
+- **Exact copies:** it copies the source lines into the document and stops if any non-blank line is covered zero times
+  or more than once.
 
 | Part | Source | Units | Coverage check |
 |---|---|---|---|

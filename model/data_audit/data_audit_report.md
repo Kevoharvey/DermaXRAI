@@ -45,7 +45,7 @@ from a cheap proxy and from re-scoring an existing model's predictions.
 5. **Looked at image montages** for every flag type (in `figures/`).
 
 - **Code:** section 10 of `mainmodel.ipynb` computes every flag (`reuseAuditFlags = False` recomputes them); with
-  `runAuditAblation = True` it also runs the probe test.
+  `runAuditAblation = True` section 10b also runs the probe test.
 - **Per-image results:** `image_flags.csv` (12,263 flagged rows, written by the notebook; images with no flag are not
   listed).
 
@@ -148,12 +148,12 @@ from a cheap proxy and from re-scoring an existing model's predictions.
 - Removing only the generic-caption frames raises macro F1 to 0.470; then removing the leaked copies lowers it by about
   0.01, which shows they were inflating the score.
 - **ConvNeXt:** its prediction files were not in this checkout. Section 17.2 prints the same views for any ConvNeXt run
-  whose model file or `_validation_probabilities.npy` is next to the notebook; section 10 does the same for any saved
+  whose model file or `_validation_probabilities.npy` is next to the notebook; section 10b does the same for any saved
   `_validation_predictions.csv` (`rescoreRuns`).
 
 ### 4.2 Probe test of the training fixes
 
-Frozen ImageNet Swin-T features + MLP, mean of 3 seeds (section 10 with `runAuditAblation = True`):
+Frozen ImageNet Swin-T features + MLP, mean of 3 seeds (section 10b with `runAuditAblation = True`):
 
 | Training data | Images | Macro F1, original val | Macro F1, clean val | Macro F1, clean scored |
 |---|---:|---:|---:|---:|

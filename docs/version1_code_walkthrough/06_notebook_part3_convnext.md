@@ -2,9 +2,10 @@
 
 ## Purpose
 
-Part 3 of the notebook trains the models the backend uses. It fine-tunes ConvNeXt networks (mostly ConvNeXt-Base
-pretrained on ImageNet-22K, from `timm`), compares runs and ensembles, and cross-validates one recipe over 5 folds.
-The backend's ensemble is `convnext_base_22k_v1` + `convnext_base_22k_cap16_v1`.
+- **Role:** trains the models the backend uses.
+- **Models:** ConvNeXt networks, mostly ConvNeXt-Base pretrained on ImageNet-22K (from `timm`).
+- **Also:** compares runs and ensembles, and cross-validates one recipe over 5 folds.
+- **Backend ensemble:** `convnext_base_22k_v1` + `convnext_base_22k_cap16_v1`.
 
 | | |
 |---|---|

@@ -2,9 +2,9 @@
 
 ## Purpose
 
-`backend/test_server.py` checks the HTTP behaviour of `backend/server.py` without the real model. It replaces
-`DermaXRAIPredictor` with a small `FakePredictor`, so the tests run in seconds and need none of the 350 MB weight
-files.
+- **Role:** checks the HTTP behaviour of `backend/server.py` without the real model.
+- **How:** replaces `DermaXRAIPredictor` with a small `FakePredictor`, so the tests run in seconds and need none of the
+  350 MB weight files.
 
 | | |
 |---|---|
@@ -241,5 +241,9 @@ def test_curl_default_content_type_is_accepted(client):
 | Multipart form (415) | `test_form_upload_is_rejected_with_a_clear_message` |
 | Any other content type accepted | `test_curl_default_content_type_is_accepted` |
 
-Not covered by these tests: the real model and its accuracy, startup with missing weight files, the streaming size
-check when no `Content-Length` is sent, and concurrent requests.
+**Not covered by these tests:**
+
+- the real model and its accuracy;
+- startup with missing weight files;
+- the streaming size check when no `Content-Length` is sent;
+- concurrent requests.

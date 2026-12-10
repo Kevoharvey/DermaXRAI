@@ -2,13 +2,15 @@
 
 ## Purpose
 
-These files describe how each part of the project is built, which libraries it needs, and how the Android app is
-configured: its permissions, its network rules, its text, its icons. They contain no program logic. Several
-important facts live only here, though: the backend address the app calls, the rule that release builds refuse plain
-HTTP, and the library lists of the three Python environments.
+- **Role:** how each part of the project is built, which libraries it needs, and how the Android app is configured
+  (permissions, network rules, text, icons).
+- **No program logic,** but some important facts live only here:
+  - the backend address the app calls;
+  - the rule that release builds refuse plain HTTP;
+  - the library lists of the three Python environments.
 
-Paths are relative to the repository root. `android/DermaXRAI/` is the Android Studio project and `…/app/` is its
-single module.
+- **Paths:** relative to the repository root.
+- **Android:** `android/DermaXRAI/` is the Android Studio project; `…/app/` is its single module.
 
 ### Generated, binary and template files (identified, not walked line by line)
 
