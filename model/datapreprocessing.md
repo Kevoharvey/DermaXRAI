@@ -1,13 +1,13 @@
-# 🧹 Simple Derm1M notebook
+# Simple Derm1M notebook
 
 Open [`testing_2.ipynb`](testing_2.ipynb) and run it from top to bottom. All processing, training and prediction code
 is inside it: direct filenames, basic pandas, scikit-learn, and PyTorch for ResNet18.
 
-⚠️ **Note:** an older notebook. The current pipeline is `mainmodel.ipynb`.
+**Note:** an older notebook. The current pipeline is `mainmodel.ipynb`.
 
 ---
 
-## 1.  📥 Inputs
+## 1. Inputs
 
 CSV files beside the notebook:
 
@@ -21,7 +21,7 @@ CSV files beside the notebook:
 
 ---
 
-## 2.  🔢 Steps
+## 2. Steps
 
 1. Read the CSVs.
 2. Clean the labels.
@@ -38,7 +38,7 @@ CSV files beside the notebook:
 
 ---
 
-## 3.  ⚙️ Main settings
+## 3. Main settings
 
 ```python
 run_name = "simple_run_1"
@@ -61,7 +61,7 @@ weight_decay = 0.001
 
 ---
 
-## 4.  ♻️ Reusing the image audit
+## 4. Reusing the image audit
 
 - **`reuse_image_checks=True`:** reads the existing audit by filename instead of decoding every image again. Assumes
   the image files have not changed since the audit.
@@ -75,20 +75,20 @@ weight_decay = 0.001
 
 ---
 
-## 5.  📈 What the scores mean
+## 5. What the scores mean
 
 - **Training:** augmentation, dropout and a class-weighted loss.
 - **Validation:** unmodified evaluation transforms and an unweighted loss.
 - **Not an independent test:** the full validation report includes the sample that picked the checkpoint.
 - **Official CSV:** has no diagnosis labels; it only supplies predictions.
 
-⚠️ **Note:** file-integrity and duplicate checks do not prove medical label accuracy. Source/case groups cannot prove
+**Note:** file-integrity and duplicate checks do not prove medical label accuracy. Source/case groups cannot prove
 patient independence, and exact pixel hashes miss cropped or recompressed copies. The earlier cleaning and review
 reports document these limits.
 
 ---
 
-## 6.  ✅ Verification
+## 6. Verification
 
 - **Same data:** the simplified notebook reproduces the previous full training/validation image, label, group and
   pixel-hash rows.

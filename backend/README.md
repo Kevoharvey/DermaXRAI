@@ -1,4 +1,4 @@
-# 🖥️ DermaXRAI backend
+# DermaXRAI backend
 
 The HTTP server between the Android app and the skin-disease model.
 
@@ -9,7 +9,7 @@ The HTTP server between the Android app and the skin-disease model.
 
 ---
 
-## 1.  ▶️ Run it
+## 1. Run it
 
 From the repository root:
 
@@ -22,7 +22,7 @@ python backend/server.py
 - **API docs** (with a "Try it out" button): http://localhost:8000/docs
 - **Speed:** about 1 s per photo for the two-model ensemble on an Apple-silicon CPU, after a few seconds of start-up.
 
-### ⚖️ 1.1  Weights
+### 1.1 Weights
 
 The weight files (about 350 MB each) are not in Git. By default the server loads the final model, the ensemble of
 these two files in `model/`:
@@ -38,7 +38,7 @@ Other files, for example the `fast_v1` test runs:
 python backend/server.py --weights model/convnext_base_22k_fast_v1_model.pth model/convnext_base_22k_cap16_fast_v1_model.pth
 ```
 
-### ⚙️ 1.2  Options
+### 1.2 Options
 
 | Option | Environment variable | Default |
 |---|---|---|
@@ -49,9 +49,9 @@ python backend/server.py --weights model/convnext_base_22k_fast_v1_model.pth mod
 
 ---
 
-## 2.  📡 API
+## 2. API
 
-### 🔍 2.1  `POST /predict?top_k=3`
+### 2.1 `POST /predict?top_k=3`
 
 - **Body:** the image file itself (JPEG, PNG or WebP), **not** a form.
 - **`top_k`:** 1 to 20 (default 3).
@@ -93,9 +93,9 @@ curl -X POST "http://localhost:8000/predict?top_k=3" --data-binary @photo.jpg
   - `items` is empty for classes with no reliable medicine (for example rosacea, nevus), and `note` says why.
   - `medicines` is `null` if the tables are missing.
 
-⚠️ **Note:** the medicine tables have not been reviewed by a clinician yet.
+**Note:** the medicine tables have not been reviewed by a clinician yet.
 
-### ❌ 2.2  Errors
+### 2.2 Errors
 
 | Status | When |
 |---|---|
@@ -106,13 +106,13 @@ curl -X POST "http://localhost:8000/predict?top_k=3" --data-binary @photo.jpg
 
 Error bodies look like `{"detail": "..."}`.
 
-### 🔍 2.3  `GET /health`
+### 2.3 `GET /health`
 
 Returns `status`, the loaded `models`, `device`, the 20 `classes` and `medicines_loaded`.
 
 ---
 
-## 3.  📱 Connect the Android app
+## 3. Connect the Android app
 
 The app reads the server address from `dermaxrai.apiUrl` in `android/DermaXRAI/local.properties` (not committed):
 
@@ -130,7 +130,7 @@ The app reads the server address from `dermaxrai.apiUrl` in `android/DermaXRAI/l
 
 ---
 
-## 4.  🧪 Tests
+## 4. Tests
 
 ```bash
 pytest backend/
@@ -140,7 +140,7 @@ The tests use a fake model, so they need no weight files.
 
 ---
 
-## 5.  ⚠️ Limitations
+## 5. Limitations
 
 - **Always one of 20 classes:** even a photo that isn't skin, or shows another condition, gets a class. There is no
   rejection threshold yet.

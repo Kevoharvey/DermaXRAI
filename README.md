@@ -1,6 +1,6 @@
 <img width="1920" height="1080" alt="Derma-X-R{AI}" src="https://github.com/user-attachments/assets/d84b52d2-d3ba-4569-837f-0fe47adb7a0a" />
 
-# 🩺 Derma-X-R{AI}
+# Derma-X-R{AI}
 
 **The new step for image-diagnosing models.**
 
@@ -22,7 +22,7 @@ An AI skincare app: take a photo of a skin problem and get the most likely skin 
 
 ---
 
-## 🗺️ Infograph
+## Infograph
 
 <p align="center">
   <img width="2560" height="1440" alt="image" src="https://github.com/user-attachments/assets/c936ce73-4cb7-4b72-bbaa-25ba6ee5b731" />
@@ -30,97 +30,97 @@ An AI skincare app: take a photo of a skin problem and get the most likely skin 
 
 ---
 
-## 1.  📌 About the project
+## 1. About the project
 
 **Derma-X-R{AI}** is an Android app that sends a skin photo to a Python server. The server runs a deep-learning model
 and answers with the most likely of **20 skin conditions**, their probabilities, and generic medicines for the top one.
 
-- 🧠 **Deep learning:** a ConvNeXt classifier trained on the Derm1M dataset.
-- 📱 **Android:** a Kotlin + Jetpack Compose app with a camera and a photo-quality check.
-- 🖥️ **Server:** a FastAPI backend that loads the model and answers `/predict`.
-- 💊 **Medicine tables:** generic medicines per condition, from repoDB.
-- 🎨 **UI/UX design:** Google Stitch and Figma.
-- 📊 **Evaluation:** accuracy, macro F1, per-class reports and cross-validation.
+- **Deep learning:** a ConvNeXt classifier trained on the Derm1M dataset.
+- **Android:** a Kotlin + Jetpack Compose app with a camera and a photo-quality check.
+- **Server:** a FastAPI backend that loads the model and answers `/predict`.
+- **Medicine tables:** generic medicines per condition, from repoDB.
+- **UI/UX design:** Google Stitch and Figma.
+- **Evaluation:** accuracy, macro F1, per-class reports and cross-validation.
 
-⚠️ **Note:** Derma-X-R{AI} is an educational/research project, **not a medical diagnosis**. Its predictions do not
+**Note:** Derma-X-R{AI} is an educational/research project, **not a medical diagnosis**. Its predictions do not
 replace a dermatologist.
 
-📚 More detail: [project overview](docs/version2_project_overview.md) and the [documentation index](docs/README.md).
+More detail: [project overview](docs/version2_project_overview.md) and the [documentation index](docs/README.md).
 
 ---
 
-## 2.  🎯 Project goals
+## 2. Project goals
 
-- 🧠 Train a deep-learning model that classifies selected skin conditions.
-- 📸 Let users take or choose a skin photo in the Android app.
-- 🔬 Evaluate the model with suitable metrics.
-- 📱 Connect the trained model to the app.
-- 🎨 Build a clear, accessible mobile interface.
-- 🚀 Build an end-to-end AI app, from the dataset to the phone.
+- Train a deep-learning model that classifies selected skin conditions.
+- Let users take or choose a skin photo in the Android app.
+- Evaluate the model with suitable metrics.
+- Connect the trained model to the app.
+- Build a clear, accessible mobile interface.
+- Build an end-to-end AI app, from the dataset to the phone.
 
 ---
 
-## 3.  🏗️ How the project is built
+## 3. How the project is built
 
 ```text
-📊 Dataset → 🧹 Data preparation → 🧠 Model → 📈 Evaluation → 📦 Optimization
-→ 📱 App integration → 📸 Photo → 🔍 Skin analysis → 📋 Results
+Dataset → Data preparation → Model → Evaluation → Optimization
+→ App integration → Photo → Skin analysis → Results
 ```
 
-### 🧠 Deep learning
+### Deep learning
 
 The model analyses skin photos and predicts one of the supported conditions. The work covers:
 
-- 📊 Dataset research and collection
-- 🧹 Data cleaning
-- 🔄 Preprocessing
-- 🖼️ Data augmentation
-- 🧠 Model development and 🏋️ training
-- 📈 Evaluation and ⚙️ optimization
-- 📱 Serving the model to the app
+- Dataset research and collection
+- Data cleaning
+- Preprocessing
+- Data augmentation
+- Model development and training
+- Evaluation and optimization
+- Serving the model to the app
 
-- **Framework:** PyTorch 🔥
+- **Framework:** PyTorch
 
 - **Supported conditions:** chosen by the quality, availability and licence of the data.
 
-### 📊 Dataset
+### Dataset
 
 The project uses **Derm1M** and, where possible, other public dermatology datasets.
 
-⚠️ **Note:** every dataset must be used under its licence. Derm1M is CC BY-NC 4.0 (non-commercial only).
+**Note:** every dataset must be used under its licence. Derm1M is CC BY-NC 4.0 (non-commercial only).
 
-### 📱 Android app
+### Android app
 
 The app lets users give a skin photo and see the model's prediction. It covers:
 
-- 📱 The app interface
-- 📸 Camera input and 🖼️ gallery selection
-- 🧠 Model predictions (through the server)
-- 📊 Prediction results
-- 📋 Analysis history
-- ⚠️ User guidance and limits
+- The app interface
+- Camera input and gallery selection
+- Model predictions (through the server)
+- Prediction results
+- Analysis history
+- User guidance and limits
 
 ---
 
-## 4.  🗂️ Project structure
+## 4. Project structure
 
 ```text
 Derma-X-R{AI}/
 │
-├── 📱 android/      Kotlin + Jetpack Compose app
-├── 🖥️ backend/      FastAPI server and its tests
-├── 🧠 model/        training notebook, inference code, experiment notes
-├── 💊 medicine/     disease → generic medicine tables
-├── 📊 dataset/      older 6-class pipeline outputs
-├── 📚 docs/         project overview and code walkthrough
-└── 📄 README.md
+├──  android/      Kotlin + Jetpack Compose app
+├──  backend/      FastAPI server and its tests
+├──  model/        training notebook, inference code, experiment notes
+├──  medicine/     disease → generic medicine tables
+├──  dataset/      older 6-class pipeline outputs
+├──  docs/         project overview and code walkthrough
+└──  README.md
 ```
 
 ---
 
-## 5.  ⚙️ Project setup
+## 5. Project setup
 
-### 📥 5.1  Clone the repository
+### 5.1 Clone the repository
 
 In **VS Code**:
 
@@ -130,7 +130,7 @@ In **VS Code**:
 4. Choose where to save the project.
 5. Open the cloned folder in VS Code.
 
-### 🌿 5.2  Switch to `dev`
+### 5.2 Switch to `dev`
 
 **`dev`** is the main development branch.
 
@@ -138,9 +138,9 @@ In **VS Code**:
 2. Select **`dev`**.
 3. Use **Source Control → Pull** to get the latest changes.
 
-⚠️ **Note:** do not work directly on `main`.
+**Note:** do not work directly on `main`.
 
-### 🐍 5.3  Set up Python
+### 5.3 Set up Python
 
 1. Open the Command Palette.
 2. Select **Python: Create Environment**.
@@ -148,7 +148,7 @@ In **VS Code**:
 4. Select the project's Python version.
 5. Select `requirements.txt` when asked.
 
-### 📦 5.4  Requirements
+### 5.4 Requirements
 
 `requirements.txt` holds:
 
@@ -169,7 +169,7 @@ torchaudio
 - **Server and inference:** `pip install -r backend/requirements.txt` (it also installs `model/requirements.txt`).
 - **Training extras:** `timm`, `scipy`, `opencv-python`, `seaborn`.
 
-### 🧪 5.5  Check PyTorch
+### 5.5 Check PyTorch
 
 ```python
 import torch
@@ -180,7 +180,7 @@ print(
 )
 ```
 
-### ▶️ 5.6  Run the project
+### 5.6 Run the project
 
 ```bash
 python backend/server.py                 # server at http://localhost:8000/docs (needs the two .pth files in model/)
@@ -190,11 +190,11 @@ jupyter notebook model/mainmodel.ipynb   # training notebook; run it from model/
 
 ---
 
-## 6.  📜 Development rules
+## 6. Development rules
 
 Everyone follows these rules, so the project stays organized and team members do not overwrite each other.
 
-### 🌿 6.1  Always create a new branch
+### 6.1 Always create a new branch
 
 **Never change `main` or `dev` directly.** Before a task:
 
@@ -214,7 +214,7 @@ fix/image-validation
 docs/project-documentation
 ```
 
-### 🔄 6.2  One task = one branch
+### 6.2 One task = one branch
 
 Each GitHub Issue gets its own branch whenever practical. Do not mix unrelated tasks in one branch.
 
@@ -222,19 +222,19 @@ Each GitHub Issue gets its own branch whenever practical. Do not mix unrelated t
 Issue #5 → feature/model-training → Pull Request → Review → Merge into dev
 ```
 
-### 🚫 6.3  Do not push directly to `main` or `dev`
+### 6.3 Do not push directly to `main` or `dev`
 
 Every change goes through a **Pull Request**. After final testing, `dev` is merged into `main`.
 
 ```text
-Your branch → Pull Request → Code review → Approved ✅ → dev
+Your branch → Pull Request → Code review → Approved → dev
 ```
 
-### 📝 6.4  Keep commits clear
+### 6.4 Keep commits clear
 
 A commit message says what changed.
 
-- ✅ **Good:**
+- **Good:**
 
 ```text
 feat: add skin image preprocessing
@@ -243,7 +243,7 @@ fix: handle invalid image input
 docs: update dataset documentation
 ```
 
-- ❌ **Avoid:**
+- **Avoid:**
 
 ```text
 update
@@ -254,51 +254,51 @@ test
 asdf
 ```
 
-### 🔗 6.5  Reference the GitHub Issue
+### 6.5 Reference the GitHub Issue
 
 Pull Requests and related commits name the Issue they solve, for example `Closes #5`. GitHub then links the work to
 the Issue automatically.
 
-### 👀 6.6  Review before merging
+### 6.6 Review before merging
 
-- 🧪 Test the changes.
-- 🔍 Review the code.
-- 📖 Check the documentation.
-- 🔗 Make sure the Issue is solved.
-- ⚠️ Check that nothing that worked before is broken.
+- Test the changes.
+- Review the code.
+- Check the documentation.
+- Make sure the Issue is solved.
+- Check that nothing that worked before is broken.
 
-### 🧹 6.7  Keep the repository clean
+### 6.7 Keep the repository clean
 
 Never commit:
 
-- ❌ API keys
-- ❌ Passwords
-- ❌ Personal or private information
-- ❌ Large temporary files
-- ❌ Unneeded generated files
-- ❌ Local development settings
+- API keys
+- Passwords
+- Personal or private information
+- Large temporary files
+- Unneeded generated files
+- Local development settings
 
 Use `.gitignore` for these.
 
-### 🤝 6.8  Keep changes focused
+### 6.8 Keep changes focused
 
 A Pull Request covers one task or Issue. Do not mix unrelated changes, such as:
 
 ```text
-❌ Model training
-❌ UI redesign
-❌ Documentation changes
-❌ Random bug fixes
+Model training
+UI redesign
+Documentation changes
+Random bug fixes
 ```
 
 unless they belong together.
 
-### 📚 6.9  Update the documentation
+### 6.9 Update the documentation
 
 If a change affects how the project works, update the documentation. Write it in **English**, clearly enough for
 another team member to understand.
 
-### 🔀 6.10  Keep your branch up to date
+### 6.10 Keep your branch up to date
 
 Before opening a Pull Request:
 
@@ -312,19 +312,19 @@ Before opening a Pull Request:
 
 ---
 
-## 7.  🔀 Git workflow
+## 7. Git workflow
 
 ```text
-📋 GitHub Issue → 🌿 Branch from dev → 💻 Implement → 🧪 Test → 📤 Push
-→ 🔀 Pull Request → 👀 Code review → ✅ Merge into dev → 🧪 Integration testing
-→ 🚀 Merge into main → 🧹 Delete the branch
+GitHub Issue → Branch from dev → Implement → Test → Push
+→ Pull Request → Code review → Merge into dev → Integration testing
+→ Merge into main → Delete the branch
 ```
 
-### 🌳 Branch structure
+### Branch structure
 
 ```text
-main                 stable project code 🛡️
- └── dev             active development and integration 🚧
+main                 stable project code
+ └── dev             active development and integration
       ├── feature/model-training
       ├── feature/dataset-preprocessing
       ├── feature/android-layout

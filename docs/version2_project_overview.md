@@ -1,4 +1,4 @@
-# 🩺 DermaXRAI, Version 2: Project overview and development journey
+# DermaXRAI, Version 2: Project overview and development journey
 
 What DermaXRAI is for, how it is built, how it grew, where it stands and how to present it. It describes branch
 `feature/disease-medicine-dataset` at commit `798a966` (4 December 2026). The line-by-line explanation of every file
@@ -12,7 +12,7 @@ here as "V1 Part N".
 
 ---
 
-## 1.  📌 Introduction
+## 1. Introduction
 
 **DermaXRAI** (*Derma-X-R{AI}* in the README) is a skin-disease image classifier with an Android app.
 
@@ -38,11 +38,11 @@ scabies, seborrheic keratoses, squamous cell carcinoma, urticaria, vitiligo.
 
 ---
 
-## 2.  ✅ Requirements
+## 2. Requirements
 
 The README's "Project goals" and the app's screens, compared with the code.
 
-### 🔍 2.1  Functional requirements
+### 2.1 Functional requirements
 
 | # | Requirement | Source | Status | Evidence |
 |---|---|---|---|---|
@@ -61,7 +61,7 @@ The README's "Project goals" and the app's screens, compared with the code.
 | F13 | Medicine information per condition | Branch `feature/disease-medicine-dataset` | **Data built, not connected** | `medicine/*.csv` (V1 Part 7) |
 | F14 | Medical disclaimer and guidance | README, app | **Implemented** | Onboarding page 3, home pill, result screen, About; the server sends one too (not shown) |
 
-### 🔍 2.2  Non-functional requirements
+### 2.2 Non-functional requirements
 
 | Requirement | Status | Evidence |
 |---|---|---|
@@ -75,7 +75,7 @@ The README's "Project goals" and the app's screens, compared with the code.
 
 ---
 
-## 3.  🧰 Technologies
+## 3. Technologies
 
 | Area | Technology | Version (as declared) | Used for |
 |---|---|---|---|
@@ -102,7 +102,7 @@ The README's "Project goals" and the app's screens, compared with the code.
 
 ---
 
-## 4.  🏗️ Architecture
+## 4. Architecture
 
 ```mermaid
 flowchart TB
@@ -140,7 +140,7 @@ V1 Part 12 has the sequence diagram, the dependency map and the error translatio
 
 ---
 
-## 5.  🕰️ Development journey
+## 5. Development journey
 
 From the 67 commits in `git log` and the dated reports in `model/`.
 
@@ -164,7 +164,7 @@ From the 67 commits in `git log` and the dated reports in `model/`.
 | 4 Dec | Backend server and tests; Android API client and result view model; 5-fold cross-validation; disease → medicine tables, then merged into the notebook | `93fca93`, `31732ef`, `8d91837`, `d85bc79`, `798a966` |
 | 4 Dec | This documentation (`docs/`), plus a fix of the repoDB link in `medicine/README.md` and notebook cell 65 | Not committed yet |
 
-### 📈 How the model improved
+### How the model improved
 
 Internal validation, from `model/convnext_experiments.md`:
 
@@ -183,9 +183,9 @@ Internal validation, from `model/convnext_experiments.md`:
 
 ---
 
-## 6.  🗂️ Files and folders
+## 6. Files and folders
 
-### 🔍 6.1  Overview
+### 6.1 Overview
 
 | Path | Kind | Purpose | V1 |
 |---|---|---|---|
@@ -208,7 +208,7 @@ Internal validation, from `model/convnext_experiments.md`:
 | `android/DermaXRAI/` | Android project | Gradle build and the `app` module | 8–11 |
 | `docs/` | Docs | This documentation (Version 1 and Version 2) | — |
 
-### 🔍 6.2  Android source (package `com.codenytra.amme.dermaxrai`)
+### 6.2 Android source (package `com.codenytra.amme.dermaxrai`)
 
 | Folder | Files | Role | V1 |
 |---|---|---|---|
@@ -227,7 +227,7 @@ Internal validation, from `model/convnext_experiments.md`:
 
 ---
 
-## 7.  ✨ Features
+## 7. Features
 
 | Feature | State | What the user sees | What happens underneath |
 |---|---|---|---|
@@ -248,9 +248,9 @@ Internal validation, from `model/convnext_experiments.md`:
 
 ---
 
-## 8.  ▶️ Running it
+## 8. Running it
 
-### 🖥️ 8.1  Run the server
+### 8.1 Run the server
 
 ```bash
 pip install -r backend/requirements.txt
@@ -266,7 +266,7 @@ python backend/server.py
 pytest backend/
 ```
 
-### 📱 8.2  Run the app
+### 8.2 Run the app
 
 1. Open `android/DermaXRAI` in Android Studio.
 2. **Real phone:** add `dermaxrai.apiUrl=http://<computer IP>:8000` to `local.properties`. The emulator needs nothing
@@ -276,7 +276,7 @@ pytest backend/
 5. Hold the face in the oval in good light until the overlay turns green, then capture (or choose a gallery photo).
 6. The result screen shows "Analyzing your photo…", then the top three conditions.
 
-### 🔍 8.3  One scan, step by step
+### 8.3 One scan, step by step
 
 | Step | Where | Detail |
 |---|---|---|
@@ -293,7 +293,7 @@ pytest backend/
 - **Example response** (from `backend/README.md`): basal cell carcinoma 59.67 %, squamous cell carcinoma 37.67 %,
   melanoma 1.4 %.
 
-### 🧠 8.4  Reproduce the model
+### 8.4 Reproduce the model
 
 Run `model/mainmodel.ipynb` sections 1–11 (data), then Part 3 (sections 20–24) with
 `runs_to_train = ["convnext_base_22k_v1", "convnext_base_22k_cap16_v1"]`. It needs:
@@ -305,7 +305,7 @@ Run `model/mainmodel.ipynb` sections 1–11 (data), then Part 3 (sections 20–2
 
 ---
 
-## 9.  ⚙️ Algorithms
+## 9. Algorithms
 
 | Algorithm | Purpose | Where |
 |---|---|---|
@@ -325,9 +325,9 @@ More detail: V1 Part 12, section 4; line by line: V1 Parts 3–9.
 
 ---
 
-## 10.  🧪 Testing and debugging
+## 10. Testing and debugging
 
-### 🔍 10.1  Tests and their results
+### 10.1 Tests and their results
 
 | Test | What it checks | Result |
 |---|---|---|
@@ -338,10 +338,10 @@ More detail: V1 Part 12, section 4; line by line: V1 Parts 3–9.
 | Medicine table checks | Every label mapped; valid scopes; indications exist in repoDB; no stale exclusions | Four assertions in section 28; tables built on 4 Dec 2026 (V1 Part 7) |
 | Android `ExampleUnitTest`, `ExampleInstrumentedTest` | Template checks (2 + 2 = 4; package name) | Not run for this document |
 
-⚠️ **Note:** not tested: the Android networking, the view model and the camera analyser. The app was not built or run
+**Note:** not tested: the Android networking, the view model and the camera analyser. The app was not built or run
 for this documentation. The model has no independent test set.
 
-### 🐞 10.2  Debugging history
+### 10.2 Debugging history
 
 | Problem found | How it was found | Fix | Source |
 |---|---|---|---|
@@ -356,7 +356,7 @@ for this documentation. The model has no independent test set.
 
 ---
 
-## 11.  🧗 Challenges and solutions
+## 11. Challenges and solutions
 
 | Challenge | Solution |
 |---|---|
@@ -372,7 +372,7 @@ for this documentation. The model has no independent test set.
 
 ---
 
-## 12.  🚦 Current status (4 December 2026)
+## 12. Current status (4 December 2026)
 
 | Component | Status |
 |---|---|
@@ -390,18 +390,23 @@ The README's "In Progress" badge matches.
 
 ---
 
-## 13.  🏁 Conclusion
+## 13. Conclusion
 
 DermaXRAI works as a full system: a phone photo goes to a server and comes back as a ranked list of 20 skin
 conditions from a ConvNeXt ensemble.
 
-- ✅ **Data handling:** deduplication, a group-aware split, a data audit, honest reporting of label noise.
-- ✅ **Prediction path:** identical preprocessing in training and serving, clear HTTP errors, tests, debug/release
+**Strongest parts:**
+
+- **Data handling:** deduplication, a group-aware split, a data audit, honest reporting of label noise.
+- **Prediction path:** identical preprocessing in training and serving, clear HTTP errors, tests, debug/release
   network rules.
-- ✅ **Measured progress:** every model change compared on the same split; macro F1 0.42 → 0.57.
-- ❌ **App's other screens:** promise features that do not exist yet (history, personal routines, explanation maps,
+- **Measured progress:** every model change compared on the same split; macro F1 0.42 → 0.57.
+
+**Weakest parts:**
+
+- **App's other screens:** promise features that do not exist yet (history, personal routines, explanation maps,
   end-to-end encryption).
-- ❌ **No independent evaluation:** no separate test set.
+- **No independent evaluation:** no separate test set.
 
 **Next steps (suggestions):**
 
@@ -412,9 +417,9 @@ conditions from a ConvNeXt ensemble.
 
 ---
 
-## 14.  🎤 Presentation and viva
+## 14. Presentation and viva
 
-### 🗣️ 14.1  One- to two-minute explanation
+### 14.1 One- to two-minute explanation
 
 DermaXRAI is a skin-condition assistant. You take a photo of a skin problem in our Android app; the app checks that the
 photo is usable, sends it to our server, and in about a second gets back the three most likely of twenty conditions,
@@ -430,7 +435,7 @@ The server is a FastAPI service that repeats exactly the same image preprocessin
 Kotlin with Jetpack Compose, uses CameraX and ML Kit for the live photo check, and has onboarding, a theme switch and a
 care-routine screen. It is a research project, not a medical device.
 
-### 🔧 14.2  Technical explanation (3–5 minutes)
+### 14.2 Technical explanation (3–5 minutes)
 
 1. **Data:** Derm1M from Hugging Face at a fixed revision.
    - Keep single-label images of 20 diseases; check every file.
@@ -462,9 +467,9 @@ care-routine screen. It is a research project, not a medical device.
    - The server address comes from `local.properties` through `BuildConfig`.
    - Release builds refuse HTTP.
 
-### ❓ 14.3  Viva questions and answers
+### 14.3 Viva questions and answers
 
-#### 📊 Data and evaluation
+#### Data and evaluation
 
 1. **Why macro F1 and not just accuracy?**
    - The classes are very imbalanced (1,914 psoriasis vs 103 pityriasis rosea validation images).
@@ -484,7 +489,7 @@ care-routine screen. It is a research project, not a medical device.
    - The second ensemble member trained with at most 16 frames per YouTube video, so long (often mislabelled) videos
      do not dominate training.
 
-#### 🧠 Model
+#### Model
 
 6. **Why ConvNeXt over ResNet18 or Swin-Tiny?**
    - Backbone changes were the only large gains: ResNet18 → ConvNeXt-Tiny +0.08 macro F1; Tiny → Base 22K +0.043.
@@ -505,7 +510,7 @@ care-routine screen. It is a research project, not a medical device.
     - The model still returns one of the 20 conditions: there is no rejection threshold.
     - A known limit; a confidence threshold or an "other / not skin" class is future work.
 
-#### 🖥️ System
+#### System
 
 11. **Why run the model on a server, not the phone?**
     - Each ConvNeXt-Base checkpoint is about 350 MB and the ensemble uses two: too large and slow for the phone
@@ -534,7 +539,7 @@ care-routine screen. It is a research project, not a medical device.
     - `create_app` accepts a fake predictor, so `test_server.py` runs 11 cases (format, limits, error codes, content
       types) in under two seconds.
 
-#### ⚖️ Ethics, privacy and scope
+#### Ethics, privacy and scope
 
 18. **Is the app a medical device?**
     - No: a research and educational project. Onboarding requires acknowledging this; every screen and the API carry
