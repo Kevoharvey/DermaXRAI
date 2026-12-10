@@ -1,0 +1,226 @@
+label,generic_name,drugbank_id,scope,repodb_indications,umls_ids
+acne,Adapalene,DB00210,exact,Acne Vulgaris,C0001144
+acne,Azelaic Acid,DB00548,exact,Acne Vulgaris,C0001144
+acne,Benzoyl peroxide,DB09096,exact,Acne Vulgaris,C0001144
+acne,Clindamycin,DB01190,exact,Acne Vulgaris,C0001144
+acne,Dapsone,DB00250,exact,Acne Vulgaris,C0001144
+acne,Doxycycline,DB00254,exact,Acne Vulgaris,C0001144
+acne,Drospirenone,DB01395,exact,Acne Vulgaris,C0001144
+acne,Erythromycin,DB00199,exact,Acne Vulgaris,C0001144
+acne,Ethinyl Estradiol,DB00977,exact,Acne Vulgaris,C0001144
+acne,Minocycline,DB01017,exact,Acne Vulgaris,C0001144
+acne,Nicotinamide,DB02701,exact,Acne Vulgaris,C0001144
+acne,Norethisterone,DB00717,exact,Acne Vulgaris,C0001144
+acne,Norgestimate,DB00957,exact,Acne Vulgaris,C0001144
+acne,Salicylic acid,DB00936,exact,Acne Vulgaris,C0001144
+acne,Sulfacetamide,DB00634,exact,Acne Vulgaris,C0001144
+acne,Sulfur,DB09353,exact,Acne Vulgaris,C0001144
+acne,Tazarotene,DB00799,exact,Acne Vulgaris,C0001144
+acne,Tetracycline,DB00759,exact,Acne Vulgaris,C0001144
+acne,Tretinoin,DB00755,exact,Acne Vulgaris,C0001144
+basal cell carcinoma,Fluorouracil,DB00544,exact,Superficial basal cell carcinoma,C0862889
+basal cell carcinoma,Imiquimod,DB00724,exact,Superficial basal cell carcinoma,C0862889
+basal cell carcinoma,Sonidegib,DB09143,exact,Basal cell carcinoma,C0007117
+basal cell carcinoma,Vismodegib,DB08828,exact,Basal cell carcinoma,C0007117
+cellulitis,Benzathine benzylpenicillin,DB09323,related,Erysipelas,C0014733
+cellulitis,Benzylpenicillin,DB01053,related,Erysipelas; Infection of skin AND/OR subcutaneous tissue,C0014733; C0178299
+cellulitis,Phenoxymethylpenicillin,DB00417,related,Erysipelas; Infection of skin AND/OR subcutaneous tissue,C0014733; C0178299
+cellulitis,Procaine benzylpenicillin,DB09320,related,Erysipelas; Infection of skin AND/OR subcutaneous tissue,C0014733; C0178299
+cellulitis,Amikacin,DB00479,broader,Infection of skin AND/OR subcutaneous tissue,C0178299
+cellulitis,Amoxicillin,DB01060,broader,Infection of skin AND/OR subcutaneous tissue,C0178299
+cellulitis,Ampicillin,DB00415,broader,Infection of skin AND/OR subcutaneous tissue,C0178299
+cellulitis,Azlocillin,DB01061,broader,Infection of skin AND/OR subcutaneous tissue,C0178299
+cellulitis,Aztreonam,DB00355,broader,Infection of skin AND/OR subcutaneous tissue,C0178299
+cellulitis,Bacampicillin,DB01602,broader,Infection of skin AND/OR subcutaneous tissue,C0178299
+cellulitis,Cefaclor,DB00833,broader,Infection of skin AND/OR subcutaneous tissue,C0178299
+cellulitis,Cefadroxil,DB01140,broader,Infection of skin AND/OR subcutaneous tissue,C0178299
+cellulitis,Cefalotin,DB00456,broader,Infection of skin AND/OR subcutaneous tissue,C0178299
+cellulitis,Cefamandole,DB01326,broader,Infection of skin AND/OR subcutaneous tissue,C0178299
+cellulitis,Cefapirin,DB01139,broader,Infection of skin AND/OR subcutaneous tissue,C0178299
+cellulitis,Cefazolin,DB01327,broader,Infection of skin AND/OR subcutaneous tissue,C0178299
+cellulitis,Cefmetazole,DB00274,broader,Infection of skin AND/OR subcutaneous tissue,C0178299
+cellulitis,Cefonicid,DB01328,broader,Infection of skin AND/OR subcutaneous tissue,C0178299
+cellulitis,Cefotaxime,DB00493,broader,Infection of skin AND/OR subcutaneous tissue,C0178299
+cellulitis,Cefotetan,DB01330,broader,Infection of skin AND/OR subcutaneous tissue,C0178299
+cellulitis,Cefoxitin,DB01331,broader,Infection of skin AND/OR subcutaneous tissue,C0178299
+cellulitis,Cefpodoxime,DB01416,broader,Infection of skin AND/OR subcutaneous tissue,C0178299
+cellulitis,Cefprozil,DB01150,broader,Infection of skin AND/OR subcutaneous tissue,C0178299
+cellulitis,Cefradine,DB01333,broader,Infection of skin AND/OR subcutaneous tissue,C0178299
+cellulitis,Ceftazidime,DB00438,broader,Infection of skin AND/OR subcutaneous tissue,C0178299
+cellulitis,Ceftizoxime,DB01332,broader,Infection of skin AND/OR subcutaneous tissue,C0178299
+cellulitis,Ceftriaxone,DB01212,broader,Infection of skin AND/OR subcutaneous tissue,C0178299
+cellulitis,Cefuroxime,DB01112,broader,Infection of skin AND/OR subcutaneous tissue,C0178299
+cellulitis,Cephalexin,DB00567,broader,Infection of skin AND/OR subcutaneous tissue,C0178299
+cellulitis,Cilastatin,DB01597,broader,Infection of skin AND/OR subcutaneous tissue,C0178299
+cellulitis,Ciprofloxacin,DB00537,broader,Infection of skin AND/OR subcutaneous tissue,C0178299
+cellulitis,Clarithromycin,DB01211,broader,Infection of skin AND/OR subcutaneous tissue,C0178299
+cellulitis,Clavulanate,DB00766,broader,Infection of skin AND/OR subcutaneous tissue,C0178299
+cellulitis,Clindamycin,DB01190,broader,Infection of skin AND/OR subcutaneous tissue,C0178299
+cellulitis,Cloxacillin,DB01147,broader,Infection of skin AND/OR subcutaneous tissue,C0178299
+cellulitis,Cyclacillin,DB01000,broader,Infection of skin AND/OR subcutaneous tissue,C0178299
+cellulitis,Dalbavancin,DB06219,broader,"Infection of skin AND/OR subcutaneous tissue; Skin Diseases, Bacterial; Staphylococcal Skin Infections",C0178299; C0162627; C0038166
+cellulitis,Demeclocycline,DB00618,broader,Infection of skin AND/OR subcutaneous tissue,C0178299
+cellulitis,Dicloxacillin,DB00485,broader,Infection of skin AND/OR subcutaneous tissue,C0178299
+cellulitis,Dirithromycin,DB00954,broader,Infection of skin AND/OR subcutaneous tissue,C0178299
+cellulitis,Doxycycline,DB00254,broader,Infection of skin AND/OR subcutaneous tissue,C0178299
+cellulitis,Erythromycin,DB00199,broader,Infection of skin AND/OR subcutaneous tissue,C0178299
+cellulitis,Fusidic Acid,DB02703,broader,Infection of skin AND/OR subcutaneous tissue,C0178299
+cellulitis,Gentamicin,DB00798,broader,Infection of skin AND/OR subcutaneous tissue,C0178299
+cellulitis,Imipenem,DB01598,broader,Infection of skin AND/OR subcutaneous tissue,C0178299
+cellulitis,Kanamycin,DB01172,broader,Infection of skin AND/OR subcutaneous tissue,C0178299
+cellulitis,Levofloxacin,DB01137,broader,Infection of skin AND/OR subcutaneous tissue,C0178299
+cellulitis,Meticillin,DB01603,broader,Infection of skin AND/OR subcutaneous tissue,C0178299
+cellulitis,Metronidazole,DB00916,broader,Infection of skin AND/OR subcutaneous tissue,C0178299
+cellulitis,Mezlocillin,DB00948,broader,Infection of skin AND/OR subcutaneous tissue,C0178299
+cellulitis,Minocycline,DB01017,broader,Infection of skin AND/OR subcutaneous tissue,C0178299
+cellulitis,Moxifloxacin,DB00218,broader,Infection of skin AND/OR subcutaneous tissue,C0178299
+cellulitis,Nafcillin,DB00607,broader,Infection of skin AND/OR subcutaneous tissue,C0178299
+cellulitis,Norfloxacin,DB01059,broader,Infection of skin AND/OR subcutaneous tissue,C0178299
+cellulitis,Ofloxacin,DB01165,broader,Infection of skin AND/OR subcutaneous tissue,C0178299
+cellulitis,Oritavancin,DB04911,broader,"Skin Diseases, Bacterial; Staphylococcal Skin Infections; Streptococcal infection of skin",C0162627; C0038166; C1274355
+cellulitis,Oxacillin,DB00713,broader,Infection of skin AND/OR subcutaneous tissue,C0178299
+cellulitis,Oxytetracycline,DB00595,broader,Infection of skin AND/OR subcutaneous tissue,C0178299
+cellulitis,Piperacillin,DB00319,broader,Infection of skin AND/OR subcutaneous tissue,C0178299
+cellulitis,Sulbactam,DB09324,broader,Infection of skin AND/OR subcutaneous tissue,C0178299
+cellulitis,Tazobactam,DB01606,broader,Infection of skin AND/OR subcutaneous tissue,C0178299
+cellulitis,Tedizolid Phosphate,DB09042,broader,"Skin Diseases, Bacterial; Staphylococcal Skin Infections; Streptococcal infection of skin",C0162627; C0038166; C1274355
+cellulitis,Tetracycline,DB00759,broader,Infection of skin AND/OR subcutaneous tissue,C0178299
+cellulitis,Ticarcillin,DB01607,broader,Infection of skin AND/OR subcutaneous tissue,C0178299
+eczema,Alclometasone,DB00240,exact,"Dermatitis, Atopic; Contact Dermatitis",C0011615; C0011616
+eczema,Amcinonide,DB00288,exact,"Dermatitis, Atopic; Contact Dermatitis",C0011615; C0011616
+eczema,Ammonium lactate,DB06768,exact,"Dermatitis, Atopic; Contact Dermatitis",C0011615; C0011616
+eczema,Betamethasone,DB00443,exact,"Dermatitis, Atopic; Contact Dermatitis",C0011615; C0011616
+eczema,Clobetasol propionate,DB01013,exact,Nummular eczema; Contact Dermatitis,C0085656; C0011616
+eczema,Desoximetasone,DB00547,exact,"Dermatitis, Atopic; Contact Dermatitis",C0011615; C0011616
+eczema,Dexamethasone,DB01234,exact,"Dermatitis, Atopic; Contact Dermatitis",C0011615; C0011616
+eczema,Dexpanthenol,DB09357,exact,Eczema; Contact dermatitis due to Rhus diversiloba,C0013595; C0263283
+eczema,Diflorasone,DB00223,exact,"Dermatitis, Atopic; Contact Dermatitis",C0011615; C0011616
+eczema,Flumethasone,DB00663,exact,"Dermatitis, Atopic; Contact Dermatitis",C0011615; C0011616
+eczema,Fluocinolone Acetonide,DB00591,exact,"Dermatitis, Atopic; Contact Dermatitis",C0011615; C0011616
+eczema,Flurandrenolide,DB00846,exact,"Dermatitis, Atopic; Contact Dermatitis",C0011615; C0011616
+eczema,Fluticasone Propionate,DB00588,exact,"Dermatitis, Atopic; Contact Dermatitis",C0011615; C0011616
+eczema,Halcinonide,DB06786,exact,"Dermatitis, Atopic; Contact Dermatitis",C0011615; C0011616
+eczema,Hydrocortisone,DB00741,exact,"Dermatitis, Atopic; Contact Dermatitis",C0011615; C0011616
+eczema,Hydroxyzine,DB00557,exact,"Dermatitis, Atopic",C0011615
+eczema,Methylprednisolone,DB00959,exact,"Dermatitis, Atopic; Contact Dermatitis",C0011615; C0011616
+eczema,Prednicarbate,DB01130,exact,"Dermatitis, Atopic; Contact Dermatitis",C0011615; C0011616
+eczema,Prednisolone,DB00860,exact,"Dermatitis, Atopic; Contact Dermatitis",C0011615; C0011616
+eczema,Triamcinolone,DB00620,exact,"Dermatitis, Atopic; Contact Dermatitis",C0011615; C0011616
+eczema,Clocortolone,DB00838,related,Contact Dermatitis,C0011616
+eczema,Cortisone acetate,DB01380,related,Contact Dermatitis,C0011616
+eczema,Desonide,DB01260,related,Contact Dermatitis,C0011616
+eczema,Fluocinonide,DB01047,related,Contact Dermatitis,C0011616
+eczema,Mometasone,DB00764,related,Contact Dermatitis,C0011616
+eczema,Prednisone,DB00635,related,Contact Dermatitis,C0011616
+eczema,Ulobetasol,DB00596,related,Contact Dermatitis,C0011616
+eczema,Urea,DB03904,related,Contact Dermatitis,C0011616
+folliculitis,Fusidic Acid,DB02703,exact,Folliculitis; Furunculosis,C0016436; C0016867
+folliculitis,Gentamicin,DB00798,exact,Folliculitis; Furunculosis,C0016436; C0016867
+fungal_infection,Amphotericin B,DB00681,exact,Cutaneous Candidiasis,C0006846
+fungal_infection,Butenafine,DB01091,exact,Tinea Pedis; Tinea Versicolor; Tinea corporis (disorder); Tinea cruris,C0040259; C0040262; C0040252; C1384589
+fungal_infection,Ciclopirox,DB01188,exact,Cutaneous Candidiasis; Onychomycosis; Tinea Pedis; Tinea Versicolor; Tinea corporis (disorder); Tinea cruris,C0006846; C0040261; C0040259; C0040262; C0040252; C1384589
+fungal_infection,Clotrimazole,DB00257,exact,Cutaneous Candidiasis; Tinea Pedis; Tinea Versicolor; Tinea corporis (disorder); Tinea cruris,C0006846; C0040259; C0040262; C0040252; C1384589
+fungal_infection,Econazole,DB01127,exact,Cutaneous Candidiasis; Tinea Pedis; Tinea Versicolor; Tinea corporis (disorder); Tinea cruris,C0006846; C0040259; C0040262; C0040252; C1384589
+fungal_infection,Efinaconazole,DB09040,exact,Onychomycosis; Onychomycosis due to Trichophyton mentagrophytes; Onychomycosis of toenails,C0040261; C0276755; C1274470
+fungal_infection,Griseofulvin,DB00400,exact,Onychomycosis; Tinea Capitis; Tinea Pedis; Tinea barbae; Tinea corporis (disorder); Tinea cruris,C0040261; C0040250; C0040259; C2349994; C0040252; C1384589
+fungal_infection,Haloprogin,DB00793,exact,Tinea Pedis; Tinea corporis (disorder); Tinea cruris,C0040259; C0040252; C1384589
+fungal_infection,Itraconazole,DB01167,exact,Onychomycosis of fingernails; Onychomycosis of toenails,C1274469; C1274470
+fungal_infection,Ketoconazole,DB01026,exact,Cutaneous Candidiasis; Tinea Pedis; Tinea Versicolor; Tinea corporis (disorder); Tinea cruris,C0006846; C0040259; C0040262; C0040252; C1384589
+fungal_infection,Luliconazole,DB08933,exact,Tinea Pedis; Tinea corporis (disorder); Tinea cruris,C0040259; C0040252; C1384589
+fungal_infection,Miconazole,DB01110,exact,Cutaneous Candidiasis; Onychomycosis; Tinea Pedis; Tinea Versicolor; Tinea corporis (disorder); Tinea cruris,C0006846; C0040261; C0040259; C0040262; C0040252; C1384589
+fungal_infection,Naftifine,DB00735,exact,Tinea Pedis; Tinea corporis (disorder); Tinea cruris,C0040259; C0040252; C1384589
+fungal_infection,Nystatin,DB00646,exact,Cutaneous Candidiasis; Mucocutaneous candidiasis,C0006846; C0006848
+fungal_infection,Oxiconazole,DB00239,exact,Tinea Pedis; Tinea Versicolor; Tinea corporis (disorder); Tinea cruris,C0040259; C0040262; C0040252; C1384589
+fungal_infection,Selenium Sulfide,DB00971,exact,Tinea Versicolor,C0040262
+fungal_infection,Sertaconazole,DB01153,exact,Tinea Pedis,C0040259
+fungal_infection,Sulconazole,DB06820,exact,Tinea Pedis; Tinea Versicolor; Tinea corporis (disorder); Tinea cruris,C0040259; C0040262; C0040252; C1384589
+fungal_infection,Tavaborole,DB09041,exact,Onychomycosis due to Trichophyton mentagrophytes; Onychomycosis due to Trichophyton rubrum; Onychomycosis of toenails,C0276755; C0276754; C1274470
+fungal_infection,Terbinafine,DB00857,exact,Onychomycosis; Onychomycosis of fingernails; Onychomycosis of toenails; Tinea Capitis; Tinea Pedis; Tinea Versicolor; Tinea corporis (disorder); Tinea cruris,C0040261; C1274469; C1274470; C0040250; C0040259; C0040262; C0040252; C1384589
+fungal_infection,Tolnaftate,DB00525,exact,Tinea Capitis; Tinea Pedis; Tinea Versicolor; Tinea barbae; Tinea corporis (disorder); Tinea cruris; Tinea manus,C0040250; C0040259; C0040262; C2349994; C0040252; C1384589; C0153246
+fungal_infection,Fluconazole,DB00196,related,Mucocutaneous candidiasis,C0006848
+herpes zoster,Aciclovir,DB00787,exact,Herpes zoster disease,C0019360
+herpes zoster,Famciclovir,DB00426,exact,Herpes zoster disease,C0019360
+herpes zoster,Valaciclovir,DB00577,exact,Herpes zoster disease,C0019360
+impetigo,Cefuroxime,DB01112,exact,Impetigo,C0021099
+impetigo,Mupirocin,DB00410,exact,Impetigo,C0021099
+impetigo,Retapamulin,DB01256,exact,Impetigo; Superficial bacterial infection of skin,C0021099; C0342985
+lichen planus,Triamcinolone,DB00620,exact,Lichen Planus,C0023646
+melanoma,Aldesleukin,DB00041,exact,"Malignant melanoma, metastatic",C0860594
+melanoma,Cobimetinib,DB05239,exact,"Malignant melanoma, metastatic",C0860594
+melanoma,Dabrafenib,DB08912,exact,"Malignant melanoma, metastatic",C0860594
+melanoma,Dacarbazine,DB00851,exact,"Malignant melanoma, metastatic",C0860594
+melanoma,Hydroxyurea,DB01005,exact,melanoma,C0025202
+melanoma,Ipilimumab,DB06186,exact,"Malignant melanoma, metastatic",C0860594
+melanoma,Nivolumab,DB09035,exact,"Malignant melanoma, metastatic",C0860594
+melanoma,Pembrolizumab,DB09037,exact,"Malignant melanoma, metastatic",C0860594
+melanoma,Trametinib,DB08911,exact,"Malignant melanoma, metastatic",C0860594
+melanoma,Vindesine,DB00309,exact,melanoma,C0025202
+psoriasis,Acitretin,DB00459,exact,Psoriasis,C0033860
+psoriasis,Adalimumab,DB00051,exact,Chronic small plaque psoriasis,C0406317
+psoriasis,Alclometasone,DB00240,exact,Chronic small plaque psoriasis; Scalp psoriasis,C0406317; C0406326
+psoriasis,Amcinonide,DB00288,exact,Chronic small plaque psoriasis; Scalp psoriasis,C0406317; C0406326
+psoriasis,Apremilast,DB05676,exact,Chronic small plaque psoriasis,C0406317
+psoriasis,Betamethasone,DB00443,exact,Chronic small plaque psoriasis; Psoriasis; Scalp psoriasis,C0406317; C0033860; C0406326
+psoriasis,Calcipotriol,DB02300,exact,Chronic small plaque psoriasis; Scalp psoriasis,C0406317; C0406326
+psoriasis,Calcitriol,DB00136,exact,Chronic small plaque psoriasis,C0406317
+psoriasis,Clobetasol propionate,DB01013,exact,Chronic small plaque psoriasis; Scalp psoriasis,C0406317; C0406326
+psoriasis,Clocortolone,DB00838,exact,Chronic small plaque psoriasis; Scalp psoriasis,C0406317; C0406326
+psoriasis,Cortisone acetate,DB01380,exact,Chronic small plaque psoriasis; Psoriasis; Scalp psoriasis,C0406317; C0033860; C0406326
+psoriasis,Desonide,DB01260,exact,Chronic small plaque psoriasis; Scalp psoriasis,C0406317; C0406326
+psoriasis,Desoximetasone,DB00547,exact,Chronic small plaque psoriasis; Scalp psoriasis,C0406317; C0406326
+psoriasis,Dexamethasone,DB01234,exact,Chronic small plaque psoriasis; Psoriasis; Scalp psoriasis,C0406317; C0033860; C0406326
+psoriasis,Diflorasone,DB00223,exact,Chronic small plaque psoriasis; Scalp psoriasis,C0406317; C0406326
+psoriasis,Etanercept,DB00005,exact,Chronic small plaque psoriasis,C0406317
+psoriasis,Flumethasone,DB00663,exact,Chronic small plaque psoriasis; Scalp psoriasis,C0406317; C0406326
+psoriasis,Fluocinolone Acetonide,DB00591,exact,Chronic small plaque psoriasis; Scalp psoriasis,C0406317; C0406326
+psoriasis,Fluocinonide,DB01047,exact,Chronic small plaque psoriasis; Scalp psoriasis,C0406317; C0406326
+psoriasis,Flurandrenolide,DB00846,exact,Chronic small plaque psoriasis; Scalp psoriasis,C0406317; C0406326
+psoriasis,Fluticasone Propionate,DB00588,exact,Chronic small plaque psoriasis; Scalp psoriasis,C0406317; C0406326
+psoriasis,Halcinonide,DB06786,exact,Chronic small plaque psoriasis; Scalp psoriasis,C0406317; C0406326
+psoriasis,Hydrocortisone,DB00741,exact,Chronic small plaque psoriasis; Psoriasis; Scalp psoriasis,C0406317; C0033860; C0406326
+psoriasis,Infliximab,DB00065,exact,Chronic small plaque psoriasis,C0406317
+psoriasis,Ixekizumab,DB11569,exact,Chronic small plaque psoriasis,C0406317
+psoriasis,Methotrexate,DB00563,exact,Psoriasis,C0033860
+psoriasis,Methylprednisolone,DB00959,exact,Chronic small plaque psoriasis; Psoriasis; Scalp psoriasis,C0406317; C0033860; C0406326
+psoriasis,Mometasone,DB00764,exact,Chronic small plaque psoriasis; Scalp psoriasis,C0406317; C0406326
+psoriasis,Prednicarbate,DB01130,exact,Chronic small plaque psoriasis; Scalp psoriasis,C0406317; C0406326
+psoriasis,Prednisolone,DB00860,exact,Chronic small plaque psoriasis; Psoriasis; Scalp psoriasis,C0406317; C0033860; C0406326
+psoriasis,Prednisone,DB00635,exact,Psoriasis,C0033860
+psoriasis,Secukinumab,DB09029,exact,Chronic small plaque psoriasis,C0406317
+psoriasis,Tazarotene,DB00799,exact,Psoriasis,C0033860
+psoriasis,Triamcinolone,DB00620,exact,Chronic small plaque psoriasis; Psoriasis; Scalp psoriasis,C0406317; C0033860; C0406326
+psoriasis,Ulobetasol,DB00596,exact,Chronic small plaque psoriasis; Scalp psoriasis,C0406317; C0406326
+psoriasis,Ustekinumab,DB05679,exact,Psoriasis,C0033860
+scabies,Crotamiton,DB00265,exact,Scabies <infestation>,C0036262
+scabies,Lindane,DB00431,exact,Scabies <infestation>,C0036262
+scabies,Permethrin,DB04930,exact,Scabies <infestation>,C0036262
+squamous cell carcinoma,Bleomycin,DB00290,broader,Squamous cell carcinoma,C0007137
+urticaria,Alimemazine,DB01246,exact,Urticaria,C0042109
+urticaria,Antazoline,DB08799,exact,Urticaria,C0042109
+urticaria,Azatadine,DB00719,exact,Urticaria,C0042109
+urticaria,Bilastine,DB11591,exact,Urticaria,C0042109
+urticaria,Brompheniramine,DB00835,exact,Urticaria,C0042109
+urticaria,Carbinoxamine,DB00748,exact,Urticaria,C0042109
+urticaria,Cetirizine,DB00341,exact,Chronic idiopathic urticaria,C0578870
+urticaria,Chlorphenamine,DB01114,exact,Urticaria,C0042109
+urticaria,Clemastine,DB00283,exact,Urticaria,C0042109
+urticaria,Cyproheptadine,DB00434,exact,Urticaria,C0042109
+urticaria,Desloratadine,DB00967,exact,Allergic urticaria; Chronic idiopathic urticaria,C0149526; C0578870
+urticaria,Dexbrompheniramine,DB00405,exact,Urticaria,C0042109
+urticaria,Dexchlorpheniramine maleate,DB09555,exact,Urticaria,C0042109
+urticaria,Diphenylpyraline,DB01146,exact,Urticaria,C0042109
+urticaria,Doxylamine,DB00366,exact,Urticaria,C0042109
+urticaria,Fexofenadine,DB00950,exact,Chronic idiopathic urticaria,C0578870
+urticaria,Hydroxyzine,DB00557,exact,Urticaria,C0042109
+urticaria,Levocetirizine,DB06282,exact,Chronic idiopathic urticaria,C0578870
+urticaria,Loratadine,DB00455,exact,Chronic idiopathic urticaria,C0578870
+urticaria,Mepyramine,DB06691,exact,Urticaria,C0042109
+urticaria,Methdilazine,DB00902,exact,Urticaria,C0042109
+urticaria,Omalizumab,DB00043,exact,Chronic idiopathic urticaria,C0578870
+urticaria,Phenindamine,DB01619,exact,Urticaria,C0042109
+urticaria,Pheniramine,DB01620,exact,Urticaria,C0042109
+urticaria,Promethazine,DB01069,exact,Urticaria,C0042109
+urticaria,Tripelennamine,DB00792,exact,Urticaria,C0042109
+urticaria,Triprolidine,DB00427,exact,Urticaria,C0042109
+vitiligo,Methoxsalen,DB00553,exact,Vitiligo,C0042900
+vitiligo,Trioxsalen,DB04571,exact,Vitiligo,C0042900
