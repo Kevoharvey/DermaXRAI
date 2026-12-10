@@ -378,7 +378,7 @@ or run for this documentation. No independent test set exists for the model.
 | **Training–serving skew.** Colours and geometry must match | The predictor repeats the exact transform, handles EXIF and ICC; the app sends raw bytes |
 | **Connecting a phone to a laptop server** | `10.0.2.2` default, `local.properties` override, debug-only cleartext config |
 | **Reliable medicine data** | Public repoDB, hand-checked mapping with scopes, exclusion list, assertions |
-| **Dataset access** | Gated Hugging Face dataset; token login that is not saved to git **(inferred: login guide in `e108dbf`)** |
+| **Dataset access** | Gated Hugging Face dataset; optional browser sign-in in notebook section 2a (a link and a short code, no token to paste; cached on the machine, never saved in the notebook or git). It replaced the earlier hidden-token login after `798a966` |
 
 ---
 
