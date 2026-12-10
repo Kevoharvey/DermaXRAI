@@ -1,8 +1,11 @@
 # DermaXRAI model: ConvNeXt experiments and the model for the backend
 
-20-class skin-disease classifier trained on Derm1M. This file covers what was tried after the ResNet18 baseline, the model to use now, and how the backend should call it.
+The 20-class skin-disease classifier trained on Derm1M: what was tried after the ResNet18 baseline, the model to use
+now, and how the backend calls it.
 
-## Summary
+---
+
+## 1. Summary
 
 | Item | Value |
 |---|---|
@@ -14,11 +17,17 @@
 | Without YouTube frames (6,740 images) | accuracy 0.6743, macro F1 0.6106 |
 | Baseline ResNet18 (`gpu_run_1`) | accuracy 0.5119, macro F1 0.4279 |
 
-The validation set also chose the best epoch and the final model, so these numbers are slightly optimistic. There is no independent test score yet. Section 27 of the notebook can now cross-validate a recipe over 5 folds without letting the held-out images choose the model; it has not been run yet. The Android app no longer shows a model accuracy (it used to show a hard-coded "96.4%", which was wrong).
+- **Slightly optimistic:** the validation set also chose the best epoch and the final model.
+- **No independent test score yet.** Section 21 of the notebook cross-validates a recipe over 5 folds without letting
+  the held-out images choose the model; it has not been run yet.
+- **App:** no longer shows a model accuracy (it used to show a hard-coded "96.4%", which was wrong).
 
-## Results
+---
 
-All runs use the same split (`StratifiedGroupKFold`, 5 folds, seed 42, grouped by video / post / article / page): 36,677 training and 9,169 validation images.
+## 2. Results
+
+All runs use the same split (`StratifiedGroupKFold`, 5 folds, seed 42, grouped by video / post / article / page):
+36,677 training and 9,169 validation images.
 
 | Run | Change | Accuracy | Macro F1 | Without YouTube (acc / F1) |
 |---|---|---:|---:|---|
@@ -32,9 +41,15 @@ All runs use the same split (`StratifiedGroupKFold`, 5 folds, seed 42, grouped b
 | convnext_base_22k_cap16_v1 | same, at most 16 frames per YouTube video | 0.6053 | 0.5536 | 0.6668 / 0.6008 |
 | **Base + Base cap16** | **average of 2 (model to use)** | **0.6152** | **0.5671** | **0.6743 / 0.6106** |
 
-Tried and not kept: stronger augmentation on ResNet18 (lower), knowledge distillation (0.5065 F1), weight soup (0.512 F1), horizontal-flip test-time augmentation (+0.001 F1 on the ensemble for double the time), adding Tiny models to Base (no gain).
+**Tried and not kept:**
 
-### Validation errors of the model by image source (3,528 errors)
+- Stronger augmentation on ResNet18 (lower score).
+- Knowledge distillation (0.5065 F1).
+- Weight soup (0.512 F1).
+- Horizontal-flip test-time augmentation (+0.001 F1 on the ensemble for double the time).
+- Adding Tiny models to Base (no gain).
+
+### 2.1 Validation errors by image source (3,528 errors)
 
 ```mermaid
 pie showData
@@ -46,9 +61,14 @@ pie showData
     "Other (Twitter, Reddit, public medical)" : 85
 ```
 
-YouTube frames are 26.5% of validation but 38% of the errors. 55% of YouTube frames are labelled psoriasis (8.5% elsewhere), and several "psoriasis" videos show moles or melanomas (for example `youtube:Xl3sMLqhK30`, 314 validation frames of a pigmented mole). Part of the measured error is label noise, not model error. This was checked visually by a non-specialist; a clinician should confirm.
+- **YouTube is over-represented in errors:** 26.5 % of validation, 38 % of the errors.
+- **Psoriasis-heavy:** 55 % of YouTube frames are labelled psoriasis (8.5 % elsewhere).
+- **Wrong video labels:** several "psoriasis" videos show moles or melanomas (for example `youtube:Xl3sMLqhK30`,
+  314 validation frames of a pigmented mole). Part of the measured error is label noise, not model error.
 
-### Per-class scores of the model (validation)
+**Note:** checked visually by a non-specialist; a clinician should confirm.
+
+### 2.2 Per-class scores of the model (validation)
 
 | Class | Precision | Recall | F1 | Images |
 |---|---:|---:|---:|---:|
@@ -73,11 +93,13 @@ YouTube frames are 26.5% of validation but 38% of the errors. 55% of YouTube fra
 | urticaria | 0.620 | 0.691 | 0.654 | 459 |
 | vitiligo | 0.654 | 0.604 | 0.628 | 278 |
 
-## Method and decisions
+---
+
+## 3. Method and decisions
 
 | Decision | Choice | Reason |
 |---|---|---|
-| Backbone | ConvNeXt-Base, ImageNet-22K | The only changes with a large gain were the backbone: ResNet18 to ConvNeXt-Tiny +0.08 macro F1, Tiny to Base 22K +0.043 |
+| Backbone | ConvNeXt-Base, ImageNet-22K | The only large gains came from the backbone: ResNet18 to ConvNeXt-Tiny +0.08 macro F1, Tiny to Base 22K +0.043 |
 | Training | All layers, AdamW (backbone 1e-4, head 1e-3, weight decay 0.05), 1 warmup epoch then cosine, 6 epochs, effective batch 32 (16 x 2 accumulation), fp16, drop-path 0.3 | Same recipe for every ConvNeXt run, so runs are comparable |
 | Loss | Cross-entropy, class weights 1/sqrt(count), label smoothing 0.1 | Class imbalance; noisy labels |
 | Augmentation | Horizontal flip, rotation 10, small brightness/contrast jitter | Stronger augmentation lowered the score |
@@ -85,9 +107,13 @@ YouTube frames are 26.5% of validation but 38% of the errors. 55% of YouTube fra
 | Final model | Average of two Base models (full data, and at most 16 frames per YouTube video) | +0.010 macro F1 over the best single model; same gain size as the Tiny two-seed ensemble |
 | YouTube data | Kept | Capping frames per video did not change the single-model score; removing YouTube was not tested |
 
-## Using the model in the backend
+---
 
-Code: `model/dermaxrai_predictor.py`. Install: `pip install -r model/requirements.txt`. The HTTP server the app calls is `backend/server.py` (see `backend/README.md`).
+## 4. Using the model in the backend
+
+- **Code:** `model/dermaxrai_predictor.py`.
+- **Install:** `pip install -r model/requirements.txt`.
+- **HTTP server the app calls:** `backend/server.py` (see `backend/README.md`).
 
 ```python
 from dermaxrai_predictor import DermaXRAIPredictor
@@ -102,7 +128,7 @@ result = predictor.predict(image_bytes, top_k=3)  # path, bytes, file object or 
 #  "models": ["convnext_base_22k_v1", "convnext_base_22k_cap16_v1"], "warnings": []}
 ```
 
-Command line test: `python model/dermaxrai_predictor.py photo.jpg --weights <file1> <file2>`
+Command-line test: `python model/dermaxrai_predictor.py photo.jpg --weights <file1> <file2>`
 
 | Item | Value |
 |---|---|
@@ -112,38 +138,47 @@ Command line test: `python model/dermaxrai_predictor.py photo.jpg --weights <fil
 | Check done | On 30 validation images, the predictor gave the same class as the training evaluation for 30 of 30, with probabilities within 0.0016 (CPU float32 vs GPU float16) |
 | Speed | Not measured on the server. One test on a cloud CPU: about 0.23 s per image per model (batch of 30) |
 
-### Weights (not in the repository)
+### 4.1 Weights (not in the repository)
 
-The weight files are about 350 MB each and are not committed (team rule). Ask Ismaiel for them. Check the files with SHA-256; the predictor warns if a hash is unknown.
+- **Size:** about 350 MB each; not committed (team rule).
+- **Where to get them:** ask Ismaiel.
+- **Check:** compare SHA-256 hashes; the predictor warns if a hash is unknown.
 
 | File | SHA-256 |
 |---|---|
 | `convnext_base_22k_v1_model.pth` | `a89806d65e58b7c186ad30bfd46a968fdeaaebb7c12090379225495f008e17ce` |
 | `convnext_base_22k_cap16_v1_model.pth` | `ce3f850c226cca4778a5d9b1a34a3a30dec78242eb933b51507a91a51cd7cf97` |
 
-## Reproduce
+---
 
-| Step | Where |
-|---|---|
-Everything is in `model/mainmodel.ipynb`; there are no separate training scripts. Run sections 1 to 11 (data, split, data audit), then Part 3.
+## 5. Reproduce
+
+Everything is in `model/mainmodel.ipynb`; there are no separate training scripts. Run sections 1–11 (data, split,
+data audit), then the ConvNeXt cells.
 
 | Step | Where in `model/mainmodel.ipynb` |
 |---|---|
-| Cleaning and split (keep `seed = 42`, `split_reference_run = "dropout_040_run"`) | Sections 1 to 9 |
+| Cleaning and split (keep `seed = 42`, `splitReferenceRun = "dropout_040_run"`) | Sections 1–9 |
 | Data audit and fixes (`data_audit/data_audit_report.md`) | Section 10 |
-| Image cache, ConvNeXt models, training function | Sections 20 and 21 |
-| Every run in the table above, and the cleaned-data run | Section 22: `convnextRuns` lists each run's settings; put names in `runsToTrain` (section 2) |
-| Evaluation, ensembles, horizontal-flip TTA | Sections 23 and 24 |
-| Weight soup, knowledge distillation (results only; the code was removed to keep the notebook short and is in the git history) | Section 25 |
-| 5-fold cross-validation of one recipe (`cv_recipe`, `cv_data`); folds keep groups and near-duplicate clusters together and keep the last epoch | Section 27: results in `<cv_name>_summary.csv`, `<cv_name>_fold_scores.csv` and `<cv_name>_out_of_fold_predictions.csv` |
+| Image cache, ConvNeXt models, training function | Cells 15.2–15.5 |
+| Every run in the table above, and the cleaned-data runs | Cell 15.6: `convnextRuns` lists each run's settings; put names in `runsToTrain` (section 2), or set `trainAllRuns = True` to train every run of the table |
+| Train | Cell 16.7 |
+| Evaluation | Cell 17.2; cell 17.5 ranks every trained model on one view (`rankingView`, `rankingMetric`) |
+| Ensembles, horizontal-flip TTA | Section 18 (`ensembleRuns`, `ensembleCombinations`, `useFlip`) |
+| Weight soup, knowledge distillation | Section 19 (`runWeightSoup`, `runDistillation`; off by default) |
+| 5-fold cross-validation of one recipe (`cvRecipe`, `cvData`); folds keep groups and near-duplicate clusters together and keep the last epoch (`cvKeepEpoch = "last"`) | Section 21: results in `<cvName>_summary.csv`, `<cvName>_fold_scores.csv` and `<cvName>_out_of_fold_predictions.csv` |
 | Trained by default (`runsToTrain`) | `convnext_base_22k_v1`, `convnext_base_22k_cap16_v1`, `convnext_base_22k_cleandata_v2` and `convnext_base_22k_cleandata_noyt_v2` (the two v2 runs: the current cleaning plus the checked extra images). `convnext_base_22k_cleandata_v1` was trained before the section 10.9 cleaning fixes and is out of date |
-| Not run yet | `convnextv2_base_22k_v1`, `*_noyt_v1`, `convnext_small_22k_*`, both v2 cleaned runs in section 22; `cv5_convnext_base_22k_v1` in section 27 (5 to 7 hours) |
+| Not run yet | `convnextv2_base_22k_v1`, `*_noyt_v1`, `convnext_small_22k_*`, both v2 cleaned runs in cell 15.6; the cross-validation in section 21 (5 to 7 hours) |
 
-Environment used: Windows, RTX 4050 Laptop 6 GB, Python 3.14.7, torch 2.11.0+cu128, timm 1.0.31. About 10 to 14 minutes per Base epoch.
+- **Environment used:** Windows, RTX 4050 Laptop 6 GB, Python 3.14.7, torch 2.11.0+cu128, timm 1.0.31.
+- **Time:** about 10 to 14 minutes per Base epoch.
 
-## Limitations
+---
 
-- Scores are on internal validation that also selected the model; no independent test set has been scored.
-- Labels come from Derm1M captions and are noisy, mostly in YouTube frames; no clinician has reviewed them.
-- The model always answers with one of the 20 classes, even for a photo that is not skin or shows another disease. A rejection threshold has not been tested.
-- Research model, not a medical device. Derm1M is CC BY-NC 4.0 (non-commercial use only).
+## 6. Limitations
+
+- **No independent test:** scores are on internal validation that also selected the model.
+- **Noisy labels:** they come from Derm1M captions, mostly wrong in YouTube frames; no clinician has reviewed them.
+- **No "not sure" answer:** the model always picks one of the 20 classes, even for a photo that is not skin or shows
+  another disease. A rejection threshold has not been tested.
+- **Not a medical device:** a research model. Derm1M is CC BY-NC 4.0 (non-commercial use only).

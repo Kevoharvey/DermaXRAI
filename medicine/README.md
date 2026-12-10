@@ -17,7 +17,7 @@ Links each disease label of the DermaXRAI models to the generic medicines approv
 | `label_indications.csv` | Hand-checked: which repoDB indications count for each label, and why some labels have none |
 | `excluded_drugs.csv` | Hand-checked: drugs removed from a label, with the reason (labelling noise, withdrawn from the market, or not an active treatment) |
 
-- **Rebuilt by:** section 28 of `model/mainmodel.ipynb`, which also checks the two hand-made files.
+- **Rebuilt by:** section 22 of `model/mainmodel.ipynb` (Part 3), which also checks the two hand-made files.
 - **Joining with an image manifest:** merge on the label, for example
   `manifest.merge(pd.read_csv("medicine/disease_medicine_summary.csv"), on="label", how="left")`.
 - **Why per label:** the medicine data is kept once per label instead of copied onto each of the 106,000 image rows.
@@ -30,7 +30,7 @@ Links each disease label of the DermaXRAI models to the generic medicines approv
 [paper](https://pmc.ncbi.nlm.nih.gov/articles/PMC5349249/)) lists drug–indication pairs from DrugCentral.
 
 - **Used:** only its 6,677 "Approved" pairs.
-- **Download:** section 28 of `model/mainmodel.ipynb` (Part 4, which runs on its own) downloads `full.csv` (1 MB)
+- **Download:** section 22 of `model/mainmodel.ipynb` (Part 3, which runs on its own) downloads `full.csv` (1 MB)
   from figshare, checks its MD5, and keeps it in `medicine/.cache/` (git-ignored).
 - **Own copy:** set `repodb_path` in that cell.
 

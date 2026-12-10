@@ -86,7 +86,7 @@ curl -X POST "http://localhost:8000/predict?top_k=3" --data-binary @photo.jpg
 ```
 
 - **`warnings`:** unknown weight files, and images whose colours could not be handled exactly as in training.
-- **`medicines`:** a lookup for the **top class only** in `medicine/disease_medicines.csv` (built by section 28 of the
+- **`medicines`:** a lookup for the **top class only** in `medicine/disease_medicines.csv` (built by section 22 of the
   notebook; see [`medicine/README.md`](../medicine/README.md)).
   - `items` are ordered by `scope`: `exact` (approved for this disease) → `related` → `broader` (approved for a wider
     group that includes it).
