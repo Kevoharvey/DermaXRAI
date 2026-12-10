@@ -1,10 +1,15 @@
-# DermaXRAI backend
+# 🖥️ DermaXRAI backend
 
-HTTP server between the Android app and the skin-disease model. The app sends a photo, the server runs the ConvNeXt model (`model/dermaxrai_predictor.py`) and answers with the most likely classes and the generic medicines approved for the top class.
+The HTTP server between the Android app and the skin-disease model.
 
-Photos stay in memory for the request only. They are never written to disk, and the logs hold no image data and no prediction, as the app's privacy text promises.
+- **What it does:** the app sends a photo → the server runs the ConvNeXt model (`model/dermaxrai_predictor.py`) →
+  it answers with the most likely classes and the generic medicines approved for the top class.
+- **Privacy:** photos stay in memory for the request only. They are never written to disk, and the logs hold no image
+  data and no prediction, as the app's privacy text promises.
 
-## Run it
+---
+
+## 1.  ▶️ Run it
 
 From the repository root:
 
@@ -13,22 +18,27 @@ pip install -r backend/requirements.txt
 python backend/server.py
 ```
 
-The server listens on port 8000 on all network interfaces, so a phone on the same Wi-Fi can reach it. API docs with a "Try it out" button: http://localhost:8000/docs
+- **Port:** 8000 on all network interfaces, so a phone on the same Wi-Fi can reach it.
+- **API docs** (with a "Try it out" button): http://localhost:8000/docs
+- **Speed:** about 1 s per photo for the two-model ensemble on an Apple-silicon CPU, after a few seconds of start-up.
 
-### Weights
+### ⚖️ 1.1  Weights
 
-The weight files (about 350 MB each) are not in Git. By default the server loads the final model, the ensemble of these two files in `model/`:
+The weight files (about 350 MB each) are not in Git. By default the server loads the final model, the ensemble of
+these two files in `model/`:
 
 | File | SHA-256 |
 |---|---|
 | `model/convnext_base_22k_v1_model.pth` | `a89806d6…8e17ce` |
 | `model/convnext_base_22k_cap16_v1_model.pth` | `ce3f850c…cd7cf97` |
 
-To use other files, for example the `fast_v1` test runs:
+Other files, for example the `fast_v1` test runs:
 
 ```bash
 python backend/server.py --weights model/convnext_base_22k_fast_v1_model.pth model/convnext_base_22k_cap16_fast_v1_model.pth
 ```
+
+### ⚙️ 1.2  Options
 
 | Option | Environment variable | Default |
 |---|---|---|
@@ -37,13 +47,14 @@ python backend/server.py --weights model/convnext_base_22k_fast_v1_model.pth mod
 | `--max-upload-mb` | `DERMAXRAI_MAX_UPLOAD_MB` | 15 |
 | `--host`, `--port` | | `0.0.0.0`, `8000` |
 
-Speed: about 1 s per photo for the two-model ensemble on an Apple-silicon CPU, after a few seconds of start-up.
+---
 
-## API
+## 2.  📡 API
 
-### `POST /predict?top_k=3`
+### 🔍 2.1  `POST /predict?top_k=3`
 
-The request body is the image file itself (JPEG, PNG or WebP), not a form. `top_k` is 1 to 20 (default 3).
+- **Body:** the image file itself (JPEG, PNG or WebP), **not** a form.
+- **`top_k`:** 1 to 20 (default 3).
 
 ```bash
 curl -X POST "http://localhost:8000/predict?top_k=3" --data-binary @photo.jpg
@@ -74,8 +85,17 @@ curl -X POST "http://localhost:8000/predict?top_k=3" --data-binary @photo.jpg
 }
 ```
 
-- `warnings` lists unknown weight files, and images whose colours could not be handled exactly as in training.
-- `medicines` is a lookup for the **top class only** in `medicine/disease_medicines.csv` (built by section 28 of the notebook; see `medicine/README.md`). `items` are ordered by `scope`: `exact` (approved for this disease), then `related`, then `broader` (approved for a wider group that includes it). `items` is empty for classes with no reliable medicine (for example rosacea, nevus), and `note` says why. `medicines` is `null` if the tables are missing. The tables have not been reviewed by a clinician yet.
+- **`warnings`:** unknown weight files, and images whose colours could not be handled exactly as in training.
+- **`medicines`:** a lookup for the **top class only** in `medicine/disease_medicines.csv` (built by section 28 of the
+  notebook; see [`medicine/README.md`](../medicine/README.md)).
+  - `items` are ordered by `scope`: `exact` (approved for this disease) → `related` → `broader` (approved for a wider
+    group that includes it).
+  - `items` is empty for classes with no reliable medicine (for example rosacea, nevus), and `note` says why.
+  - `medicines` is `null` if the tables are missing.
+
+⚠️ **Note:** the medicine tables have not been reviewed by a clinician yet.
+
+### ❌ 2.2  Errors
 
 | Status | When |
 |---|---|
@@ -86,13 +106,15 @@ curl -X POST "http://localhost:8000/predict?top_k=3" --data-binary @photo.jpg
 
 Error bodies look like `{"detail": "..."}`.
 
-### `GET /health`
+### 🔍 2.3  `GET /health`
 
 Returns `status`, the loaded `models`, `device`, the 20 `classes` and `medicines_loaded`.
 
-## Connect the Android app
+---
 
-The app reads the server address from `dermaxrai.apiUrl` in `android/DermaXRAI/local.properties` (that file is not committed):
+## 3.  📱 Connect the Android app
+
+The app reads the server address from `dermaxrai.apiUrl` in `android/DermaXRAI/local.properties` (not committed):
 
 | Where the app runs | Value |
 |---|---|
@@ -100,20 +122,28 @@ The app reads the server address from `dermaxrai.apiUrl` in `android/DermaXRAI/l
 | Real phone on the same Wi-Fi | `dermaxrai.apiUrl=http://<computer's IP>:8000` (macOS: `ipconfig getifaddr en0`) |
 | Deployed server | `dermaxrai.apiUrl=https://your-server.example.com` |
 
-Sync Gradle after changing it. Debug builds allow plain `http://`; release builds require `https://`. If a phone can't connect, check that the computer's firewall allows incoming connections on port 8000.
+- **After changing it:** sync Gradle.
+- **HTTP vs HTTPS:** debug builds allow plain `http://`; release builds require `https://`.
+- **Phone cannot connect:** check that the computer's firewall allows incoming connections on port 8000.
+- **App code:** `core/data/remote/DermaApi.kt` (HTTP call) and `features/scan/ScanResultViewModel.kt` (loading,
+  result and error states).
 
-App code: `core/data/remote/DermaApi.kt` (HTTP call) and `features/scan/ScanResultViewModel.kt` (loading, result and error states).
+---
 
-## Tests
+## 4.  🧪 Tests
 
 ```bash
 pytest backend/
 ```
 
-The tests use a fake model, so they don't need the weight files.
+The tests use a fake model, so they need no weight files.
 
-## Limitations
+---
 
-- The model always answers with one of its 20 classes, even for a photo that isn't skin or shows another condition. There is no rejection threshold yet.
-- No authentication: run it on a trusted network, or put it behind HTTPS and an API key before exposing it to the internet.
-- Research model, not a medical device. Derm1M is CC BY-NC 4.0 (non-commercial use only).
+## 5.  ⚠️ Limitations
+
+- **Always one of 20 classes:** even a photo that isn't skin, or shows another condition, gets a class. There is no
+  rejection threshold yet.
+- **No authentication:** run it on a trusted network, or put it behind HTTPS and an API key before exposing it to the
+  internet.
+- **Not a medical device:** a research model. Derm1M is CC BY-NC 4.0 (non-commercial use only).

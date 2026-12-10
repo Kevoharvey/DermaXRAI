@@ -136,7 +136,8 @@ Everything is in `model/mainmodel.ipynb`; there are no separate training scripts
 | Evaluation, ensembles, horizontal-flip TTA | Sections 23 and 24 |
 | Weight soup, knowledge distillation (results only; the code was removed to keep the notebook short and is in the git history) | Section 25 |
 | 5-fold cross-validation of one recipe (`cv_recipe`, `cv_data`); folds keep groups and near-duplicate clusters together and keep the last epoch | Section 27: results in `<cv_name>_summary.csv`, `<cv_name>_fold_scores.csv` and `<cv_name>_out_of_fold_predictions.csv` |
-| Not run yet | `convnextv2_base_22k_v1`, `*_noyt_v1`, `convnext_small_22k_*`, `convnext_base_22k_cleandata_v1` in section 22; `cv5_convnext_base_22k_v1` in section 27 (5 to 7 hours) |
+| Trained by default (`runsToTrain`) | `convnext_base_22k_v1`, `convnext_base_22k_cap16_v1`, `convnext_base_22k_cleandata_v2` and `convnext_base_22k_cleandata_noyt_v2` (the two v2 runs: the current cleaning plus the checked extra images). `convnext_base_22k_cleandata_v1` was trained before the section 10.9 cleaning fixes and is out of date |
+| Not run yet | `convnextv2_base_22k_v1`, `*_noyt_v1`, `convnext_small_22k_*`, both v2 cleaned runs in section 22; `cv5_convnext_base_22k_v1` in section 27 (5 to 7 hours) |
 
 Environment used: Windows, RTX 4050 Laptop 6 GB, Python 3.14.7, torch 2.11.0+cu128, timm 1.0.31. About 10 to 14 minutes per Base epoch.
 
