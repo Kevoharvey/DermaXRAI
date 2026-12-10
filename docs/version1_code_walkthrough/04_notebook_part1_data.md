@@ -96,39 +96,51 @@ from torchvision.models import resnet18, ResNet18_Weights, swin_t, Swin_T_Weight
 
 ## Optional: log in to Hugging Face (cells 3–4)
 
-**Cell 3 (markdown)** explains how to create a read token and accept Derm1M's access conditions, and says never to
-paste a token into the code.
+> **Updated after commit `798a966`.** The login no longer asks for a pasted access token: it signs in through the
+> browser, the same way as `EDANotebook.ipynb`. The excerpts below are the current code (notebook section 2a, with
+> its switches in section 2), not the code at `798a966`, so their names are camelCase and their cell numbers differ.
 
-### 5. Cell 4, line 1 — Login switch
+**The section 2a markdown** explains the browser sign-in (a link and a short code, no token to create or paste), that
+the login is cached on this machine and renewed automatically, and that Derm1M's access conditions must be accepted on
+its dataset page first.
+
+### 5. Section 2, settings cell — Login switches
 
 ```python
-login_to_hugging_face = False
+loginToHuggingFace = False                # Sign in to Hugging Face in the browser (section 2a).
+forceNewLogin = False                     # Sign in again even if already logged in (section 2a).
 ```
 
 
-- **Explanation:** Off by default; the cell does nothing unless it is set to `True`.
+- **Explanation:** Both are off by default; the login cell does nothing unless `loginToHuggingFace` is `True`.
+  `forceNewLogin = True` signs in again even when this machine is already logged in (for example with another account).
 
-### 6. Cell 4, lines 3–14 — Hidden token prompt and login
+### 6. Section 2a.1 — Browser sign-in and account check
 
 ```python
-if login_to_hugging_face:
-    from getpass import getpass
-    from huggingface_hub import login
+# Only when switched on: sign in through the browser, then check which account is signed in.
+if loginToHuggingFace:
+    from huggingface_hub import notebook_login, whoami
 
-    hf_token = getpass("Hugging Face access token (hidden; leave blank to skip): ").strip()
+    # Show a link and a short code; open the link in the browser, sign in and
+    # enter the code. The login is saved in the Hugging Face cache on this machine.
+    notebook_login(skip_if_logged_in=not forceNewLogin)
+
+    # Check the login worked by asking Hugging Face which account is signed in.
     try:
-        if hf_token:
-            login(token=hf_token, add_to_git_credential=False)
-        else:
-            print("Hugging Face login skipped.")
-    finally:
-        del hf_token
+        print("Logged in to Hugging Face as:", whoami()["name"])
+    except Exception as error:
+        print("Hugging Face login did not complete:", error)
 ```
 
 
-- **How it works:** `getpass` reads text without showing it on screen. `login(token=…)` stores the token in the
-  Hugging Face cache on this machine; `add_to_git_credential=False` keeps it out of Git's credential store. The
-  `finally` block deletes the variable even if the login fails, so the token does not stay in the notebook's memory.
+- **How it works:** `notebook_login` shows a link and a short code; the user opens the link, signs in and enters the
+  code, and the login is stored in the Hugging Face cache on this machine (not in the notebook, not in Git's
+  credential store). `skip_if_logged_in=not forceNewLogin` keeps an existing login unless a new one is asked for.
+  `whoami()` then asks Hugging Face which account is signed in, so a failed or cancelled login is printed instead of
+  surfacing later as a download error.
+- **Version:** the link-and-code sign-in needs `huggingface_hub` 2.5 or newer (`pip install -U "huggingface_hub>=2.5"`);
+  older versions show a token box instead.
 - **Why:** Derm1M is a *gated* dataset: downloads need an account that accepted its terms.
 
 ## Section 2. Choose the experiment (cells 5–6)
