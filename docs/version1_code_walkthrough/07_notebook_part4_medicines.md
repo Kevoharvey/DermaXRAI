@@ -2,9 +2,10 @@
 
 ## Purpose
 
-Section 28 links each disease label to the generic medicines approved for it, using the public repoDB database. It
-needs nothing from the other parts of the notebook and runs on its own. Its output is general reference information
-for the app, not a prescription.
+- **Role:** section 28 links each disease label to the generic medicines approved for it, using the public repoDB
+  database.
+- **Independent:** needs nothing from the other parts of the notebook and runs on its own.
+- **Output:** general reference information for the app, not a prescription.
 
 | | |
 |---|---|
@@ -207,9 +208,11 @@ def build_disease_medicines(repodb):
 ```
 
 
-- **How it works:** Sorts so the most specific scope comes first, then groups by label and drug: `scope` takes the
-  first (most specific) value, and the indications and UMLS IDs are joined with `"; "`. Columns are renamed to
-  `generic_name` and `drugbank_id`, and rows are ordered by label, scope and name.
+- **How it works:**
+  1. Sort so the most specific scope comes first.
+  2. Group by label and drug: `scope` takes the first (most specific) value; indications and UMLS IDs are joined with
+     `"; "`.
+  3. Rename columns to `generic_name` and `drugbank_id`; order rows by label, scope and name.
 
 ### 14. Cell 66, lines 76–89 — The per-label summary
 
@@ -231,12 +234,14 @@ def build_disease_medicines(repodb):
 ```
 
 
-- **Explanation:** For each of the 22 labels: which models use it, how many medicines, how many exact matches, all
-  generic names, and a note. The note is shown only when no medicine is an exact match, explaining an empty label or
-  one whose medicines all come from less specific indications.
-- **Example:** `cellulitis` has 64 medicines and 0 exact matches; its note joins the mapping's notes, such as "Covers
-  cellulitis and other bacterial skin infections" and "Broad antibiotic label; includes hospital (intravenous)
-  antibiotics". `rosacea` has 0, and its note explains why (see the table below).
+- **Explanation:** for each of the 22 labels:
+  - which models use it, how many medicines, how many exact matches, and all generic names;
+  - a note, shown only when no medicine is an exact match. It explains an empty label, or one whose medicines all come
+    from less specific indications.
+- **Example:**
+  - `cellulitis`: 64 medicines, 0 exact matches. Its note joins the mapping's notes, such as "Covers cellulitis and
+    other bacterial skin infections" and "Broad antibiotic label; includes hospital (intravenous) antibiotics".
+  - `rosacea`: 0 medicines; its note explains why (see the table below).
 
 ### 15. Cell 66, lines 92–96 — Building and saving the tables
 
@@ -289,12 +294,14 @@ print(f"\n{len(disease_medicines)} label-medicine rows, {disease_medicines['gene
 | urticaria | 20-class | 27 | 27 |
 | vitiligo | 20-class | 2 | 2 |
 
-Rosacea is empty on purpose: repoDB's rosacea entries are for ocular rosacea (eye drops and corticosteroids), and
-corticosteroids can worsen skin rosacea. Squamous cell carcinoma has only bleomycin, through a broader indication.
+- **Rosacea is empty on purpose:** repoDB's rosacea entries are for ocular rosacea (eye drops and corticosteroids),
+  and corticosteroids can worsen skin rosacea.
+- **Squamous cell carcinoma:** only bleomycin, through a broader indication.
 
 ### How the app could use them
 
-Nothing in the backend or the Android app reads these tables yet. A join on the label would attach them to a
-prediction, for example `predictions.merge(pd.read_csv("medicine/disease_medicine_summary.csv"), on="label")`.
-`medicine/README.md` asks for a dermatologist or pharmacist to review the hand-checked files first, and notes that the
-figshare item has no license set while the paper is CC BY 4.0.
+- **Not used yet:** nothing in the backend or the Android app reads these tables.
+- **How to attach them:** a join on the label, for example
+  `predictions.merge(pd.read_csv("medicine/disease_medicine_summary.csv"), on="label")`.
+- **Before use:** `medicine/README.md` asks for a dermatologist or pharmacist to review the hand-checked files.
+- **Licence:** the figshare item has no licence set, while the paper is CC BY 4.0.

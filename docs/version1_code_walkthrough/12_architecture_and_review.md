@@ -1,9 +1,12 @@
 # Part 12. Architecture, execution flow, algorithms and review
 
-Parts 1–11 explain the code line by line. This part puts the pieces together. Sections 1–6 describe what the code
-**does**. Sections 7 and 8 list problems **found in the code and the documentation**, each with its evidence.
-Section 9 contains **suggestions only**: none of it is implemented. Section 10 is a glossary, and Section 11 records
-the coverage audit of this walkthrough.
+Parts 1–11 explain the code line by line; this part puts the pieces together.
+
+- **Sections 1–6:** what the code **does**.
+- **Sections 7–8:** problems **found in the code and the documentation**, each with its evidence.
+- **Section 9:** **suggestions only**; none of it is implemented.
+- **Section 10:** glossary.
+- **Section 11:** the coverage audit of this walkthrough.
 
 References such as "Part 9, item 21" point to the numbered items in the earlier parts.
 
@@ -11,8 +14,10 @@ References such as "Part 9, item 21" point to the numbered items in the earlier 
 
 ## 1. Execution flow
 
-The project has two separate timelines: **offline**, the model is trained once in the notebook; **online**, every scan
-travels from the phone to the server and back.
+The project has two separate timelines:
+
+- **Offline:** the model is trained once in the notebook.
+- **Online:** every scan travels from the phone to the server and back.
 
 ### 1.1 Offline: from Derm1M to two weight files (`model/mainmodel.ipynb`)
 
@@ -32,9 +37,12 @@ travels from the phone to the server and back.
 | 12 | 27 | 6 | 5-fold cross-validation of one recipe (defined, not run) |
 | 13 | 28 | 7 | Medicine tables from repoDB (independent of steps 1–12) |
 
-**Result:** `convnext_base_22k_v1_model.pth` and `convnext_base_22k_cap16_v1_model.pth` (about 350 MB each, not in
-git). Their ensemble scores accuracy 0.6152 and macro F1 0.5671 on the internal validation set
-(`model/convnext_experiments.md`; slightly optimistic, see B7).
+**Result:**
+
+- **Files:** `convnext_base_22k_v1_model.pth` and `convnext_base_22k_cap16_v1_model.pth` (about 350 MB each, not in
+  git).
+- **Score:** their ensemble reaches accuracy 0.6152 and macro F1 0.5671 on the internal validation set
+  (`model/convnext_experiments.md`; slightly optimistic, see B7).
 
 ### 1.2 Online: one scan
 
@@ -69,26 +77,33 @@ sequenceDiagram
 
 **Step by step:**
 
-1. **App start (Part 10).** `OnboardingActivity` is the launcher. When the SharedPreferences flag is set, it opens
-   `MainActivity` at once.
-2. **Navigation (Part 8).** `MainActivity` shows the Home or Skin tab and a floating bottom bar. Only the bar's centre
-   button starts a scan.
-3. **Camera (Part 9).** `CameraActivity` asks for the camera permission. It shows a CameraX preview and runs
-   `FaceQualityAnalyzer` on frames every 300 ms. The capture button appears only in the GOOD state, while the gallery
-   button is always available. A photo is saved as a JPEG in the app's cache folder.
-4. **Request (Part 9).** `ScanResultActivity` creates `ScanResultViewModel`. It reads the photo's bytes and calls
-   `DermaApi.analyze`, which POSTs them unchanged to `{API_BASE_URL}/predict?top_k=3`. The timeouts are 10 s to
-   connect and 60 s to read.
+1. **App start (Part 10).**
+   - `OnboardingActivity` is the launcher.
+   - When the SharedPreferences flag is set, it opens `MainActivity` at once.
+2. **Navigation (Part 8).**
+   - `MainActivity` shows the Home or Skin tab and a floating bottom bar.
+   - Only the bar's centre button starts a scan.
+3. **Camera (Part 9).**
+   - `CameraActivity` asks for the camera permission, shows a CameraX preview and runs `FaceQualityAnalyzer` on frames
+     every 300 ms.
+   - The capture button appears only in the GOOD state; the gallery button is always available.
+   - A photo is saved as a JPEG in the app's cache folder.
+4. **Request (Part 9).**
+   - `ScanResultActivity` creates `ScanResultViewModel`, which reads the photo's bytes.
+   - It calls `DermaApi.analyze`, which POSTs them unchanged to `{API_BASE_URL}/predict?top_k=3`.
+   - Timeouts: 10 s to connect, 60 s to read.
 5. **Server (Part 1).** FastAPI receives the body:
    - Rejects multipart forms (415).
    - Reads the body in chunks and stops as soon as it passes 15 MB (413), or reports an empty body (400).
    - Runs the prediction in a thread-pool worker, one at a time behind a lock. Pillow decode errors in the predictor
      become 400.
    - Returns JSON with a random 8-character scan ID.
-6. **Model (Part 3).** `DermaXRAIPredictor` repeats the training preprocessing exactly, runs both ConvNeXt-Base
-   models, averages their softmax probabilities and returns the top-k.
-7. **Display (Part 9).** The view model maps the result to `Success` (one finding per prediction, as a percentage) or
-   to `Error`. Each `ScanException.Reason` has its own message, and a retry is offered only where it could help.
+6. **Model (Part 3).**
+   - `DermaXRAIPredictor` repeats the training preprocessing exactly.
+   - It runs both ConvNeXt-Base models, averages their softmax probabilities and returns the top-k.
+7. **Display (Part 9).**
+   - The view model maps the result to `Success` (one finding per prediction, as a percentage) or to `Error`.
+   - Each `ScanException.Reason` has its own message; a retry is offered only where it could help.
 
 ---
 
@@ -185,14 +200,16 @@ flowchart LR
 
 ## 5. How the major components work together
 
-- **Shared preprocessing is the contract between training and serving.** `dermaxrai_predictor.py` reproduces the
-  ConvNeXt validation transform: padding colour (124, 116, 104), 224 px, the ImageNet mean and standard deviation. It
-  reads the class list and the architecture name from each checkpoint. `model/convnext_experiments.md` records a check:
-  the predictor gave the same class as the training evaluation on 30 of 30 validation images. `DermaApi` sends the raw bytes unchanged, so
-  EXIF rotation and colour profiles reach the server intact.
-- **Configuration links the app to the server.** `local.properties` → `app/build.gradle.kts` → `BuildConfig.API_BASE_URL`
-  → `DermaApi`. The network security configs decide whether that address may be `http://` (debug) or must be
-  `https://` (release).
+- **Shared preprocessing is the contract between training and serving.**
+  - `dermaxrai_predictor.py` reproduces the ConvNeXt validation transform: padding colour (124, 116, 104), 224 px, the
+    ImageNet mean and standard deviation.
+  - It reads the class list and the architecture name from each checkpoint.
+  - `model/convnext_experiments.md` records a check: the predictor gave the same class as the training evaluation on
+    30 of 30 validation images.
+  - `DermaApi` sends the raw bytes unchanged, so EXIF rotation and colour profiles reach the server intact.
+- **Configuration links the app to the server.**
+  - `local.properties` → `app/build.gradle.kts` → `BuildConfig.API_BASE_URL` → `DermaApi`.
+  - The network security configs decide whether that address may be `http://` (debug) or must be `https://` (release).
 - **Errors are translated at each boundary:**
   - Pillow errors become HTTP 400.
   - Size and format problems become 413 and 415.
@@ -226,8 +243,9 @@ flowchart LR
 
 ## 7. Bugs, weaknesses and edge cases
 
-All entries come from reading the code; none were reproduced by running the Android app. **Severity:** *High* means
-wrong results or misleading users; *Medium* means a broken feature or a likely failure; *Low* means code quality.
+- **Source:** all entries come from reading the code; none were reproduced by running the Android app.
+- **Severity:** *High* = wrong results or misleading users; *Medium* = a broken feature or a likely failure;
+  *Low* = code quality.
 
 ### 7.1 Model and data
 
@@ -312,7 +330,7 @@ wrong results or misleading users; *Medium* means a broken feature or a likely f
 
 ## 9. Suggested improvements (not implemented)
 
-> Everything in this section is a **suggestion**. None of it exists in the code.
+**Note:** everything in this section is a **suggestion**. None of it exists in the code.
 
 ### 9.1 Safety and honesty of the app (highest priority)
 
@@ -406,8 +424,9 @@ wrong results or misleading users; *Medium* means a broken feature or a likely f
 
 ## 11. Coverage audit (Phase 4)
 
-Each walkthrough part was built by a script from the source files and the explanation notes. The script copies the
-exact source lines into the document and stops if any non-blank line is covered zero times or more than once.
+- **How it was built:** a script made each part from the source files and the explanation notes.
+- **Exact copies:** it copies the source lines into the document and stops if any non-blank line is covered zero times
+  or more than once.
 
 | Part | Source | Units | Coverage check |
 |---|---|---|---|

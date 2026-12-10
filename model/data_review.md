@@ -1,4 +1,4 @@
-# 🔎 Data and training review: 25 October 2026
+# Data and training review: 25 October 2026
 
 The full dataset is now extracted; the current cleaning and colour results are in the
 [26 October full-data audit](color_cleaning_report.md). The missing-file findings below describe the earlier
@@ -6,7 +6,7 @@ partial-data run.
 
 ---
 
-## 1.  📉 What the supplied results show
+## 1. What the supplied results show
 
 - **Screenshot run:** over six epochs, training loss falls 4.6511 → 3.0246 and validation macro F1 rises
   0.0336 → 0.1169.
@@ -31,7 +31,7 @@ partial-data run.
 - **Old bug:** the code counted missing files but did not enforce `REQUIRE_ALL_IMAGES`, so incomplete data reached
   training. The new per-class coverage guard rejects this partial download, as intended.
 
-### ⚠️ A label conflict
+### A label conflict
 
 - `twitter/554_0.png` is labelled `psoriasis`, but the image contains the text "Dermatomyositis" and its caption lists
   differential diagnoses. This shows ambiguity; the review does not assign a new diagnosis.
@@ -41,7 +41,7 @@ partial-data run.
 
 ---
 
-## 2.  🔄 Decisions changed
+## 2. Decisions changed
 
 | Previous choice | Revised choice | Reason |
 | --- | --- | --- |
@@ -64,7 +64,7 @@ partial-data run.
 
 ---
 
-## 3.  ✅ What was checked
+## 3. What was checked
 
 Using the cached repository CSVs, after label selection and official-group exclusion:
 
@@ -73,7 +73,7 @@ Using the cached repository CSVs, after label selection and official-group exclu
 - **Group split:** 37,321 training and 9,330 internal validation candidates.
 - **Sampling:** 6,000 training and 1,000 per-epoch validation rows.
 
-⚠️ **Note:** these are **metadata-only counts**. Readable-image and pixel-duplicate checks may lower them; the notebook
+**Note:** these are **metadata-only counts**. Readable-image and pixel-duplicate checks may lower them; the notebook
 rechecks every class before training.
 
 - **Regression checks:** 16 pass.
@@ -84,7 +84,7 @@ rechecks every class before training.
 
 ---
 
-## 4.  🧪 Feature engineering and open decisions
+## 4. Feature engineering and open decisions
 
 - **12-feature colour/texture classifier:** a simple comparison on the same rows as the CNN.
   - Measures whether global RGB/brightness/saturation/edge statistics are useful in this dataset.
@@ -97,7 +97,7 @@ rechecks every class before training.
 
 ---
 
-## 5.  📚 References
+## 5. References
 
 - [Derm1M dataset card](https://huggingface.co/datasets/redlessone/Derm1M)
 - [PyTorch transfer learning](https://docs.pytorch.org/tutorials/beginner/transfer_learning_tutorial.html)

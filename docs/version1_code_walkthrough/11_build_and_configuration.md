@@ -2,13 +2,15 @@
 
 ## Purpose
 
-These files describe how each part of the project is built, which libraries it needs, and how the Android app is
-configured: its permissions, its network rules, its text, its icons. They contain no program logic. Several
-important facts live only here, though: the backend address the app calls, the rule that release builds refuse plain
-HTTP, and the library lists of the three Python environments.
+- **Role:** how each part of the project is built, which libraries it needs, and how the Android app is configured
+  (permissions, network rules, text, icons).
+- **No program logic,** but some important facts live only here:
+  - the backend address the app calls;
+  - the rule that release builds refuse plain HTTP;
+  - the library lists of the three Python environments.
 
-Paths are relative to the repository root. `android/DermaXRAI/` is the Android Studio project and `…/app/` is its
-single module.
+- **Paths:** relative to the repository root.
+- **Android:** `android/DermaXRAI/` is the Android Studio project; `…/app/` is its single module.
 
 ### Generated, binary and template files (identified, not walked line by line)
 
@@ -205,9 +207,10 @@ val apiBaseUrl: String = localProperties.getProperty("dermaxrai.apiUrl") ?: "htt
 
 - **Explanation:** Reads `local.properties` (a per-computer file that git ignores) and takes `dermaxrai.apiUrl` from
   it. Without it, the address is `http://10.0.2.2:8000`.
-- **How it works:** Inside the Android emulator, `10.0.2.2` is a special address that reaches the computer running
-  the emulator, so `backend/server.py` on port 8000 is reachable without any setup. A real phone needs the computer's
-  Wi-Fi address, as the comment shows.
+- **How it works:**
+  - Inside the Android emulator, `10.0.2.2` reaches the computer running the emulator, so `backend/server.py` on port
+    8000 works without any setup.
+  - A real phone needs the computer's Wi-Fi address, as the comment shows.
 - **Example:** `local.properties` containing `dermaxrai.apiUrl=http://192.168.1.20:8000` makes the next build call
   that address.
 
@@ -248,9 +251,10 @@ android {
   - `targetSdk = 36` is the Android version whose behaviour the app has been checked against.
   - `versionCode = 1` and `versionName = "1.0"` are the version numbers.
   - The test runner is AndroidX's.
-- **How it works:** `buildConfigField` writes `API_BASE_URL` into the generated `BuildConfig` class, which `DermaApi`
-  reads (Part 9). The extra quotes (`"\"$apiBaseUrl\""`) are needed because the value is pasted into Java source as a
-  string literal.
+- **How it works:**
+  - `buildConfigField` writes `API_BASE_URL` into the generated `BuildConfig` class, which `DermaApi` reads (Part 9).
+  - The extra quotes (`"\"$apiBaseUrl\""`) are needed because the value is pasted into Java source as a string
+    literal.
 - **Note:** The About page shows "v1.0.0 (Build 123)" from hard-coded text, not these values (Part 10).
 
 ### 5. Lines 35–41 — Release build
@@ -313,10 +317,11 @@ dependencies {
 ```
 
 
-- **Explanation:** Compose (through the BOM), Activity Compose, Material 3, Material icons (extended set), AndroidX
-  core and lifecycle, CameraX view, and the test libraries (JUnit 4, Espresso, Compose UI tests).
-  `debugImplementation` libraries (tooling, test manifest) are included only in debug builds, for previews and UI
-  tests.
+- **Explanation:**
+  - Compose (through the BOM), Activity Compose, Material 3, Material icons (extended set);
+  - AndroidX core and lifecycle, CameraX view;
+  - test libraries: JUnit 4, Espresso, Compose UI tests.
+  - `debugImplementation` libraries (tooling, test manifest) are only in debug builds, for previews and UI tests.
 - **Note:** `material3-adaptive-navigation-suite` is declared but no code uses it.
 
 ### 8. Lines 73–79 — CameraX
@@ -333,10 +338,11 @@ dependencies {
 
 
 - **Explanation:** `camera-camera2`, `camera-lifecycle`, `camera-view` and `camera-core`, all at `1.4.2`.
-- **Note:** `camera-view` is now declared twice: at 1.6.2 through the catalogue (line 55) and at 1.4.2 here. Gradle
-  resolves a version conflict to the highest version, so 1.6.2 is used, and it can raise other CameraX modules through
-  camera-view's own dependencies. The `1.4.2` here is therefore misleading. (Not checked with
-  `gradlew :app:dependencies`.)
+- **Note:**
+  - `camera-view` is now declared twice: 1.6.2 through the catalogue (line 55) and 1.4.2 here.
+  - Gradle resolves a version conflict to the highest version, so 1.6.2 is used. It can also raise other CameraX
+    modules through camera-view's own dependencies.
+  - So the `1.4.2` here is misleading. (Not checked with `gradlew :app:dependencies`.)
 
 ### 9. Lines 81–88 — ML Kit and LiteRT
 
@@ -448,9 +454,10 @@ zipStorePath=wrapper/dists
 ```
 
 
-- **Explanation:** The wrapper downloads Gradle 9.5.0 into the user's Gradle folder and checks it against the SHA-256
-  checksum before running it, so a tampered download is refused. Everyone building the project uses the same Gradle
-  version.
+- **Explanation:**
+  - The wrapper downloads Gradle 9.5.0 into the user's Gradle folder.
+  - It checks the SHA-256 checksum before running it, so a tampered download is refused.
+  - Everyone building the project uses the same Gradle version.
 
 ## File: `android/DermaXRAI/app/src/main/keepRules/rules.keep`
 
@@ -556,9 +563,10 @@ launcher, and which configuration files to use.
 
 - **Explanation:** The `MAIN` + `LAUNCHER` intent filter puts this activity on the home screen. It is `exported`
   because the launcher, another app, starts it. It forwards to `MainActivity` when onboarding is done (Part 10).
-- **Note:** `excludeFromRecents="true"` on the launcher activity. Android's documentation says this attribute
-  excludes the *task started by* the activity from the recent-apps list. Because this activity starts the app's task,
-  the whole app is probably hidden from Recents, not just the onboarding screen. Not tested on a device.
+- **Note:** `excludeFromRecents="true"` on the launcher activity.
+  - Android's documentation says it excludes the *task started by* the activity from the recent-apps list.
+  - This activity starts the app's task, so the whole app is probably hidden from Recents, not just onboarding.
+  - Not tested on a device.
 
 ### 5. Lines 31–37 — `MainActivity`
 
@@ -606,9 +614,11 @@ launcher, and which configuration files to use.
 ```
 
 
-- **Explanation:** Every activity must be listed in the manifest to be started. Their labels use
-  `title_activity_*` strings whose values are the class names ("SettingsActivity" …), which the template generated.
-  The screens never show them, because each has its own Compose top bar or none.
+- **Explanation:**
+  - Every activity must be listed in the manifest to be started.
+  - Their labels use `title_activity_*` strings whose values are the class names ("SettingsActivity" …), generated by
+    the template.
+  - The screens never show them, because each has its own Compose top bar or none.
 
 ### 7. Lines 62–64 — Closing tags
 
@@ -639,9 +649,10 @@ launcher, and which configuration files to use.
 
 - **Explanation:** `cleartextTrafficPermitted="false"` makes Android refuse plain `http://` connections. The comment
   says release builds send photos only over HTTPS.
-- **Interaction:** A release build with the default `http://10.0.2.2:8000` address fails every scan with the
-  "Could not reach the server" error (`ScanException.Reason.NETWORK`, Part 9). A release build needs
-  `dermaxrai.apiUrl=https://…`.
+- **Interaction:**
+  - A release build with the default `http://10.0.2.2:8000` address fails every scan with "Could not reach the server"
+    (`ScanException.Reason.NETWORK`, Part 9).
+  - A release build needs `dermaxrai.apiUrl=https://…`.
 
 ## File: `android/DermaXRAI/app/src/debug/res/xml/network_security_config.xml`
 
@@ -1006,9 +1017,11 @@ names).
 ```
 
 
-- **Explanation:** Settings sections, theme and language options, the privacy and E2EE text (Part 10 notes that these
-  claims go beyond the code), the camera and policy rows, the About version and disclaimer, and the copyright line.
-  The last line, `title_activity_settings`, is the template's activity label.
+- **Explanation:**
+  - Settings sections; theme and language options;
+  - the privacy and E2EE text (Part 10 notes that these claims go beyond the code);
+  - the camera and policy rows; the About version and disclaimer; the copyright line.
+  - The last line, `title_activity_settings`, is the template's activity label.
 
 ### 5. Lines 148–183 — Onboarding
 
@@ -1142,9 +1155,11 @@ names).
 ```
 
 
-- **Explanation:** The result screen: the map and legend labels, the fixed skin-type line, three sample findings
-  (`result_f1…f3`, used only by previews), the alert, the disclaimer, and the loading and error messages with one
-  message per `ScanException.Reason`.
+- **Explanation:** the result screen:
+  - the map and legend labels, and the fixed skin-type line;
+  - three sample findings (`result_f1…f3`, used only by previews);
+  - the alert and the disclaimer;
+  - loading and error messages, one per `ScanException.Reason`.
 
 ### 9. Lines 253–263 — Late additions and closing tag
 
@@ -1329,9 +1344,11 @@ tqdm
     `medicine/.cache/` stays ignored.
   - In `model/`, CSVs, `.pth` checkpoints, PNG plots and the Derm1M source-folder names (`IIYI`, `youtube`,
     `pubmed` …) are ignored.
-- **Why:** The images and the trained weights are hundreds of megabytes to gigabytes, too large for git. The
-  checkpoints (about 350 MB each) are not in git; `backend/README.md` names the two files the server expects and
-  their SHA-256 prefixes, but does not say where to download them.
+- **Why:**
+  - The images and the trained weights are hundreds of megabytes to gigabytes, too large for git.
+  - The checkpoints are about 350 MB each.
+  - `backend/README.md` names the two files the server expects and their SHA-256 prefixes, but not where to download
+    them.
 
 ### 2. Lines 23–43 — Tool folders
 

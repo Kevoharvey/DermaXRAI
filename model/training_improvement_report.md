@@ -1,8 +1,8 @@
-# 📈 Dataset coverage and next training experiment: 26 October 2026
+# Dataset coverage and next training experiment: 26 October 2026
 
 ---
 
-## 1.  🔢 What "one million" means
+## 1. What "one million" means
 
 - **Dataset card:** [Derm1M](https://huggingface.co/datasets/redlessone/Derm1M) reports 1,029,761 image–text
   **pairs** from 403,563 unique images. Pairs and independent photographs are different units.
@@ -15,7 +15,7 @@
 
 ---
 
-## 2.  📊 How much data can this classifier use?
+## 2. How much data can this classifier use?
 
 | Stage | Images |
 | --- | ---: |
@@ -34,7 +34,7 @@
 
 ---
 
-## 3.  🔄 Applied changes
+## 3. Applied changes
 
 The notebook now defaults to a separate `student_v5_rotating_20` experiment.
 
@@ -42,7 +42,7 @@ The notebook now defaults to a separate `student_v5_rotating_20` experiment.
   repeating one fixed subset.
   - Each class's queue starts with one image per group, then second images, and so on; it wraps when exhausted.
   - No image appears twice within an epoch; smaller classes repeat across epochs sooner.
-  - ⚠️ Not guaranteed: independent images within a batch; near-duplicate video frames may remain.
+  - Not guaranteed: independent images within a batch; near-duplicate video frames may remain.
 - **Unchanged:** fixed validation, class list, split seed, image transforms, ResNet-18, batch size 32, learning rates,
   dropout, weight decay.
 - **New records:**
@@ -58,7 +58,7 @@ The notebook now defaults to a separate `student_v5_rotating_20` experiment.
 
 ---
 
-## 4.  📐 Verified coverage, not measured accuracy
+## 4. Verified coverage, not measured accuracy
 
 The real training manifests were simulated through the sampling code:
 
@@ -74,18 +74,18 @@ The real training manifests were simulated through the sampling code:
 - **Planned exposure only:** not completed epochs, and not a reason to ignore early stopping. The epoch ceiling stays 20.
 - **Runtime:** the same number of images per epoch as the earlier fast run, but it must be measured on the device.
 
-### 🔍 The v4 runs so far
+### The v4 runs so far
 
 - **Newer full-data run (v4 folder):** at inspection, epoch 11, full-validation accuracy 0.5052, macro F1 0.4200; best
   macro F1 0.4207 at epoch 9.
 - **Earlier fast run:** accuracy 0.3570, macro F1 0.3189.
-- ⚠️ **Not proof of the cause:** full mode also changes class proportions, loss weights, optimizer steps per epoch and
+- **Not proof of the cause:** full mode also changes class proportions, loss weights, optimizer steps per epoch and
   checkpoint selection.
 - The running job was not interrupted or overwritten.
 
 ---
 
-## 5.  🖼️ Content quality findings
+## 5. Content quality findings
 
 - **16-image montage:** four diagnoses and four source types; different framing, resolution, backgrounds, watermarks,
   dermoscopic vs ordinary photos. Too small to estimate dataset-wide error rates.
@@ -95,11 +95,11 @@ The real training manifests were simulated through the sampling code:
   - Flagged for review, not relabelled. Captions stay out of model inputs.
 - **Review queue:** up to three distinct groups per diagnosis/source, plus the verified mismatch. Review it before
   correcting labels or excluding whole sources.
-- **Images ≠ cases:** the largest psoriasis training group has 314 images.
+- **Images are not cases:** the largest psoriasis training group has 314 images.
 
 ---
 
-## 6.  💾 Artifacts
+## 6. Artifacts
 
 All under `dataset/processed/student_v5_rotating_20/`:
 
@@ -114,7 +114,7 @@ All under `dataset/processed/student_v5_rotating_20/`:
 
 ---
 
-## 7.  ✅ Validation and how to run
+## 7. Validation and how to run
 
 - **25 regression tests passed.**
 - **Real-data checks:** unchanged full validation and official manifests; the same deterministic first-epoch samples;
@@ -125,4 +125,4 @@ All under `dataset/processed/student_v5_rotating_20/`:
 **To run:** open `testing_2.ipynb`, restart the kernel and run from the first cell. No extra download is needed. If a
 full-data run is still active, let it finish and save first.
 
-⚠️ **Note:** the rotating model has not finished a full training run yet, so no accuracy gain is claimed.
+**Note:** the rotating model has not finished a full training run yet, so no accuracy gain is claimed.

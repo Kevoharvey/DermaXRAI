@@ -2,9 +2,10 @@
 
 ## Purpose
 
-`backend/server.py` is the HTTP server that sits between the Android app and the skin-disease model. The app sends
-one photo to `POST /predict`; the server passes the bytes to the model and returns the most likely diseases as JSON.
-A second endpoint, `GET /health`, reports whether the model is loaded.
+- **Role:** the HTTP server between the Android app and the skin-disease model.
+- **`POST /predict`:** the app sends one photo; the server passes the bytes to the model and returns the most likely
+  diseases as JSON.
+- **`GET /health`:** reports whether the model is loaded.
 
 | | |
 |---|---|
@@ -13,9 +14,12 @@ A second endpoint, `GET /health`, reports whether the model is loaded.
 | Used by | The Android app (`core/data/remote/DermaApi.kt`, Part 9) and the tests (`backend/test_server.py`, Part 2) |
 | Started by | `python backend/server.py` (the `main()` function) or `uvicorn server:app` |
 
-The file has four layers: configuration helpers (`weights_from_env`, `load_predictor`, `display_name`), an
-application factory (`create_app`) that defines the two endpoints, a module-level `app` object for Uvicorn, and a
-command-line entry point (`main`).
+The file has four layers:
+
+1. **Configuration helpers:** `weights_from_env`, `load_predictor`, `display_name`.
+2. **Application factory:** `create_app`, which defines the two endpoints.
+3. **Module-level `app`:** the object Uvicorn serves.
+4. **Command-line entry point:** `main`.
 
 ---
 
@@ -91,13 +95,19 @@ from PIL import Image, UnidentifiedImageError
 from starlette.concurrency import run_in_threadpool
 ```
 
-- **Explanation:** `FastAPI` builds the web application; `HTTPException` returns an HTTP error with a message;
-  `Query` declares and validates a URL query parameter; `Request` gives access to headers and the raw body.
-  From Pillow, `Image` (for `Image.DecompressionBombError`) and `UnidentifiedImageError` are the exceptions raised by
-  unreadable images. `run_in_threadpool` runs blocking code on a worker thread.
-- **How it works:** FastAPI is built on Starlette, an ASGI (Asynchronous Server Gateway Interface) toolkit. An ASGI
-  server such as Uvicorn runs an event loop and calls the application for each request. Code that blocks the loop
-  (like a 0.2-second neural-network forward pass) would freeze every other request, so it is moved to a thread pool.
+- **Explanation:**
+  - `FastAPI`: builds the web application.
+  - `HTTPException`: returns an HTTP error with a message.
+  - `Query`: declares and validates a URL query parameter.
+  - `Request`: gives access to headers and the raw body.
+  - `Image` (for `Image.DecompressionBombError`) and `UnidentifiedImageError` from Pillow: the exceptions raised by
+    unreadable images.
+  - `run_in_threadpool`: runs blocking code on a worker thread.
+- **How it works:**
+  - FastAPI is built on Starlette, an ASGI (Asynchronous Server Gateway Interface) toolkit.
+  - An ASGI server such as Uvicorn runs an event loop and calls the application for each request.
+  - Code that blocks the loop (like a 0.2-second neural-network forward pass) would freeze every other request, so it
+    is moved to a thread pool.
 - **Interaction:** The Pillow exceptions come from `load_image` in `dermaxrai_predictor.py` (Part 3).
 
 ### 4. Lines 35–37 — Making the model package importable
@@ -110,9 +120,11 @@ from dermaxrai_predictor import DermaXRAIPredictor  # noqa: E402
 
 - **Explanation:** Finds the repository root and adds `model/` to Python's module search path, then imports the
   predictor class.
-- **How it works:** `__file__` is this file's path. `.resolve()` makes it absolute and follows symbolic links;
-  `.parent` is `backend/`, `.parent.parent` is the repository root. `sys.path` is the list of folders Python searches
-  on `import`; inserting at index 0 gives `model/` the highest priority.
+- **How it works:**
+  - `__file__` is this file's path; `.resolve()` makes it absolute and follows symbolic links.
+  - `.parent` is `backend/`; `.parent.parent` is the repository root.
+  - `sys.path` is the list of folders Python searches on `import`; inserting at index 0 gives `model/` the highest
+    priority.
 - **Why:** `model/` is not an installed package. This lets the server run from any working directory without
   `pip install`. `# noqa: E402` silences the linter rule "import not at top of file", which this deliberately breaks.
 - **Interaction:** Makes `dermaxrai_predictor` importable for `test_server.py` too, because that file imports
@@ -135,9 +147,10 @@ DISCLAIMER = "Research model, not a medical diagnosis. Consult a dermatologist."
 - **Explanation:** The two default checkpoints form the deployed ensemble; uploads above 15 MB are refused; every
   response carries a disclaimer.
 - **How it works:** The `/` operator on `Path` objects joins path parts.
-- **Why:** These two ConvNeXt-Base models were the best pair on validation (`model/convnext_experiments.md`): their
-  averaged prediction scored 0.6152 accuracy and 0.5671 macro F1. The weight files are not in git, so they must be
-  copied into `model/` or passed with `--weights`.
+- **Why:**
+  - These two ConvNeXt-Base models were the best pair on validation (`model/convnext_experiments.md`).
+  - Their averaged prediction scored 0.6152 accuracy and 0.5671 macro F1.
+  - The weight files are not in git, so they must be copied into `model/` or passed with `--weights`.
 - **Interaction:** The checkpoint format is written by `fit_convnext` in the notebook (Part 6) and read by
   `DermaXRAIPredictor.__init__` (Part 3).
 
@@ -163,9 +176,10 @@ def weights_from_env():
 ```
 
 - **Explanation:** Returns the weight files to load: those listed in `DERMAXRAI_WEIGHTS`, or the defaults.
-- **How it works:** `os.environ.get(name, "")` returns the variable or an empty string. `.strip()` removes spaces and
-  newlines. The list comprehension splits on commas, trims each part and drops empty parts, so `"a.pth, ,b.pth,"`
-  becomes `[Path("a.pth"), Path("b.pth")]`.
+- **How it works:**
+  - `os.environ.get(name, "")` returns the variable or an empty string; `.strip()` removes spaces and newlines.
+  - The list comprehension splits on commas, trims each part and drops empty parts.
+  - **Example:** `"a.pth, ,b.pth,"` becomes `[Path("a.pth"), Path("b.pth")]`.
 - **Why:** Environment variables configure a server without changing code, which suits Docker or a cloud host.
 - **Interaction:** Called in `lifespan` (line 86) only when neither `predictor` nor `weights` was passed.
 
@@ -248,12 +262,16 @@ def create_app(predictor=None, weights=None, device=None, max_upload_mb=None):
 
 - **Explanation:** Code before `yield` runs when the server starts; code after it (none here) would run at shutdown.
   It stores the predictor and a lock on `app.state`, an object shared by all requests.
-- **How it works:** `@asynccontextmanager` turns an async generator into an async context manager. FastAPI enters it
-  once when the ASGI server sends the "startup" event and leaves it on "shutdown". `weights or weights_from_env()`
-  uses the explicit list if one was given. `device or os.environ.get(...)` does the same for the device.
-- **Why:** Loading at startup rather than at import means that importing `server.py` (as the tests and line 165 do)
-  does not load 700 MB of weights. The lock serialises predictions: PyTorch already parallelises one forward pass
-  across all CPU cores, so running two at once would mostly double memory use without making either faster.
+- **How it works:**
+  - `@asynccontextmanager` turns an async generator into an async context manager.
+  - FastAPI enters it once when the ASGI server sends the "startup" event and leaves it on "shutdown".
+  - `weights or weights_from_env()` uses the explicit list if one was given; `device or os.environ.get(...)` does the
+    same for the device.
+- **Why:**
+  - **Load at startup, not at import:** importing `server.py` (as the tests and line 165 do) does not load 700 MB of
+    weights.
+  - **The lock runs one prediction at a time:** PyTorch already spreads one forward pass across all CPU cores, so two
+    at once would mostly double memory use without making either faster.
 - **Interaction:** `predict` (line 141) acquires `state.lock`; `health` reads `state.predictor`.
 
 ### 12. Lines 92–97 — Creating the FastAPI application
@@ -288,9 +306,11 @@ def create_app(predictor=None, weights=None, device=None, max_upload_mb=None):
 
 - **Explanation:** Returns a small JSON object confirming the server is up, which models are loaded, which device
   they run on, and the class list.
-- **How it works:** `@app.get("/health")` registers the function for HTTP GET on that path. FastAPI converts the
-  returned `dict` to JSON. `getattr(obj, "device", "unknown")` reads an attribute with a fallback; `str()` turns a
-  `torch.device` into text such as `"cpu"`.
+- **How it works:**
+  - `@app.get("/health")` registers the function for HTTP GET on that path.
+  - FastAPI converts the returned `dict` to JSON.
+  - `getattr(obj, "device", "unknown")` reads an attribute with a fallback; `str()` turns a `torch.device` into text
+    such as `"cpu"`.
 - **Why:** A health check lets the app, a developer or a hosting platform confirm the server is ready before sending
   photos. It is a plain `def`, so FastAPI runs it in a thread pool automatically.
 - **Example response:** `{"status":"ok","models":["convnext_base_22k_v1","convnext_base_22k_cap16_v1"],"device":"cpu","classes":["acne", …]}`.
@@ -337,9 +357,10 @@ def create_app(predictor=None, weights=None, device=None, max_upload_mb=None):
   helpful message.
 - **How it works:** A multipart body wraps the file in boundaries and headers, so its bytes are not a valid image.
   Raising `HTTPException` makes FastAPI return `{"detail": "<message>"}` with that status.
-- **Why:** Without this check, a form upload would reach Pillow and fail with a confusing "not a supported image".
-  Other content types are allowed because `curl --data-binary @photo.jpg` sends
-  `application/x-www-form-urlencoded` by default.
+- **Why:**
+  - Without this check, a form upload would reach Pillow and fail with a confusing "not a supported image".
+  - Other content types are allowed because `curl --data-binary @photo.jpg` sends
+    `application/x-www-form-urlencoded` by default.
 
 ### 16. Lines 126–135 — Reading the body with a size limit
 
@@ -381,9 +402,11 @@ def create_app(predictor=None, weights=None, device=None, max_upload_mb=None):
 ```
 
 - **Explanation:** Generates a short scan ID, starts a timer and defines the blocking work as an inner function.
-- **How it works:** `uuid.uuid4()` makes a random 128-bit UUID; `.hex` is its 32-character hexadecimal form, of which
-  the first 8 characters are kept and upper-cased, for example `"3F9A01C2"`. `with state.lock:` acquires the lock and
-  always releases it, even if `predict` raises. `bytes(data)` makes an immutable copy for Pillow.
+- **How it works:**
+  - `uuid.uuid4()` makes a random 128-bit UUID; `.hex` is its 32-character hexadecimal form.
+  - The first 8 characters are kept and upper-cased, for example `"3F9A01C2"`.
+  - `with state.lock:` takes the lock and always releases it, even if `predict` raises.
+  - `bytes(data)` makes an unchangeable copy for Pillow.
 - **Why:** The scan ID lets a log line be matched to an app request without logging any personal data. The ID is not
   guaranteed unique (8 hex characters give about 4.3 billion values), which is enough for log correlation.
 - **Interaction:** Calls `DermaXRAIPredictor.predict(source, top_k)` (Part 3), which accepts bytes.

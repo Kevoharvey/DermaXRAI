@@ -1,4 +1,4 @@
-# 💊 Disease → generic medicine tables
+# Disease → generic medicine tables
 
 Links each disease label of the DermaXRAI models to the generic medicines approved for it.
 
@@ -8,7 +8,7 @@ Links each disease label of the DermaXRAI models to the generic medicines approv
 
 ---
 
-## 1.  🗂️ Files
+## 1. Files
 
 | File | What it is |
 |---|---|
@@ -17,29 +17,29 @@ Links each disease label of the DermaXRAI models to the generic medicines approv
 | `label_indications.csv` | Hand-checked: which repoDB indications count for each label, and why some labels have none |
 | `excluded_drugs.csv` | Hand-checked: drugs removed from a label, with the reason (labelling noise, withdrawn from the market, or not an active treatment) |
 
-- **Rebuilt by:** section 28 of `model/mainmodel.ipynb`, which also checks the two hand-made files.
+- **Rebuilt by:** section 22 of `model/mainmodel.ipynb` (Part 3), which also checks the two hand-made files.
 - **Joining with an image manifest:** merge on the label, for example
   `manifest.merge(pd.read_csv("medicine/disease_medicine_summary.csv"), on="label", how="left")`.
 - **Why per label:** the medicine data is kept once per label instead of copied onto each of the 106,000 image rows.
 
 ---
 
-## 2.  📚 Source
+## 2. Source
 
 [repoDB](https://doi.org/10.6084/m9.figshare.3811674.v1) (Brown & Patel, *Scientific Data* 2017,
 [paper](https://pmc.ncbi.nlm.nih.gov/articles/PMC5349249/)) lists drug–indication pairs from DrugCentral.
 
 - **Used:** only its 6,677 "Approved" pairs.
-- **Download:** section 28 of `model/mainmodel.ipynb` (Part 4, which runs on its own) downloads `full.csv` (1 MB)
+- **Download:** section 22 of `model/mainmodel.ipynb` (Part 3, which runs on its own) downloads `full.csv` (1 MB)
   from figshare, checks its MD5, and keeps it in `medicine/.cache/` (git-ignored).
 - **Own copy:** set `repodb_path` in that cell.
 
-⚠️ **Note:** check the licence before publishing. The repoDB paper is CC BY 4.0, but the figshare data item has no
+**Note:** check the licence before publishing. The repoDB paper is CC BY 4.0, but the figshare data item has no
 licence set. Cite the paper whenever this data is shown or shared.
 
 ---
 
-## 3.  🎯 Match scope
+## 3. Match scope
 
 | Scope | Meaning | Example |
 |---|---|---|
@@ -49,7 +49,7 @@ licence set. Cite the paper whenever this data is shown or shared.
 
 ---
 
-## 4.  📊 Coverage
+## 4. Coverage
 
 | Result | Labels |
 |---|---|
@@ -57,7 +57,7 @@ licence set. Cite the paper whenever this data is shown or shared.
 | Only broader matches | cellulitis (64 antibiotics, including hospital intravenous ones), squamous cell carcinoma (bleomycin only, not skin-specific) |
 | No medicines | benign_nevus and nevus (a benign mole usually needs none), pityriasis rosea (usually clears on its own), bullous pemphigoid, molluscum contagiosum, seborrheic keratoses, rosacea (below) |
 
-### ⚠️ Rosacea is empty on purpose
+### Rosacea is empty on purpose
 
 - repoDB's rosacea entries are an **ocular**-rosacea label: eye drops and corticosteroids.
 - Corticosteroids can make **skin** rosacea worse.
@@ -65,7 +65,7 @@ licence set. Cite the paper whenever this data is shown or shared.
 
 ---
 
-## 5.  ⚠️ Limitations
+## 5. Limitations
 
 - **Old snapshot (2016–2017):** newer medicines are missing, such as dupilumab for eczema or cemiplimab for skin
   squamous cell carcinoma. Some older entries are rarely used today.

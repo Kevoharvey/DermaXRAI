@@ -2,9 +2,10 @@
 
 ## Purpose
 
-Part 3 of the notebook trains the models the backend uses. It fine-tunes ConvNeXt networks (mostly ConvNeXt-Base
-pretrained on ImageNet-22K, from `timm`), compares runs and ensembles, and cross-validates one recipe over 5 folds.
-The backend's ensemble is `convnext_base_22k_v1` + `convnext_base_22k_cap16_v1`.
+- **Role:** trains the models the backend uses.
+- **Models:** ConvNeXt networks, mostly ConvNeXt-Base pretrained on ImageNet-22K (from `timm`).
+- **Also:** compares runs and ensembles, and cross-validates one recipe over 5 folds.
+- **Backend ensemble:** `convnext_base_22k_v1` + `convnext_base_22k_cap16_v1`.
 
 | | |
 |---|---|
@@ -39,9 +40,10 @@ convnext_normalization = transforms.Normalize([0.485, 0.456, 0.406], [0.229, 0.2
 ```
 
 
-- **Explanation:** The caches live on drive `D:` (one folder for 224 px, one for 288 px). `convnext_pretrained =
-  False` is only for quick code tests. The padding colour and ImageNet normalisation are the same as in the backend
-  (Part 3, item 3).
+- **Explanation:**
+  - The caches live on drive `D:` (one folder for 224 px, one for 288 px).
+  - `convnext_pretrained = False` is only for quick code tests.
+  - The padding colour and ImageNet normalisation are the same as in the backend (Part 3, item 3).
 - **Note:** `D:\…` is a Windows path; on another machine these folders must be changed.
 
 ### 2. Cell 50, lines 7–8 — `pad_to_square`
@@ -110,9 +112,12 @@ def load_convnext_cache(size):
 
 - **Explanation:** Returns a dictionary from each filename to `(array, row)` across the training, validation and
   subtype caches.
-- **How it works:** Missing caches are built. An existing cache's filename list must equal the current rows exactly;
-  a changed training or validation cache stops the run, while the small subtype cache is simply rebuilt.
-  `np.load(..., mmap_mode="r")` opens the file read-only without loading it, so only the rows used are read from disk.
+- **How it works:**
+  - Missing caches are built.
+  - An existing cache's filename list must equal the current rows exactly. A changed training or validation cache
+    stops the run; the small subtype cache is simply rebuilt.
+  - `np.load(..., mmap_mode="r")` opens the file read-only without loading it, so only the rows used are read from
+    disk.
 - **Why:** `training_pool` and `full_validation_data` never change (section 10 leaves them alone), so the expensive
   caches stay valid across audit changes.
 
@@ -179,9 +184,11 @@ class CachedSkinDataset(Dataset):
 ```
 
 
-- **How it works:** Stores each row's class number and cache location once. `__getitem__` copies the row out of the
-  memory map (`np.array(...)`), turns it into a PIL image for the transforms and returns `(image, label)`, or
-  `(image, label, index)` when `with_index` is set for distillation.
+- **How it works:**
+  - Stores each row's class number and cache location once.
+  - `__getitem__` copies the row out of the memory map (`np.array(...)`) and turns it into a PIL image for the
+    transforms.
+  - Returns `(image, label)`, or `(image, label, index)` when `with_index` is set (for distillation).
 
 ## Section 21. Models, prediction and the training function (cells 51–52)
 
@@ -208,8 +215,9 @@ def make_convnext(architecture, pretrained, drop_path=0.3):
   - `"convnext_tiny"` builds torchvision's version (ImageNet-1K weights) and replaces the last classifier layer with a
     20-output layer.
   - Any other name goes to `timm.create_model`, which downloads pretrained weights when asked and builds a 20-class
-    head. `drop_path_rate` / `stochastic_depth_prob` set *drop-path*: during training each residual block is skipped
-    at random (up to 30% in the deepest blocks), a regulariser for deep networks.
+    head.
+  - `drop_path_rate` / `stochastic_depth_prob` set *drop-path*: during training each residual block is skipped at
+    random (up to 30% in the deepest blocks), a regulariser for deep networks.
   - `channels_last` stores image tensors as height × width × channels in memory, which GPU convolution kernels run
     faster on, especially with float16.
 - **Example:** `"convnext_base.fb_in22k_ft_in1k"` is ConvNeXt-Base pretrained by Facebook on ImageNet-22K (14 million
@@ -254,9 +262,11 @@ def predict_probabilities(network, loader, flip=False):
 ```
 
 
-- **How it works:** Like the backend's version (Part 3, item 19) for one network, but over a `DataLoader`. Optionally
-  flips each batch left to right (`dims=[3]` is the width axis), for *test-time augmentation*. Returns probabilities,
-  true labels and mean loss. `non_blocking=True` lets the copy to the GPU overlap with other work.
+- **How it works:**
+  - Like the backend's version (Part 3, item 19), for one network but over a `DataLoader`.
+  - Can flip each batch left to right (`dims=[3]` is the width axis), for *test-time augmentation*.
+  - Returns probabilities, true labels and mean loss.
+  - `non_blocking=True` lets the copy to the GPU overlap with other work.
 
 ### 12. Cell 52, lines 40–55 — `convnext_validation_probabilities`
 
@@ -347,10 +357,11 @@ def fit_convnext(run, rows, selection_rows, location, architecture, batch=32, ac
 ```
 
 
-- **Explanation:** Trains one network on `rows`, scoring every epoch on `selection_rows`, and saves
-  `<run>_model.pth`. `keep_epoch="best"` saves the epoch with the best macro F1; `"last"` saves only the final epoch,
-  so the scored rows never choose the model (cross-validation). Batch size, gradient accumulation, epochs, image size,
-  seed, drop-path and distillation are parameters.
+- **Explanation:**
+  - Trains one network on `rows`, scores every epoch on `selection_rows`, and saves `<run>_model.pth`.
+  - `keep_epoch="best"` saves the epoch with the best macro F1.
+  - `"last"` saves only the final epoch, so the scored rows never choose the model (cross-validation).
+  - Parameters: batch size, gradient accumulation, epochs, image size, seed, drop-path and distillation.
 
 ### 17. Cell 52, lines 92–98 — Loaders and the weighted loss
 
@@ -380,9 +391,11 @@ def fit_convnext(run, rows, selection_rows, location, architecture, batch=32, ac
 ```
 
 
-- **How it works:** For *knowledge distillation* a "teacher" probability matrix (one row per training image) is
-  softened by raising it to the power `1/T` (T = 2) and renormalising. That is equivalent to dividing the teacher's
-  logits by T, which spreads probability onto the runner-up classes the student can learn from.
+- **How it works:**
+  - For *knowledge distillation*, a "teacher" probability matrix (one row per training image) is softened: raised to
+    the power `1/T` (T = 2) and renormalised.
+  - That equals dividing the teacher's logits by T, which spreads probability onto the runner-up classes the student
+    can learn from.
 
 ### 19. Cell 52, lines 104–109 — Network, optimizer and step counts
 
@@ -396,9 +409,12 @@ def fit_convnext(run, rows, selection_rows, location, architecture, batch=32, ac
 ```
 
 
-- **How it works:** Parameters whose names start with `head.` (timm) or `classifier.` (torchvision) are the new head
-  (learning rate 1e-3); everything else is the pretrained backbone (1e-4). With `accumulate=2`, one optimizer step
-  happens every two batches. The warm-up is one epoch of steps.
+- **How it works:**
+  - Parameters whose names start with `head.` (timm) or `classifier.` (torchvision) are the new head: learning rate
+    1e-3.
+  - Everything else is the pretrained backbone: 1e-4.
+  - With `accumulate=2`, one optimizer step happens every two batches.
+  - The warm-up is one epoch of steps.
 
 ### 20. Cell 52, lines 111–116 — Warm-up and cosine schedule
 
@@ -412,9 +428,10 @@ def fit_convnext(run, rows, selection_rows, location, architecture, batch=32, ac
 ```
 
 
-- **How it works:** `LambdaLR` multiplies the base learning rates by `factor(step)`. During warm-up the factor rises
-  linearly from `1/warmup` to 1; afterwards it follows half a cosine from 1 down to 0 at the last step:
-  `0.5 × (1 + cos(π × progress))`.
+- **How it works:**
+  - `LambdaLR` multiplies the base learning rates by `factor(step)`.
+  - **Warm-up:** the factor rises linearly from `1/warmup` to 1.
+  - **Afterwards:** half a cosine from 1 down to 0 at the last step: `0.5 × (1 + cos(π × progress))`.
 - **Why:** Warm-up avoids large random updates to pretrained weights while the head is still random; cosine decay
   ends training with very small steps, so the last epoch is usually a good one to keep.
 
@@ -426,9 +443,11 @@ def fit_convnext(run, rows, selection_rows, location, architecture, batch=32, ac
 ```
 
 
-- **How it works:** With float16, small gradients can round to zero. `GradScaler` multiplies the loss by a large
-  factor before `backward` and divides the gradients back before the step, skipping a step if they overflowed. It is
-  disabled off CUDA.
+- **How it works:**
+  - With float16, small gradients can round to zero.
+  - `GradScaler` multiplies the loss by a large factor before `backward` and divides the gradients back before the
+    step, skipping a step if they overflowed.
+  - It is disabled off CUDA.
 
 ### 22. Cell 52, lines 119–143 — One epoch of training
 
@@ -461,12 +480,15 @@ def fit_convnext(run, rows, selection_rows, location, architecture, batch=32, ac
 ```
 
 
-- **How it works:** For each batch: move images (channels-last) and labels to the device; forward pass under
-  float16 autocast; loss in float32. With a teacher, the loss becomes
-  `α × cross-entropy + (1 − α) × T² × KL(student/T ‖ teacher)`; the `T²` keeps the soft part's gradients at a
-  comparable size. The loss is divided by `accumulate` and back-propagated; every `accumulate` batches (and at the
-  last batch) the gradients are unscaled, clipped to length 1.0, applied, cleared, and the schedule advances. Training
-  accuracy is counted on the augmented images.
+- **How it works:** for each batch:
+  1. move images (channels-last) and labels to the device;
+  2. forward pass under float16 autocast; loss in float32;
+  3. with a teacher, the loss is `α × cross-entropy + (1 − α) × T² × KL(student/T ‖ teacher)`; the `T²` keeps the
+     soft part's gradients at a comparable size;
+  4. divide the loss by `accumulate` and back-propagate;
+  5. every `accumulate` batches (and at the last batch): unscale the gradients, clip them to length 1.0, apply,
+     clear, and advance the schedule.
+  - Training accuracy is counted on the augmented images.
 - **Why:** Accumulating two batches of 16 behaves like one batch of 32 while needing only the GPU memory of 16
   ConvNeXt-Base images.
 
@@ -555,9 +577,11 @@ def train_convnext_run(run, architecture, batch=32, accumulate=1, epochs=6, imag
 ```
 
 
-- **Explanation:** Gets the rows for the run's `data` choice, checks that all classes are present and that no group
-  is shared with validation, picks the selection set (clean validation for cleaned runs, otherwise full validation),
-  opens the cache and calls `fit_convnext`.
+- **Explanation:**
+  1. Gets the rows for the run's `data` choice.
+  2. Checks that all classes are present and that no group is shared with validation.
+  3. Picks the selection set: clean validation for cleaned runs, otherwise full validation.
+  4. Opens the cache and calls `fit_convnext`.
 
 ### 28. Cell 52, lines 188–202 — Reporting the finished run
 
@@ -694,9 +718,10 @@ for name in available:
 ```
 
 
-- **How it works:** `dict.fromkeys(...)` removes repeated names while keeping order; `sum(lists, [])` flattens a list
-  of lists. Runs without a model or saved probabilities are skipped. With `use_flip`, each run's probabilities are the
-  mean of the normal and flipped passes.
+- **How it works:**
+  - `dict.fromkeys(...)` removes repeated names while keeping order; `sum(lists, [])` flattens a list of lists.
+  - Runs without a model or saved probabilities are skipped.
+  - With `use_flip`, each run's probabilities are the mean of the normal and flipped passes.
 
 ### 34. Cell 58, lines 13–23 — Scoring single runs and ensembles
 
@@ -751,9 +776,10 @@ if run_weight_soup:
 ```
 
 
-- **How it works:** A *weight soup* averages the weights of several fine-tuned models of the same architecture into
-  one model. Floating-point tensors are averaged; integer tensors (counters) are copied from the first. The soup is
-  scored on full validation.
+- **How it works:**
+  - A *weight soup* averages the weights of several fine-tuned models of the same architecture into one model.
+  - Floating-point tensors are averaged; integer tensors (counters) are copied from the first.
+  - The soup is scored on full validation.
 - **Why:** One model at the cost of one, if the runs are similar enough to average.
 
 ### 37. Cell 60, lines 18–28 — Distillation
@@ -912,9 +938,11 @@ def make_cv_folds():
 ```
 
 
-- **How it works:** Puts training and validation together (asserting no repeated file or pixel hash), adds the
-  subtype rows, and reads each image's near-duplicate cluster from the flags (−1 when none). Every group and every
-  cluster becomes a node number.
+- **How it works:**
+  - Puts training and validation together, asserting no repeated file or pixel hash.
+  - Adds the subtype rows.
+  - Reads each image's near-duplicate cluster from the flags (−1 when none).
+  - Every group and every cluster becomes a node number.
 
 ### 45. Cell 64, lines 25–33 — `make_cv_folds`: joining groups through clusters
 
@@ -979,9 +1007,10 @@ def cv_fold_rows(fold, data):
 ```
 
 
-- **Explanation:** Returns one fold's training rows and held-out rows. With `"cleaned"`, training drops generic
-  frames, label conflicts and likely wrong labels, and adds subtype rows whose unit is not held out. Asserts no shared
-  group or pixel hash and that all 20 classes are present.
+- **Explanation:** returns one fold's training rows and held-out rows.
+  - With `"cleaned"`, training drops generic frames, label conflicts and likely wrong labels, and adds subtype rows
+    whose unit is not held out.
+  - Asserts no shared group or pixel hash, and that all 20 classes are present.
 
 ### 48. Cell 64, lines 67–87 — `cv_score_views`
 

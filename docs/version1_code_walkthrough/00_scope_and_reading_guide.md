@@ -2,10 +2,14 @@
 
 ## Part 0. Scope and reading guide
 
-This document explains the DermaXRAI source code as it stands on branch `feature/disease-medicine-dataset` at commit
-`798a966` (4 December 2026). Every code excerpt is copied exactly from the repository, and line numbers refer to that
-commit. Version 2 ([../version2_project_overview.md](../version2_project_overview.md)) explains the same project as a
-whole system.
+- **What it explains:** the DermaXRAI source code on branch `feature/disease-medicine-dataset` at commit `798a966`
+  (4 December 2026).
+- **Exact code:** every code excerpt is copied from the repository; line numbers refer to that commit.
+- **Whole-system view:** Version 2 ([../version2_project_overview.md](../version2_project_overview.md)).
+
+**Note:** the notebook has been renumbered since this commit. Today Part 1 is sections 1–11, Part 2 (Swin-T, ResNet18
+and ConvNeXt together) is sections 12–21, and Part 3 (medicines) is section 22. This walkthrough keeps the old numbers
+(Part 2 = 12–19, Part 3 = 20–27, Part 4 = 28) because it is pinned to `798a966`.
 
 ### Parts of this document
 
@@ -42,12 +46,17 @@ whole system.
   and its configuration. Inside each file the walkthrough keeps the original line order.
 - **Granularity.** Each numbered item is one statement or one logically connected group of statements, such as an
   import block, a function signature or a loop. The Python files are explained statement by statement.
-- **Kotlin UI files.** Layout and styling modifiers (padding, colours, font sizes, corner shapes) repeat hundreds of
-  times. They are explained once where they first appear and then grouped with the composable that uses them.
-  Every composable function, state variable, side effect, callback and non-trivial expression is explained.
-- **Questions answered per item.** *Explanation* (what it does), *How it works* (the mechanism underneath), *Why*
-  (the reason for writing it this way), *Interaction* (links to other files) and, where useful, an *Example*. An
-  answer is left out when it would only repeat another.
+- **Kotlin UI files.**
+  - Layout and styling modifiers (padding, colours, font sizes, corner shapes) repeat hundreds of times.
+  - They are explained once where they first appear, then grouped with the composable that uses them.
+  - Every composable function, state variable, side effect, callback and non-trivial expression is explained.
+- **Questions answered per item:**
+  - *Explanation:* what it does.
+  - *How it works:* the mechanism underneath.
+  - *Why:* the reason for writing it this way.
+  - *Interaction:* links to other files.
+  - *Example:* where useful.
+  - An answer is left out when it would only repeat another.
 - **Facts versus suggestions.** File parts describe the code as it is. Possible bugs, weaknesses and improvements
   are collected in Part 12 and labelled as such.
 
@@ -64,6 +73,7 @@ whole system.
 
 ### What is not in the repository
 
-The trained weight files (`*.pth`), the Derm1M images, the Derm1M CSV files and the image cache are kept out of git
-(see `.gitignore`, Part 11). Without them, the training notebook and the real backend cannot run from a fresh clone.
-The backend tests (Part 2) can, because they replace the model with a fake one.
+- **Kept out of git:** the trained weight files (`*.pth`), the Derm1M images, the Derm1M CSV files and the image
+  cache (see `.gitignore`, Part 11).
+- **So from a fresh clone:** the training notebook and the real backend cannot run.
+- **Still runs:** the backend tests (Part 2), because they replace the model with a fake one.

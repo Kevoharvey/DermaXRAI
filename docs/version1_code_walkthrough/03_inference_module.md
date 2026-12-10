@@ -2,9 +2,12 @@
 
 ## Purpose
 
-This module turns a photo into ranked disease probabilities. It loads the ConvNeXt checkpoints trained in Part 3 of
-`model/mainmodel.ipynb`, prepares an image exactly as training did, runs every network and averages their softmax
-outputs. That average is the *ensemble* prediction.
+- **Role:** turns a photo into ranked disease probabilities.
+- **Steps:**
+  1. loads the ConvNeXt checkpoints trained in Part 3 of `model/mainmodel.ipynb`;
+  2. prepares the image exactly as training did;
+  3. runs every network and averages their softmax outputs.
+- **Ensemble:** that average is the *ensemble* prediction.
 
 | | |
 |---|---|
@@ -65,9 +68,10 @@ from PIL import Image, ImageCms, ImageOps
 - **Explanation:**
   - Standard library: `argparse` (command-line options), `hashlib` (SHA-256 of weight files), `io` (bytes as a file),
     `json` (command-line output), `Path` (file paths).
-  - Third-party: `numpy` (arrays), `timm` (the ConvNeXt architecture), `torch` (tensors and inference), and three
-    Pillow modules: `Image` (open and create images), `ImageCms` (colour management with ICC profiles), `ImageOps`
-    (EXIF rotation and padding).
+  - Third-party:
+    - `numpy` (arrays), `timm` (the ConvNeXt architecture), `torch` (tensors and inference);
+    - Pillow `Image` (open and create images), `ImageCms` (colour management with ICC profiles), `ImageOps`
+      (EXIF rotation and padding).
 - **Interaction:** `timm` must be the same version as in training (pinned to 1.0.31) so that layer names in the saved
   `state_dict` match the model it builds.
 
@@ -83,9 +87,9 @@ PAD_COLOR = (124, 116, 104)
   ImageNet dataset. `PAD_COLOR` fills the borders when a non-square photo is made square.
 - **How it works:** Normalising a channel value `x` in [0, 1] as `(x − mean) / std` centres the inputs near 0 with a
   spread near 1, which is what the ImageNet-pretrained network saw during pretraining.
-- **Why:** `PAD_COLOR` is the ImageNet mean in 0–255 units (0.485 × 255 ≈ 124, 0.456 × 255 ≈ 116,
-  0.406 × 255 ≈ 104). After normalisation the padding becomes almost exactly 0 in every channel, so borders carry no
-  signal.
+- **Why:**
+  - `PAD_COLOR` is the ImageNet mean in 0–255 units: 0.485 × 255 ≈ 124, 0.456 × 255 ≈ 116, 0.406 × 255 ≈ 104.
+  - After normalisation the padding becomes almost exactly 0 in every channel, so borders carry no signal.
 - **Example:** Red channel of the pad: `(124/255 − 0.485) / 0.229 = 0.006`. A pure white red channel:
   `(1 − 0.485) / 0.229 = 2.25`.
 
@@ -135,9 +139,11 @@ def load_image(source):
 ```
 
 - **Explanation:** Ends with a Pillow image in `original`, whatever the input type.
-- **How it works:** A PIL image is used as is. Raw bytes are wrapped in `io.BytesIO`, a file-like object in memory,
-  because `Image.open` needs a file. Anything else (a path string, a `Path`, an open file) goes straight to
-  `Image.open`. `Image.open` is *lazy*: it reads only the header, and pixels are decoded later.
+- **How it works:**
+  - A PIL image is used as is.
+  - Raw bytes are wrapped in `io.BytesIO`, a file-like object in memory, because `Image.open` needs a file.
+  - Anything else (a path string, a `Path`, an open file) goes straight to `Image.open`.
+  - `Image.open` is *lazy*: it reads only the header; pixels are decoded later.
 - **Interaction:** The server passes `bytes(data)` (Part 1); the command line passes a path; the tests' fake
   predictor passes bytes.
 - **Errors:** Bytes that are not an image raise `UnidentifiedImageError` here. The server turns it into HTTP 400.
@@ -179,9 +185,11 @@ def _training_color_handling(original):
 
 - **Explanation:** The leading underscore marks this as a private helper. It refuses multi-frame images, applies EXIF
   rotation and refuses unusual pixel modes.
-- **How it works:** A Pillow *mode* names the pixel layout: `1` (black and white), `L` (grey), `LA` (grey with
-  alpha), `P` (palette), `RGB`, `RGBA`, `CMYK` (print), `LAB` (CIELAB), `YCbCr` (JPEG's internal space). Modes such as
-  `I;16` (16-bit) or `F` (floating point) are refused.
+- **How it works:**
+  - A Pillow *mode* names the pixel layout.
+  - Accepted: `1` (black and white), `L` (grey), `LA` (grey with alpha), `P` (palette), `RGB`, `RGBA`, `CMYK` (print),
+    `LAB` (CIELAB), `YCbCr` (JPEG's internal space).
+  - Refused: modes such as `I;16` (16-bit) or `F` (floating point).
 - **Why:** This is the same function as notebook cell 14 (Part 4), so the server sees images the way the model was
   trained to.
 
@@ -198,10 +206,12 @@ def _training_color_handling(original):
 
 - **Explanation:** If the image has transparency, keeps its alpha channel aside; reads the embedded ICC profile, if
   any.
-- **How it works:** `getbands()` lists channel names, for example `("R", "G", "B", "A")`. Palette and some greyscale
-  images store transparency in `image.info["transparency"]` instead of a channel, so both are checked. Converting to
-  RGBA turns either form into a real alpha channel. `rgba_image` is only defined when `alpha` is set, and line 75 only
-  reads it then.
+- **How it works:**
+  - `getbands()` lists channel names, for example `("R", "G", "B", "A")`.
+  - Palette and some greyscale images keep transparency in `image.info["transparency"]` instead of a channel, so both
+    are checked.
+  - Converting to RGBA turns either form into a real alpha channel.
+  - `rgba_image` is only defined when `alpha` is set, and line 75 only reads it then.
 - **Why:** Transparent pixels have meaningless colour. They are filled with white at the end (line 98).
 
 ### 10. Lines 78–89 — Converting with the ICC profile
@@ -248,9 +258,10 @@ def _training_color_handling(original):
 ```
 
 - **Explanation:** Without a profile the image is treated as sRGB, except in cases where that is clearly wrong.
-- **How it works:** EXIF tag 40961 is `ColorSpace`: 1 means sRGB, and 2 is used by cameras for Adobe RGB. It lives in
-  the EXIF sub-directory (IFD) 34665, so that is checked first, then the main directory. CMYK and Lab cannot be guessed
-  without a profile.
+- **How it works:**
+  - EXIF tag 40961 is `ColorSpace`: 1 means sRGB; cameras use 2 for Adobe RGB.
+  - It lives in the EXIF sub-directory (IFD) 34665, so that is checked first, then the main directory.
+  - CMYK and Lab cannot be guessed without a profile.
 - **Why:** Such images were skipped in training, so they raise `ValueError` and take the fallback path in
   `load_image`.
 
@@ -278,14 +289,16 @@ def preprocess(image, size=224):
 
 - **Explanation:** Turns an RGB image into the numeric array the network expects.
 - **How it works:**
-  1. `ImageOps.pad` scales the image so its longer side is `size`, keeping the aspect ratio, and centres it on a
+  1. `ImageOps.pad` scales the image so its longer side is `size` (keeping the aspect ratio) and centres it on a
      `size × size` canvas filled with `PAD_COLOR`. Bilinear resampling averages the four nearest source pixels.
-  2. `np.asarray` gives a `(height, width, 3)` array of 0–255 integers; dividing by 255 scales to 0–1.
-  3. `(array − MEAN) / STD` normalises each channel; NumPy *broadcasting* applies the 3-element vectors to every pixel.
+  2. `np.asarray` gives a `(height, width, 3)` array of 0–255 integers; dividing by 255 scales it to 0–1.
+  3. `(array − MEAN) / STD` normalises each channel; NumPy *broadcasting* applies the 3-number vectors to every pixel.
   4. `.transpose(2, 0, 1)` reorders to `(channels, height, width)`, PyTorch's layout.
-- **Why:** Padding instead of cropping keeps the whole photo, so a lesion near the edge is not cut off. This is the
-  ConvNeXt pipeline (Part 3 of the notebook). The older Swin-T pipeline (Part 2) went the other way: commit `4d20db2`
-  (24 November 2026) changed its validation to resize and centre-crop, to match its `RandomResizedCrop` training views.
+- **Why:**
+  - Padding instead of cropping keeps the whole photo, so a lesion near the edge is not cut off.
+  - This is the ConvNeXt pipeline (Part 3 of the notebook).
+  - The older Swin-T pipeline (Part 2) went the other way: commit `4d20db2` (24 November 2026) changed its validation
+    to resize and centre-crop, to match its `RandomResizedCrop` training views.
 - **Example:** A 640 × 480 photo is scaled to 224 × 168 and gets 28 pixel bands of pad colour above and below.
 - **Interaction:** Must match `pad_to_square` and the cached-image path in notebook cell 50 (Part 6).
 
@@ -334,9 +347,11 @@ class DermaXRAIPredictor:
             checkpoint = torch.load(file, map_location="cpu", weights_only=True)
 ```
 
-- **How it works:** `torch.load` reads the saved dictionary. `map_location="cpu"` loads tensors into main memory even
-  if they were saved from a GPU. `weights_only=True` allows only tensors and simple Python types, so a tampered file
-  cannot run code during loading (ordinary Python pickles can).
+- **How it works:**
+  - `torch.load` reads the saved dictionary.
+  - `map_location="cpu"` loads tensors into main memory even if they were saved from a GPU.
+  - `weights_only=True` allows only tensors and simple Python types, so a tampered file cannot run code while loading
+    (ordinary Python pickles can).
 - **Interaction:** The checkpoint keys `classes`, `image_size`, `architecture` and `weights` are written by
   `fit_convnext` / `train_convnext_run` in notebook cell 52 (Part 6).
 
@@ -417,9 +432,10 @@ class DermaXRAIPredictor:
 ```
 
 - **Explanation:** The method the server calls: one image in, a JSON-ready dictionary out.
-- **How it works:** `[0]` takes the only row of the batch. `np.argsort(-p)` gives the indices from highest to
-  lowest probability; `[:top_k]` keeps the first `top_k`. `float()` converts a NumPy number to a Python number that
-  JSON can encode, and `round(..., 4)` keeps four decimals.
+- **How it works:**
+  - `[0]` takes the only row of the batch.
+  - `np.argsort(-p)` orders the indices from highest to lowest probability; `[:top_k]` keeps the first `top_k`.
+  - `float()` turns a NumPy number into a Python number JSON can encode; `round(..., 4)` keeps four decimals.
 - **Interaction:** The server adds `display_name`, `scan_id` and the disclaimer (Part 1). The Android app reads
   `label`, `display_name` and `probability` (Part 9).
 - **Example:** `{"predictions": [{"label": "melanoma", "probability": 0.7012}, …], "models":

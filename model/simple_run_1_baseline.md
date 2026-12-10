@@ -1,14 +1,14 @@
-# 📏 Baseline: simple_run_1
+# Baseline: simple_run_1
 
 The final evaluation of the earlier ResNet18 run, supplied by the user. Kept as the reference for comparing later
 experiments.
 
-⚠️ **Note:** internal validation results. The same validation set also picked the best checkpoint, so this is **not**
+**Note:** internal validation results. The same validation set also picked the best checkpoint, so this is **not**
 an independent test.
 
 ---
 
-## 1.  🏁 Best checkpoint
+## 1. Best checkpoint
 
 | Metric | Value |
 |---|---:|
@@ -20,7 +20,7 @@ an independent test.
 
 ---
 
-## 2.  🔬 Per-class results
+## 2. Per-class results
 
 - **Decimals:** the six places printed in the supplied report.
 - **Support:** number of validation images with that label.
@@ -52,10 +52,10 @@ an independent test.
 
 ---
 
-## 3.  🌐 Results by image source
+## 3. Results by image source
 
 - **Mean accuracy:** the fraction of correct predictions within that source.
-- ⚠️ **Note:** raw source accuracies; the disease mix differs between sources.
+- **Note:** raw source accuracies; the disease mix differs between sources.
 
 | Source | Count | Mean accuracy |
 |---|---:|---:|

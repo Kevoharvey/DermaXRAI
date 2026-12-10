@@ -1,19 +1,19 @@
-# 🎨 Full dataset cleaning and colour audit: 26 October 2026
+# Full dataset cleaning and colour audit: 26 October 2026
 
 ---
 
-## 1.  ✅ Completed work
+## 1. Completed work
 
 - **Inspected:** **423,016 extracted image files** across all nine source directories.
 - **Manifests:** the training and official manifests account for every audited file: no missing manifest files, no
   extra files.
 - **Result:** every file decoded and passed the current colour-policy checks.
 
-⚠️ **Note:** a file-integrity/colour result, not proof that every diagnosis label is correct.
+**Note:** a file-integrity/colour result, not proof that every diagnosis label is correct.
 
 ---
 
-## 2.  🖼️ Original pixel modes
+## 2. Original pixel modes
 
 | Mode | Images | Handling when loaded |
 | --- | ---: | --- |
@@ -23,7 +23,7 @@
 | P (indexed palette) | 53 | Expand the palette; keep transparency before compositing |
 | Total | 423,016 | Three-channel RGB input |
 
-### 🔍 Colour profiles
+### Colour profiles
 
 - **Transparency:** 679 images have alpha/transparency metadata.
 - **Embedded ICC profiles:** 2,741 images, including 1,053 Display P3 and 28 Adobe RGB / Adobe RGB (1998), plus sRGB
@@ -36,7 +36,7 @@
   - EXIF colour-space tags and PNG gamma are recorded too; an "uncalibrated" EXIF tag is not taken as proof of
     Adobe RGB.
 
-### 🔍 Problem files
+### Problem files
 
 - **None found:** no corrupt files, invalid profiles, high-bit-depth or multi-frame images. Tests still cover how such
   cases are held for review.
@@ -47,7 +47,7 @@
 
 ---
 
-## 3.  🧹 Label and image cleaning
+## 3. Label and image cleaning
 
 The full 413,210-row training manifest was processed **before** selecting the 20 classes:
 
@@ -76,7 +76,7 @@ The full 413,210-row training manifest was processed **before** selecting the 20
 
 ---
 
-## 4.  🎯 Prepared 20-class experiment
+## 4. Prepared 20-class experiment
 
 All 20 labels passed the image/group/source requirements: **45,972 images** after cleaning.
 
@@ -93,11 +93,11 @@ All 20 labels passed the image/group/source requirements: **45,972 images** afte
 - **Official rows:** unchanged, in the same order. The official CSV has no diagnosis labels, so it still cannot give a
   measured test accuracy.
 
-⚠️ **Note:** source/case grouping is a proxy; patient independence cannot be guaranteed without patient identifiers.
+**Note:** source/case grouping is a proxy; patient independence cannot be guaranteed without patient identifiers.
 
 ---
 
-## 5.  💾 Saved outputs
+## 5. Saved outputs
 
 - Full per-image mode/profile/colour/integrity report:
   [`image_color_audit.csv`](../dataset/processed/color_audit_v1/image_color_audit.csv)
@@ -112,7 +112,7 @@ All 20 labels passed the image/group/source requirements: **45,972 images** afte
   [`train.csv`](../dataset/processed/student_v4_color_20/train.csv),
   [`val.csv`](../dataset/processed/student_v4_color_20/val.csv),
   [`val_full.csv`](../dataset/processed/student_v4_color_20/val_full.csv)
-- Notebook with the shared colour-correct loader: [`testing_2.ipynb`](testing_2.ipynb)
+- Notebook with the shared colour-correct loader: `testing_2.ipynb` (since replaced by [`mainmodel.ipynb`](mainmodel.ipynb), which keeps the same loader as `load_image`)
 
 - **Originals kept:** colour standardisation happens at load time; no second lossy copy of every image.
 - **Audit cache:** reused only when the policy version, file size and modification time match.
@@ -121,7 +121,7 @@ All 20 labels passed the image/group/source requirements: **45,972 images** afte
 
 ---
 
-## 6.  🧪 Verification
+## 6. Verification
 
 - **24 regression checks passed:** ICC conversion, transparency, nested EXIF tags, invalid profiles/high-bit-depth
   review, cache invalidation, labels, duplicates, groups, prediction row order.
