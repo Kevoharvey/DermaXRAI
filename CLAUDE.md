@@ -39,7 +39,7 @@ Four parts, **section numbers 1–28 are referenced from `backend/`, `medicine/R
 (update those references if a section moves).
 
 **One switch picks the model:** `model_name` in section 2 is `"convnext"`, `"swin_t"` or `"resnet18"`. All settings
-(including the ConvNeXt ones: `runs_to_train`, `convnext_cache_folders`, `convnext_pretrained`, `run_cross_validation`)
+(including `runsToTrain`, the list of ConvNeXt runs to train, and `convnextCacheFolders`, `convnextPretrained`, `runCrossValidation`)
 live in that one cell. It sets `uses_part_2` / `uses_part_3`; every training or evaluation cell of the other part
 prints "Skipped", so "Run All" works for each choice. New action cells in Parts 2–3 must check these flags.
 

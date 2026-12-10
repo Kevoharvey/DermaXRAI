@@ -1,29 +1,40 @@
-# Extra training images from outside Derm1M
+# 🌍 Extra training images from outside Derm1M
 
-Derm1M has few images of some of our 20 diagnoses (for example pityriasis rosea, scabies, cellulitis and impetigo).
-Notebook sections **3a-3f** download photos of our diagnoses from other public, licensed sources, and section **10a**
-adds them to the training data. They are **only ever added to the training data**: the training/validation split and
-every validation view stay exactly the same, so scores stay comparable with earlier runs.
+Derm1M has few images of some of our 20 diagnoses (for example pityriasis rosea, scabies, cellulitis, impetigo).
 
-This folder holds only this README and the hand checks (`<source>_review.csv`). The images and the other tables are
-saved outside the repository.
+- **Sections 3a–3f** of `model/mainmodel.ipynb` download photos of our diagnoses from other public, licensed sources.
+- **Section 10a** adds them to the training data.
+- **Training only:** the training/validation split and every validation view stay exactly the same, so scores stay
+  comparable with earlier runs.
+- **This folder** holds only this README and the hand checks (`<source>_review.csv`). The images and other tables are
+  saved outside the repository.
 
-## How to use
+---
+
+## 1.  ▶️ How to use
 
 In section 2 of `model/mainmodel.ipynb`:
 
 ```python
-download_external_images = True   # sections 3a-3e download (files already on disk are reused)
-use_external_images = True        # section 10a adds the photos to the training data
-external_images_folder = Path("~/DermaXRAI_extra_images").expanduser()
+downloadExternalImages = True    # sections 3a-3e download (files already on disk are reused)
+useExternalImages = True         # section 10a adds the photos to the training data
+externalImagesFolder = Path("~/DermaXRAI_extra_images").expanduser()
 ```
+
+- **`downloadExternalImages = False`:** the download sections print "Skipped"; section 10a uses whatever is already
+  in `externalImagesFolder`.
+- **`useExternalImages = True`:** Part 2 trains on the extra photos too; Part 3 uses them in runs with
+  `data="plus_external"`. Compare `convnext_base_22k_external_v1` with `convnext_base_22k_v1` (same settings, without
+  them).
 
 Then run the notebook as usual. With `download_external_images = False` the download sections print "Skipped" and
 section 10a uses whatever is already in `external_images_folder`. With `use_external_images = True`, Part 2 trains on
-the extra photos too, and Part 3 uses them in the runs with `data="plus_external"` (compare
-`convnext_base_22k_external_v1` with `convnext_base_22k_v1`, which has the same settings without them).
+the extra photos too, and Part 3 uses them in the runs whose `data` ends in `plus_external`: `convnext_base_22k_cleandata_v2` and
+`convnext_base_22k_cleandata_noyt_v2` (trained by default) and `convnext_base_22k_external_v1` (compare it with
+`convnext_base_22k_v1`, which has the same settings without them).
 
-The images are saved one folder per source and diagnosis:
+### 🗂️ Folder layout
+One folder per source and diagnosis:
 
 ```
 ~/DermaXRAI_extra_images/
@@ -36,11 +47,13 @@ The images are saved one folder per source and diagnosis:
               <source>_steps.csv     images per diagnosis after every step
               <source>_to_review.csv photos waiting for the hand check
               wikimedia_candidates.csv, openi_search_results.csv   saved searches (reused)
-              derm1m_hashes_256.csv, external_*hashes_256.csv      saved fingerprints (reused)
+              external_*hashes_256.csv                              saved fingerprints (reused; the Derm1M ones are in model/data_audit/)
               derm1m_copies.csv, external_steps.csv                made by section 10a
 ```
 
-## The sources
+---
+
+## 2.  📚 The sources
 
 | Section | Source | What it adds | Licence |
 |---|---|---|---|
@@ -123,12 +136,16 @@ limits. Every image gets frozen ImageNet Swin-T features, and a photo is dropped
   label less than 3% and another diagnosis over 60%, and none of its 15 nearest neighbours from other groups has its
   label.
 
-The YouTube caption check does not apply. Every flag is saved in `tables/external_audit_flags.csv`. The Derm1M
-features are made once and saved in `tables/derm1m_swin_features.npy`.
+- **Not applied:** the YouTube caption check.
+- **Saved:** every flag in `tables/external_audit_flags.csv`; the Derm1M features once, in
+  `tables/derm1m_swin_features.npy`.
 
-## Licences
+---
 
-All sources allow non-commercial research use, like Derm1M (CC BY-NC 4.0). CC BY-SA and CC BY-NC-SA ask that
-anything made from the images is shared under the same licence, and every CC BY licence asks for credit: cite the
-Fitzpatrick17k and SkinDisNet papers and keep `wikimedia_rows.csv` (author, licence and page of every Wikimedia photo)
-and `openi_rows.csv` (article and licence of every Open-i figure) with any trained model or report that uses them.
+## 6.  ⚖️ Licences
+
+- **All sources allow non-commercial research use**, like Derm1M (CC BY-NC 4.0).
+- **Share-alike (CC BY-SA, CC BY-NC-SA):** anything made from the images must be shared under the same licence.
+- **Credit (every CC BY licence):** cite the Fitzpatrick17k and SkinDisNet papers, and keep `wikimedia_rows.csv`
+  (author, licence and page of every Wikimedia photo) and `openi_rows.csv` (article and licence of every Open-i
+  figure) with any trained model or report that uses them.
