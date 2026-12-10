@@ -27,8 +27,13 @@ externalImagesFolder = Path("~/DermaXRAI_extra_images").expanduser()
   `data="plus_external"`. Compare `convnext_base_22k_external_v1` with `convnext_base_22k_v1` (same settings, without
   them).
 
-### 🗂️ Folder layout
+Then run the notebook as usual. With `download_external_images = False` the download sections print "Skipped" and
+section 10a uses whatever is already in `external_images_folder`. With `use_external_images = True`, Part 2 trains on
+the extra photos too, and Part 3 uses them in the runs whose `data` ends in `plus_external`: `convnext_base_22k_cleandata_v2` and
+`convnext_base_22k_cleandata_noyt_v2` (trained by default) and `convnext_base_22k_external_v1` (compare it with
+`convnext_base_22k_v1`, which has the same settings without them).
 
+### 🗂️ Folder layout
 One folder per source and diagnosis:
 
 ```

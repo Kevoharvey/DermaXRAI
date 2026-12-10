@@ -1,8 +1,14 @@
-# Previous run baseline: simple_run_1
+# 📏 Baseline: simple_run_1
 
-These are the previous run's final evaluation results, supplied by the user. Keep this snapshot as the reference for comparing later experiments.
+The final evaluation of the earlier ResNet18 run, supplied by the user. Kept as the reference for comparing later
+experiments.
 
-## Best checkpoint
+⚠️ **Note:** internal validation results. The same validation set also picked the best checkpoint, so this is **not**
+an independent test.
+
+---
+
+## 1.  🏁 Best checkpoint
 
 | Metric | Value |
 |---|---:|
@@ -12,11 +18,12 @@ These are the previous run's final evaluation results, supplied by the user. Kee
 | Full validation loss | 1.8028489103000924 |
 | Validation images | 9195 |
 
-These are internal validation results. The validation set was also used to select the best checkpoint; this is not an independent test-set evaluation.
+---
 
-## Per-class results
+## 2.  🔬 Per-class results
 
-Values below retain the six decimal places printed in the supplied report. Support is the number of validation images with that class label.
+- **Decimals:** the six places printed in the supplied report.
+- **Support:** number of validation images with that label.
 
 | Class | Precision | Recall | F1 | Support |
 |---|---:|---:|---:|---:|
@@ -43,9 +50,12 @@ Values below retain the six decimal places printed in the supplied report. Suppo
 | macro avg | 0.422098 | 0.415177 | 0.415203 | 9195 |
 | weighted avg | 0.504431 | 0.504078 | 0.502600 | 9195 |
 
-## Results by image source
+---
 
-Mean is the fraction of predictions that were correct within that source. These are raw source accuracies; the disease mix can differ between sources.
+## 3.  🌐 Results by image source
+
+- **Mean accuracy:** the fraction of correct predictions within that source.
+- ⚠️ **Note:** raw source accuracies; the disease mix differs between sources.
 
 | Source | Count | Mean accuracy |
 |---|---:|---:|
