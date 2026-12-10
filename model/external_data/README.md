@@ -1,29 +1,35 @@
-# Extra training images from outside Derm1M
+# 🌍 Extra training images from outside Derm1M
 
-Derm1M has few images of some of our 20 diagnoses (for example pityriasis rosea, scabies, cellulitis and impetigo).
-Notebook sections **3a-3f** download photos of our diagnoses from other public, licensed sources, and section **10a**
-adds them to the training data. They are **only ever added to the training data**: the training/validation split and
-every validation view stay exactly the same, so scores stay comparable with earlier runs.
+Derm1M has few images of some of our 20 diagnoses (for example pityriasis rosea, scabies, cellulitis, impetigo).
 
-This folder holds only this README and the hand checks (`<source>_review.csv`). The images and the other tables are
-saved outside the repository.
+- **Sections 3a–3f** of `model/mainmodel.ipynb` download photos of our diagnoses from other public, licensed sources.
+- **Section 10a** adds them to the training data.
+- **Training only:** the training/validation split and every validation view stay exactly the same, so scores stay
+  comparable with earlier runs.
+- **This folder** holds only this README and the hand checks (`<source>_review.csv`). The images and other tables are
+  saved outside the repository.
 
-## How to use
+---
+
+## 1.  ▶️ How to use
 
 In section 2 of `model/mainmodel.ipynb`:
 
 ```python
-download_external_images = True   # sections 3a-3e download (files already on disk are reused)
-use_external_images = True        # section 10a adds the photos to the training data
-external_images_folder = Path("~/DermaXRAI_extra_images").expanduser()
+downloadExternalImages = True    # sections 3a-3e download (files already on disk are reused)
+useExternalImages = True         # section 10a adds the photos to the training data
+externalImagesFolder = Path("~/DermaXRAI_extra_images").expanduser()
 ```
 
-Then run the notebook as usual. With `download_external_images = False` the download sections print "Skipped" and
-section 10a uses whatever is already in `external_images_folder`. With `use_external_images = True`, Part 2 trains on
-the extra photos too, and Part 3 uses them in the runs with `data="plus_external"` (compare
-`convnext_base_22k_external_v1` with `convnext_base_22k_v1`, which has the same settings without them).
+- **`downloadExternalImages = False`:** the download sections print "Skipped"; section 10a uses whatever is already
+  in `externalImagesFolder`.
+- **`useExternalImages = True`:** Part 2 trains on the extra photos too; Part 3 uses them in runs with
+  `data="plus_external"`. Compare `convnext_base_22k_external_v1` with `convnext_base_22k_v1` (same settings, without
+  them).
 
-The images are saved one folder per source and diagnosis:
+### 🗂️ Folder layout
+
+One folder per source and diagnosis:
 
 ```
 ~/DermaXRAI_extra_images/
@@ -40,88 +46,121 @@ The images are saved one folder per source and diagnosis:
               derm1m_copies.csv, external_steps.csv                made by section 10a
 ```
 
-## The sources
+---
+
+## 2.  📚 The sources
 
 | Section | Source | What it adds | Licence |
 |---|---|---|---|
 | 3b | [Fitzpatrick17k](https://github.com/mattgroh/fitzpatrick17k) (Groh et al., CVPR 2021) | Atlas Dermatologico photos of 13 of our diagnoses, most for BCC, lichen planus, SCC, scabies, psoriasis, folliculitis and pityriasis rosea | CC BY-NC-SA 3.0 |
 | 3c | [SkinDisNet](https://data.mendeley.com/datasets/yj3md44hxg/2) (Mendeley Data, 2025) | Scabies: smartphone photos from dermatology consultations in Bangladesh, grouped by patient | CC BY-NC 4.0 |
-| 3d | [Wikimedia Commons](https://commons.wikimedia.org) and Wikipedia (English and 20 other languages) | Photos of 12 small diagnoses, including cellulitis, impetigo, herpes zoster and bullous pemphigoid | Per file: public domain, CC0, CC BY or CC BY-SA. Author and licence of every file are in `wikimedia_rows.csv` |
-| 3e | [Open-i](https://openi.nlm.nih.gov) (figures of open-access PubMed Central articles) | Case-report photos of 9 small diagnoses, from articles that are **not** in Derm1M | Per article: CC BY, CC BY-SA, CC0, CC BY-NC or CC BY-NC-SA (looked up in Europe PMC), saved in `openi_rows.csv` |
+| 3d | [Wikimedia Commons](https://commons.wikimedia.org) and Wikipedia (English and 20 other languages) | Photos of 12 small diagnoses, including cellulitis, impetigo, herpes zoster and bullous pemphigoid | Per file: public domain, CC0, CC BY or CC BY-SA. Author and licence of every file in `wikimedia_rows.csv` |
+| 3e | [Open-i](https://openi.nlm.nih.gov) (figures of open-access PubMed Central articles) | Case-report photos of 9 small diagnoses, from articles **not** in Derm1M | Per article: CC BY, CC BY-SA, CC0, CC BY-NC or CC BY-NC-SA (looked up in Europe PMC), saved in `openi_rows.csv` |
 
-**Fitzpatrick17k:** only the Atlas Dermatologico links still work; the DermaAmin links (about 12,600 images) return
-"404 not found". Every download is checked against the md5 fingerprint in the Fitzpatrick17k table. Images the dataset
-authors marked as wrongly labelled are dropped.
+### 🔍 Fitzpatrick17k
 
-**SkinDisNet:** the zip is downloaded once (1.4 GB, mostly augmented copies that are not used) and only the original
-scabies photos are taken out of it. Its other diagnoses are eczema types (eczema is already one of our largest classes)
-or not one of our classes.
+- **Only Atlas Dermatologico links still work:** the DermaAmin links (about 12,600 images) return "404 not found".
+- **Checked:** every download against the md5 fingerprint in the Fitzpatrick17k table.
+- **Dropped:** images the dataset authors marked as wrongly labelled.
 
-**Wikimedia:** Commons labels come from the people who uploaded the photos. Files that are clearly not clinical photos
-of human skin (micrographs, diagrams, drawings, animals, ...) are dropped by their name and categories. Wikimedia
-allows scripts only a few downloads per minute, so the first download takes about two hours.
+### 🔍 SkinDisNet
 
-**Open-i:** Derm1M already has figures of about 25,000 PubMed Central articles and groups them by article. A figure
-from an article with another figure in our validation set would leak into training, so every article that appears
-anywhere in Derm1M is skipped, and each new article is its own group (`pubmed:pmc...`, written like the notebook's
-PubMed groups). Figures are kept for the hand check only when the caption names exactly one of our diagnoses and has
-no sign of histology, dermoscopy, scans, charts, "mimicking"/"differential"/"-like" or before/after treatment.
+- **Download:** the zip once (1.4 GB, mostly unused augmented copies); only the original scabies photos are taken out.
+- **Other diagnoses:** eczema types (eczema is already one of our largest classes) or not our classes.
 
-**Sources checked and not used:** SCIN (already in Derm1M), ISIC/HAM10000 and the Kaggle DermNet set (already in
-Derm1M), PAD-UFES-20 (only adds to classes that are already large), DDI (agreement forbids derivative works; better as a
-test set), PASSION (needs a request form), SD-198 (no official download), Atlas Dermatologico directly and DermNet NZ
-("All rights reserved"), SkinDiseaseBD (197 original photos), and Kaggle/Hugging Face bundles without a clear source or
-licence for each image.
+### 🔍 Wikimedia
 
-## The hand check (`wikimedia_review.csv`, `openi_review.csv`)
+- **Labels:** come from the people who uploaded the photos.
+- **Dropped by name and categories:** files that are clearly not clinical photos of human skin (micrographs, diagrams,
+  drawings, animals, ...).
+- **Slow:** Wikimedia allows scripts only a few downloads per minute; the first download takes about two hours.
 
-For Wikimedia and Open-i only photos marked `keep = yes` in `<source>_review.csv` are used. The file has the columns
-`filename` (as in `tables/<source>_to_review.csv`), `label`, `keep` (`yes` or `no`) and `note`. New photos that are
-not in it yet are listed in `tables/<source>_to_review.csv` and are not used until someone checks them; section 3f
-shows a few of them.
+### 🔍 Open-i
 
-The check asks: is it a clinical photo of human skin, in colour, with no panel that is something else (histology,
-dermoscopy, a chart, an arrow-only close-up of another body part), that plausibly shows the diagnosis? It is **not** a
-dermatologist's confirmation of the diagnosis.
+- **Leak risk:** Derm1M already has figures of about 25,000 PubMed Central articles, grouped by article. A figure from
+  an article with another figure in our validation set would leak into training.
+- **So:** every article anywhere in Derm1M is skipped, and each new article is its own group (`pubmed:pmc...`, like the
+  notebook's PubMed groups).
+- **Kept for the hand check only when** the caption names exactly one of our diagnoses and has no sign of histology,
+  dermoscopy, scans, charts, "mimicking"/"differential"/"-like" or before/after treatment.
 
-## Removing copies of images we already have (section 10a)
+### ❌ Checked and not used
 
-Derm1M already contains some of these photos (for example Atlas Dermatologico images with the "SFS" watermark, some of
-them in the validation set). Training on a copy of a validation image would make the validation score too good, so
-every extra photo is compared with all Derm1M images of our 20 classes (training, recovered subtypes and validation),
-and the extra photos are compared with each other:
+| Source | Why not |
+|---|---|
+| SCIN, ISIC/HAM10000, Kaggle DermNet | Already in Derm1M |
+| PAD-UFES-20 | Only adds to classes that are already large |
+| DDI | The agreement forbids derivative works; better as a test set |
+| PASSION | Needs a request form |
+| SD-198 | No official download |
+| Atlas Dermatologico directly, DermNet NZ | "All rights reserved" |
+| SkinDiseaseBD | Only 197 original photos |
+| Kaggle / Hugging Face bundles | No clear source or licence for each image |
 
-1. A 256-bit fingerprint ("difference hash") of every image; images within 48 bits are candidates.
-   A mirrored copy of the new image is compared too.
-2. For each candidate, both images are shrunk to 16 x 16 colour pixels; an average colour difference of at most 12
-   (0-255 scale) means the same picture.
+---
 
-A fingerprint alone is not enough for skin photos: smooth skin gives similar fingerprints for different photos.
-Checked by eye on Fitzpatrick17k, real copies (resized, re-saved or slightly cropped) had a colour difference of 2-10
-and different photos 12 or more. With the 64-bit fingerprint we first tried, 173 Fitzpatrick17k images counted as
-copies, but almost all of them were different photos; with these two checks 6 do, 5 of them real copies (2 of Derm1M
-validation images) and 1 different photo right at the limit (it errs on the safe side). The removed pairs are saved in
-`tables/derm1m_copies.csv`. If two near-copies among the extra photos have different diagnoses, both are dropped.
-Heavily cropped or recoloured copies can still slip through.
+## 3.  ✋ The hand check (`wikimedia_review.csv`, `openi_review.csv`)
 
-## The same cleaning as the Derm1M training data (section 10a)
+For Wikimedia and Open-i, only photos marked `keep = yes` in `<source>_review.csv` are used.
 
-After that, the extra photos get the checks section 10 gives the Derm1M training images, with the same switches and
-limits. Every image gets frozen ImageNet Swin-T features, and a photo is dropped when it is:
+- **Columns:** `filename` (as in `tables/<source>_to_review.csv`), `label`, `keep` (`yes` or `no`), `note`.
+- **New photos:** listed in `tables/<source>_to_review.csv` and not used until someone checks them; section 3f shows a
+  few.
+- **The question asked:** is it a clinical photo of human skin, in colour, with no panel that is something else
+  (histology, dermoscopy, a chart, an arrow-only close-up of another body part), that plausibly shows the diagnosis?
 
-- the same image or lesion (cosine similarity of at least 0.93) as a Derm1M validation image (`drop_train_copies_of_val`),
-- the same image or lesion as an image with another diagnosis, in Derm1M or among the extra photos
-  (`drop_conflicting_duplicates`),
-- a likely wrong label (`drop_likely_wrong_labels`): a probe trained on the cleaned Derm1M training data gives its
-  label less than 3% and another diagnosis over 60%, and none of its 15 nearest neighbours from other groups has its
+⚠️ **Note:** the hand check is **not** a dermatologist's confirmation of the diagnosis.
+
+---
+
+## 4.  🧬 Removing copies of images we already have (section 10a)
+
+Derm1M already contains some of these photos (for example Atlas Dermatologico images with the "SFS" watermark, some in
+the validation set). Training on a copy of a validation image would make the validation score too good, so every
+extra photo is compared with every Derm1M image of our 20 classes (training, recovered subtypes, validation), and the
+extra photos with each other:
+
+1. **Fingerprint:** a 256-bit "difference hash" of every image; images within 48 bits are candidates. A mirrored copy
+   of the new image is compared too.
+2. **Colour check:** each candidate pair is shrunk to 16 × 16 colour pixels; an average colour difference of at most 12
+   (0–255 scale) means the same picture.
+
+- **Why both:** smooth skin gives similar fingerprints for different photos, so a fingerprint alone is not enough.
+- **Thresholds from checks by eye** on Fitzpatrick17k: real copies (resized, re-saved or slightly cropped) had a
+  colour difference of 2–10; different photos 12 or more.
+- **Effect:** with the 64-bit fingerprint tried first, 173 Fitzpatrick17k images counted as copies, almost all of them
+  different photos. With these two checks 6 do: 5 real copies (2 of Derm1M validation images) and 1 different photo
+  right at the limit (erring on the safe side).
+- **Saved:** the removed pairs in `tables/derm1m_copies.csv`.
+- **Conflicting copies:** if two near-copies among the extra photos have different diagnoses, both are dropped.
+
+⚠️ **Note:** heavily cropped or recoloured copies can still slip through.
+
+---
+
+## 5.  🧹 The same cleaning as the Derm1M training data (section 10a)
+
+The extra photos then get the section 10 checks of the Derm1M training images, with the same switches and limits.
+Every image gets frozen ImageNet Swin-T features, and a photo is dropped when it is:
+
+- **A copy of validation:** the same image or lesion (cosine similarity ≥ 0.93) as a Derm1M validation image
+  (`dropTrainCopiesOfVal`).
+- **A conflicting duplicate:** the same image or lesion as an image with another diagnosis, in Derm1M or among the
+  extra photos (`dropConflictingDuplicates`).
+- **A likely wrong label** (`dropLikelyWrongLabels`): a probe trained on the cleaned Derm1M training data gives its
+  label under 3 % and another diagnosis over 60 %, **and** none of its 15 nearest neighbours from other groups has its
   label.
 
-The YouTube caption check does not apply. Every flag is saved in `tables/external_audit_flags.csv`. The Derm1M
-features are made once and saved in `tables/derm1m_swin_features.npy`.
+- **Not applied:** the YouTube caption check.
+- **Saved:** every flag in `tables/external_audit_flags.csv`; the Derm1M features once, in
+  `tables/derm1m_swin_features.npy`.
 
-## Licences
+---
 
-All sources allow non-commercial research use, like Derm1M (CC BY-NC 4.0). CC BY-SA and CC BY-NC-SA ask that
-anything made from the images is shared under the same licence, and every CC BY licence asks for credit: cite the
-Fitzpatrick17k and SkinDisNet papers and keep `wikimedia_rows.csv` (author, licence and page of every Wikimedia photo)
-and `openi_rows.csv` (article and licence of every Open-i figure) with any trained model or report that uses them.
+## 6.  ⚖️ Licences
+
+- **All sources allow non-commercial research use**, like Derm1M (CC BY-NC 4.0).
+- **Share-alike (CC BY-SA, CC BY-NC-SA):** anything made from the images must be shared under the same licence.
+- **Credit (every CC BY licence):** cite the Fitzpatrick17k and SkinDisNet papers, and keep `wikimedia_rows.csv`
+  (author, licence and page of every Wikimedia photo) and `openi_rows.csv` (article and licence of every Open-i
+  figure) with any trained model or report that uses them.
