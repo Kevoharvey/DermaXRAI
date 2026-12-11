@@ -131,7 +131,19 @@ class CameraActivity : ComponentActivity() {
 
             // ربط الكاميرا بالـ lifecycle
             LaunchedEffect(hasPermission) {
-                if (hasPermission) controller.bindToLifecycle(lifecycleOwner)
+                if (!hasPermission) return@LaunchedEffect
+                controller.bindToLifecycle(lifecycleOwner)
+
+                // Once CameraX knows the device's cameras: if there is no front camera
+                // (common on emulators), use the back camera so the preview is not black
+                controller.initializationFuture.addListener({
+                    val hasFront = controller.hasCamera(CameraSelector.DEFAULT_FRONT_CAMERA)
+                    val hasBack = controller.hasCamera(CameraSelector.DEFAULT_BACK_CAMERA)
+                    if (!hasFront && hasBack) {
+                        isBackCamera = true
+                        controller.cameraSelector = CameraSelector.DEFAULT_BACK_CAMERA
+                    }
+                }, ContextCompat.getMainExecutor(context))
             }
 
             // تحليل الإضاءة + الوجه
@@ -156,11 +168,21 @@ class CameraActivity : ComponentActivity() {
                 uri?.let { openResult(context, it) }
             }
 
-            val flipCamera = {
+            val flipCamera = flip@{
+                // The camera we would switch to
+                val targetCamera =
+                    if (isBackCamera) CameraSelector.DEFAULT_FRONT_CAMERA
+                    else CameraSelector.DEFAULT_BACK_CAMERA
+
+                // Do not switch to a camera the device does not have (the preview would go black)
+                val cameraReady = controller.initializationFuture.isDone
+                if (cameraReady && !controller.hasCamera(targetCamera)) {
+                    Toast.makeText(context, R.string.camera_only_one, Toast.LENGTH_SHORT).show()
+                    return@flip
+                }
+
                 isBackCamera = !isBackCamera
-                controller.cameraSelector =
-                    if (isBackCamera) CameraSelector.DEFAULT_BACK_CAMERA
-                    else CameraSelector.DEFAULT_FRONT_CAMERA
+                controller.cameraSelector = targetCamera
                 if (!isBackCamera) {          // الأمامية مفيهاش فلاش
                     flashOn = false
                     controller.imageCaptureFlashMode = ImageCapture.FLASH_MODE_OFF

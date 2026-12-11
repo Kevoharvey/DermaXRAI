@@ -265,6 +265,7 @@
     <string name="allow_cam">Allow Camera</string>
     <string name="open_settings">Open Settings</string>
     <string name="capture_failed">Capture failed, please try again</string>
+    <string name="camera_only_one">This device has only one camera</string>
     <string name="about_subtitle">more details and who behind DermaXRAI</string>
     <string name="about">About</string>
 </resources>
