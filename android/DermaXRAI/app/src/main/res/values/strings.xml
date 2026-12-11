@@ -236,6 +236,13 @@
     <string name="result_f2_expl">A slight color variation in the cheek area caused by UV response in the surface layer.</string>
     <string name="result_f3_name">Enlarged pores</string>
     <string name="result_f3_expl">Localized pore widening concentrated around the nose and inner cheek area.</string>
+    <string name="result_medicines_title">Generic medicines</string>
+    <string name="result_medicines_for">For: %1$s</string>
+    <string name="result_medicines_none">No approved medicine is listed for this condition.</string>
+    <string name="result_medicines_disclaimer">General information, not a prescription: ask a doctor or pharmacist before using any medicine.</string>
+    <string name="result_medicine_scope_exact">Exact match</string>
+    <string name="result_medicine_scope_related">Related condition</string>
+    <string name="result_medicine_scope_broader">Broader condition</string>
     <string name="result_alert_title">Proactive clinical alert</string>
     <string name="result_alert_body">Consult a qualified dermatologist if the breakouts persist for more than two weeks or are accompanied by painful inflammation.</string>
     <string name="result_disclaimer">This app is for awareness and support, not a final medical diagnosis.</string>

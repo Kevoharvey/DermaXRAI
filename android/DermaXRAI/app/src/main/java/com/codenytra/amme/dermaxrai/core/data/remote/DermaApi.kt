@@ -5,6 +5,7 @@ import android.net.Uri
 import com.codenytra.amme.dermaxrai.BuildConfig
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import org.json.JSONArray
 import org.json.JSONException
 import org.json.JSONObject
 import java.io.IOException
@@ -18,12 +19,32 @@ data class Prediction(
     val probability: Double
 )
 
+/** One generic medicine from the repoDB table, e.g. "Adapalene" with scope "exact". */
+data class Medicine(
+    val genericName: String,
+    /** How close the repoDB condition is to the disease: "exact", "related" or "broader". */
+    val scope: String
+)
+
+/** The generic medicines for the top class (built by notebook section 22, looked up by the server). */
+data class Medicines(
+    /** The class these medicines are for: always the most likely one. */
+    val label: String,
+    /** Most specific first: exact, then related, then broader. Can be empty. */
+    val items: List<Medicine>,
+    /** Why the list is empty (or a remark about it); empty text when there is nothing to say. */
+    val note: String,
+    val disclaimer: String
+)
+
 /** The backend's answer for one photo (backend/server.py, POST /predict). */
 data class ScanResult(
     val scanId: String,
     /** Most likely class first. */
     val predictions: List<Prediction>,
-    val disclaimer: String
+    val disclaimer: String,
+    /** Null when the server has no medicine tables. */
+    val medicines: Medicines?
 )
 
 class ScanException(val reason: Reason, message: String) : Exception(message) {
@@ -122,6 +143,28 @@ object DermaApi {
         return ScanResult(
             scanId = json.getString("scan_id"),
             predictions = predictions,
+            disclaimer = json.optString("disclaimer"),
+            medicines = parseMedicines(json.optJSONObject("medicines"))
+        )
+    }
+
+    /** Reads the "medicines" object; the server sends null when it has no medicine tables. */
+    private fun parseMedicines(json: JSONObject?): Medicines? {
+        if (json == null) return null
+
+        // Each item is one generic medicine and how closely it matches the disease
+        val items = json.optJSONArray("items") ?: JSONArray()
+        val medicines = (0 until items.length()).map { index ->
+            val item = items.getJSONObject(index)
+            Medicine(
+                genericName = item.getString("generic_name"),
+                scope = item.optString("scope")
+            )
+        }
+        return Medicines(
+            label = json.optString("label"),
+            items = medicines,
+            note = json.optString("note"),
             disclaimer = json.optString("disclaimer")
         )
     }
