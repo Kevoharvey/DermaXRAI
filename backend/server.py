@@ -40,8 +40,8 @@ sys.path.insert(0, str(REPO_ROOT / "model"))
 from dermaxrai_predictor import DermaXRAIPredictor  # noqa: E402
 
 DEFAULT_WEIGHTS = [
-    REPO_ROOT / "model" / "convnext_base_22k_v1_model.pth",
-    REPO_ROOT / "model" / "convnext_base_22k_cap16_v1_model.pth",
+    REPO_ROOT / "model" / "convnext_base_22k_cleandata_v2_model.pth",
+    REPO_ROOT / "model" / "convnext_base_22k_cleandata_noyt_v2_model.pth",
 ]
 DEFAULT_MAX_UPLOAD_MB = 15
 MEDICINE_DIR = REPO_ROOT / "medicine"
