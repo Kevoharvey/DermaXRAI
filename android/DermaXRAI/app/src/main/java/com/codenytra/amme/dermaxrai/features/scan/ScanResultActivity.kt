@@ -117,7 +117,7 @@ class ScanResultActivity : ComponentActivity() {
                                     )
                                 }
                             },
-                            actions = {
+                            /*actions = {
                                 IconButton(onClick = {
 
                                 }) {
@@ -126,7 +126,7 @@ class ScanResultActivity : ComponentActivity() {
                                         contentDescription = "Info"
                                     )
                                 }
-                            }
+                            }*/
                         )
                     },
                     modifier = Modifier.fillMaxSize()
@@ -202,12 +202,12 @@ fun ScanResultScreen(
                 .padding(top = 8.dp, bottom = 24.dp)
         ) {
             StatusRow(scanId)
-            Spacer(Modifier.height(16.dp))
+            /*Spacer(Modifier.height(16.dp))
             MapCard(
                 visible = mapVisible,
                 onToggle = { mapVisible = !mapVisible },
                 spots = spots
-            )
+            )*/
             Spacer(Modifier.height(20.dp))
 
             Row(
@@ -238,7 +238,26 @@ fun ScanResultScreen(
             DisclaimerBar()
             Spacer(Modifier.height(16.dp))
 
-            ActionButtons(onExportPdf, onOpenRoutine)
+//            ActionButtons(onExportPdf, onOpenRoutine)
+            val derma = MaterialTheme.derma
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(56.dp)
+                    .clip(CircleShape)
+                    .background(Brush.horizontalGradient(listOf(derma.ctaStart, derma.ctaEnd)))
+                    .clickable(role = Role.Button, onClick = onExportPdf),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.Center
+            ) {
+                Icon(Icons.Rounded.PictureAsPdf, null, tint = derma.buttonText, modifier = Modifier.size(22.dp))
+                Spacer(Modifier.width(8.dp))
+                Text(
+                    text = stringResource(R.string.result_export_pdf),
+                    style = dermaType(15, 22, FontWeight.Medium),
+                    color = derma.buttonText
+                )
+            }
         }
     }
 }

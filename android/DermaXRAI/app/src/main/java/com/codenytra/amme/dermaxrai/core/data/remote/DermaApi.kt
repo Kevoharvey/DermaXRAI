@@ -59,6 +59,7 @@ object DermaApi {
         val connection = try {
             url.openConnection() as HttpURLConnection
         } catch (e: IOException) {
+            android.util.Log.e("DermaApi", "Request to $url failed", e)
             throw ScanException(ScanException.Reason.NETWORK, e.message ?: "Network error")
         }
         try {
@@ -85,6 +86,7 @@ object DermaApi {
             }
             parse(body)
         } catch (e: IOException) {
+            android.util.Log.e("DermaApi", "Request to $url failed", e)
             throw ScanException(ScanException.Reason.NETWORK, e.message ?: "Network error")
         } catch (e: JSONException) {
             throw ScanException(ScanException.Reason.SERVER, "Unexpected answer from the server")

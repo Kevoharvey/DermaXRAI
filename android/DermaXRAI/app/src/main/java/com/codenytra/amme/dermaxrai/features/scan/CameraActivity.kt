@@ -253,12 +253,7 @@ class CameraActivity : ComponentActivity() {
                                     }
                                 )
                             },
-                            onFlipCamera = {
-                                controller.cameraSelector =
-                                    if (controller.cameraSelector == CameraSelector.DEFAULT_FRONT_CAMERA)
-                                        CameraSelector.DEFAULT_BACK_CAMERA
-                                    else CameraSelector.DEFAULT_FRONT_CAMERA
-                            },
+                            onFlipCamera = flipCamera,
                             onCapture = { takePhoto(context, controller) },
                             onGallery = {
                                 galleryLauncher.launch(
