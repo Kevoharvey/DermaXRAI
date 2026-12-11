@@ -2,6 +2,7 @@
 
 - **Covers:** what DermaXRAI is for, how it is built, how it grew, where it stands and how to present it.
 - **Describes:** branch `feature/disease-medicine-dataset` at commit `798a966` (4 December 2026).
+- **Model results updated:** 11 December 2026, when the backend switched to the two cleaned-data v2 models.
 - **Line-by-line companion:** **Version 1**
   ([`version1_code_walkthrough/`](version1_code_walkthrough/00_scope_and_reading_guide.md)), cited here as
   "V1 Part N".
@@ -169,7 +170,8 @@ From the 67 commits in `git log` and the dated reports in `model/`.
 
 ### How the model improved
 
-Internal validation, from `model/convnext_experiments.md`:
+Internal validation, from `model/convnext_experiments.md`. The first five rows use the older split (9,169
+validation images, all of them scored):
 
 | Step | Model | Accuracy | Macro F1 |
 |---|---|---:|---:|
@@ -177,9 +179,17 @@ Internal validation, from `model/convnext_experiments.md`:
 | Fine-tune layer 4 | ResNet18 (`gpu_run_1`) | 0.5119 | 0.4279 |
 | New backbone | ConvNeXt-Tiny | 0.5716 | 0.5106 |
 | Bigger pre-training | ConvNeXt-Base, ImageNet-22K | 0.6084 | 0.5568 |
-| Ensemble | Base + Base (cap 16 frames/video) | **0.6152** | **0.5671** |
+| Ensemble | Base + Base (cap 16 frames/video) | 0.6152 | 0.5671 |
 
-- **Gains came from:** better backbones.
+From 10 December 2026 the scores use the current split and the "clean, max 5 per group" view (6,351 validation images:
+no copies or unhelpful frames, at most 5 per video, post, article or page):
+
+| Step | Model | Accuracy | Macro F1 |
+|---|---|---:|---:|
+| Same ensemble, new view | Base + Base (cap 16 frames/video) | 0.627 | 0.563 |
+| Cleaned data + extra images | Base (`cleandata_v2`) + Base without YouTube (`cleandata_noyt_v2`) | **0.640** | **0.572** |
+
+- **Gains came from:** better backbones, then cleaner training data.
 - **Did not help (not kept):** stronger augmentation, knowledge distillation, weight soup, test-time flipping.
 - **Working method:** feature branches → `dev` → pull requests into `main` (#11, #13, #14, #15), as the README asks.
   Branches still on the remote: `fix/move-inference-files`, `update-model`, `feature/backend-api`.
@@ -299,7 +309,8 @@ pytest backend/
 ### 8.4 Reproduce the model
 
 1. Run `model/mainmodel.ipynb` sections 1–11 (data).
-2. Then Part 3 (sections 20–24) with `runs_to_train = ["convnext_base_22k_v1", "convnext_base_22k_cap16_v1"]`.
+2. Then the ConvNeXt cells of Part 2 with `runsToTrain = ["convnext_base_22k_cleandata_v2", "convnext_base_22k_cleandata_noyt_v2"]`
+   (`modelName = "convnext"`, `useExternalImages = True`; see `model/convnext_experiments.md`, section 6).
 
 It needs:
 
@@ -320,7 +331,7 @@ It needs:
 | Class weighting (`1/√count`), label smoothing 0.1 | Handle imbalance and noisy labels | Section 21 |
 | Transfer learning, ConvNeXt-Base 22K | Strong pretrained features for a small, noisy dataset | Sections 20–22 |
 | AdamW, warmup + cosine, fp16, gradient accumulation, drop-path | Stable, memory-efficient fine-tuning on a 6 GB GPU | Section 21 |
-| Probability-averaging ensemble | +0.010 macro F1 | Sections 23–24, predictor |
+| Probability-averaging ensemble | +0.009 to +0.010 macro F1 over one model | Sections 23–24, predictor |
 | Graph connected components for CV units | Keep near-duplicate clusters inside one fold | Section 27 |
 | ICC → sRGB, pad-to-square preprocessing | Same colours and geometry as training | Predictor |
 | Face count + mean luma | Simple photo-quality gate | `FaceQualityAnalyzer` |
@@ -337,7 +348,7 @@ More detail: V1 Part 12, section 4; line by line: V1 Parts 3–9.
 | Test | What it checks | Result |
 |---|---|---|
 | `backend/test_server.py` (10 test functions, 11 cases) | Health endpoint; ranked prediction format; default `top_k` = 3; `top_k` limits (422, two cases); not an image (400); truncated image (400); empty body (400); oversize (413); multipart form (415); curl's default content type accepted | **11 passed in 1.59 s**: re-run while writing (4 Dec 2026, project `.venv`) |
-| Predictor vs training evaluation | Same class on 30 validation images | 30 / 30, probabilities within 0.0016 (`model/convnext_experiments.md`; not re-run) |
+| Predictor vs training evaluation | Same class on 30 validation images | Earlier pair: 30 / 30, within 0.0016. Current pair: 30 / 30, within 0.0019 (re-run 11 Dec 2026) |
 | Corrupt ICC profile | Edge case in the predictor | Fails with HTTP 400 rather than a warning: checked by hand on 4 Dec 2026 (V1 Part 3) |
 | Notebook leak checks | No file or group in both training and validation | Assertions in sections 9 and 10 (V1 Part 4) |
 | Medicine table checks | Every label mapped; valid scopes; indications exist in repoDB; no stale exclusions | Four assertions in section 28; tables built on 4 Dec 2026 (V1 Part 7) |
@@ -356,7 +367,7 @@ for this documentation. The model has no independent test set.
 | Confusion-matrix plot hid five diagnoses | Notebook review | Plot and report corrected | §5 |
 | Validation crop did not match training; no class-frequency correction | Comparing transforms | Commit `4d20db2` | git |
 | Missing downloads could silently change the class list | Data review | Require the 20 labels and 95 % coverage | `data_review.md` |
-| Label noise in YouTube frames | Error analysis by source | Cap of 16 frames per video in one ensemble member; audit flags | `convnext_experiments.md` |
+| Label noise in YouTube frames | Error analysis by source | Cap of 16 frames per video (earlier pair); audit flags; the current pair trains on cleaned data, one model without YouTube | `convnext_experiments.md` |
 | Wrong repoDB link (404) | User report | `.v1` DOI in `medicine/README.md` and cell 65 | This session |
 
 ---
@@ -381,7 +392,7 @@ for this documentation. The model has no independent test set.
 
 | Component | Status |
 |---|---|
-| Model | Trained; two-model ensemble at internal accuracy 0.6152, macro F1 0.5671. Cross-validation written but not run; no independent test |
+| Model | Trained; two-model ensemble at accuracy 0.640, macro F1 0.572 on "clean, max 5 per group" (updated 11 Dec 2026). Cross-validation 3 of 5 folds done; no independent test |
 | Inference module | Complete; used by the server |
 | Backend | Complete for local or trusted-network use; 11 tests pass; no authentication |
 | Android scan flow | Complete end to end against the local server (debug build) |
@@ -406,6 +417,7 @@ conditions from a ConvNeXt ensemble.
 - **Prediction path:** identical preprocessing in training and serving, clear HTTP errors, tests, debug/release
   network rules.
 - **Measured progress:** every model change compared on the same split; macro F1 0.42 → 0.57.
+- **Cleaner data paid off:** the cleaned-data pair beats the earlier pair (0.640 against 0.627 accuracy on the clean view).
 
 **Weakest parts:**
 
@@ -416,7 +428,7 @@ conditions from a ConvNeXt ensemble.
 **Next steps (suggestions):**
 
 1. Make the app's text match what it does.
-2. Run the cross-validation and report a held-out score.
+2. Finish the cross-validation (3 of 5 folds done) and report a held-out score.
 3. Add a "not sure" answer.
 4. Connect the medicine tables after a clinical review.
 
@@ -433,8 +445,9 @@ such as eczema, psoriasis, melanoma or acne, with their probabilities and a remi
 Behind it is a deep-learning model we trained on Derm1M, a large public dermatology dataset. The data was very noisy,
 so most of our work went into cleaning it: removing duplicates, keeping frames of the same video on the same side of
 the split, and auditing suspicious labels. We compared several models on the same validation set: ResNet18 reached a
-macro F1 of 0.43, and moving to ConvNeXt-Base pre-trained on ImageNet-22K and averaging two such models reached 0.57,
-with 61.5 % accuracy across 20 classes.
+macro F1 of 0.43, and moving to ConvNeXt-Base pre-trained on ImageNet-22K and averaging two such models reached 0.57.
+Training those two models on the cleaned data brought the accuracy to 64 % across 20 classes, on validation images
+without copies and with at most five per source.
 
 The server is a FastAPI service that repeats exactly the same image preprocessing as training. The app is written in
 Kotlin with Jetpack Compose, uses CameraX and ML Kit for the live photo check, and has onboarding, a theme switch and a
@@ -450,17 +463,19 @@ care-routine screen. It is a research project, not a medical device.
 2. **Audit:** flag generic caption frames, near-duplicates, training copies of validation images, conflicting labels
    and likely wrong labels (by neighbour vote). These give the "clean" scoring view.
 3. **Models:** baselines ResNet18 and Swin-Tiny. Final: two ConvNeXt-Base (ImageNet-22K) models, all layers
-   fine-tuned for 6 epochs:
+   fine-tuned for 6 epochs on the cleaned data plus checked extra images from outside Derm1M:
    - AdamW: learning rate 1e-4 backbone, 1e-3 head, weight decay 0.05;
    - 1 warmup epoch, then cosine;
    - cross-entropy with `1/√count` class weights and label smoothing 0.1;
    - drop-path 0.3;
    - fp16, effective batch 32.
 
-   The second model caps each YouTube video at 16 frames. Their probabilities are averaged.
-4. **Results:** internal validation accuracy 0.6152, macro F1 0.5671; without YouTube frames 0.6743 / 0.6106.
-   - Best classes: seborrheic keratoses (F1 0.86), molluscum (0.73), nevus (0.71).
-   - Weakest: folliculitis (0.39), pityriasis rosea (0.42), scabies (0.42).
+   The second model leaves out every YouTube frame. Their probabilities are averaged.
+4. **Results:** on "clean, max 5 per group" (6,351 images) accuracy 0.640, macro F1 0.572; without YouTube frames
+   0.669 / 0.592. The earlier pair (full data, and at most 16 frames per video): 0.627 / 0.563.
+   - Best classes: seborrheic keratoses (F1 0.85), molluscum (0.74), nevus (0.74).
+   - Weakest: bullous pemphigoid (0.32), rosacea (0.36), scabies (0.36).
+   - Weak on YouTube frames (0.358 accuracy), which are often mislabelled.
 5. **Serving:** `DermaXRAIPredictor` loads the checkpoints (they store the class list and architecture).
    - Each image: EXIF rotation → ICC to sRGB → pad with the ImageNet mean colour → resize to 224 → normalise → both
      models → average the softmax → top k.
@@ -485,14 +500,18 @@ care-routine screen. It is a research project, not a medical device.
 3. **Are your scores reliable?**
    - They are internal validation scores; the same set chose the best epoch and the ensemble, so they are slightly
      optimistic.
-   - The 5-fold cross-validation (section 27) never lets held-out images choose the model, but it was not run yet
-     (5–7 GPU hours).
+   - The 5-fold cross-validation (section 21) never lets held-out images choose the model. 3 of 5 folds are done:
+     0.589 accuracy, 0.542 macro F1 on all their held-out images.
+   - We quote the "clean, max 5 per group" view: no copies of training images or unhelpful frames, and at most 5
+     images per source, so one long video cannot dominate the score.
 4. **Why is accuracy higher without YouTube frames?**
-   - YouTube frames are 26.5 % of validation but 38 % of errors.
+   - YouTube frames are 28.7 % of validation but 43.8 % of the current pair's errors.
    - Many are labelled psoriasis but show moles or melanomas, so part of the "error" is label noise.
-5. **What does `cap16` mean?**
-   - The second ensemble member trained with at most 16 frames per YouTube video, so long (often mislabelled) videos
-     do not dominate training.
+5. **Why does one model leave out YouTube, and what was `cap16`?**
+   - `cleandata_noyt_v2` trains without any YouTube frames; it scores the same as the model with them on the clean
+     view (0.630), and averaging the two helps.
+   - `cap16` was the earlier pair's second model: at most 16 frames per YouTube video, so long (often mislabelled)
+     videos did not dominate training.
 
 #### Model
 
@@ -556,7 +575,7 @@ care-routine screen. It is a research project, not a medical device.
     - For each label: approved generic medicines from repoDB, using a hand-checked mapping and exclusions.
     - General reference information, not prescriptions; a dermatologist or pharmacist must review them first.
 21. **What next?**
-    - Run cross-validation and add a held-out test.
+    - Finish the cross-validation and add a held-out test.
     - Add a confidence threshold.
     - Build a real explanation map (Grad-CAM/XRAI).
     - Make the app's text match its features; add scan history.

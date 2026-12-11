@@ -8,12 +8,12 @@ ImageNet mean/std normalisation.
 
 Usage:
     from dermaxrai_predictor import DermaXRAIPredictor
-    predictor = DermaXRAIPredictor(["convnext_base_22k_v1_model.pth",
-                                    "convnext_base_22k_cap16_v1_model.pth"])
+    predictor = DermaXRAIPredictor(["convnext_base_22k_cleandata_v2_model.pth",
+                                    "convnext_base_22k_cleandata_noyt_v2_model.pth"])
     result = predictor.predict("photo.jpg", top_k=3)
 
 Command line:
-    python dermaxrai_predictor.py photo.jpg --weights convnext_base_22k_v1_model.pth convnext_base_22k_cap16_v1_model.pth
+    python dermaxrai_predictor.py photo.jpg --weights convnext_base_22k_cleandata_v2_model.pth convnext_base_22k_cleandata_noyt_v2_model.pth
 
 The output is a research model, not a medical diagnosis.
 """
@@ -33,7 +33,10 @@ STD = np.array([0.229, 0.224, 0.225], dtype=np.float32)
 PAD_COLOR = (124, 116, 104)
 
 # Known good weight files (SHA-256). A file with another hash still loads, with a warning.
+# The first two are the backend's models; the last two are its earlier pair.
 KNOWN_WEIGHTS = {
+    "b817f697e67bea54d510416b17f10a7ac26a4d57c66c8eb00ea882cb5216504e": "convnext_base_22k_cleandata_v2_model.pth",
+    "376954714d7137c257741f97bde7c65fac5b90efe88dc1de050180f988f8c696": "convnext_base_22k_cleandata_noyt_v2_model.pth",
     "a89806d65e58b7c186ad30bfd46a968fdeaaebb7c12090379225495f008e17ce": "convnext_base_22k_v1_model.pth",
     "ce3f850c226cca4778a5d9b1a34a3a30dec78242eb933b51507a91a51cd7cf97": "convnext_base_22k_cap16_v1_model.pth",
 }
