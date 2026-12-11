@@ -12,8 +12,10 @@ import com.codenytra.amme.dermaxrai.R
 import com.codenytra.amme.dermaxrai.core.data.remote.DermaApi
 import com.codenytra.amme.dermaxrai.core.data.remote.ScanException
 import com.codenytra.amme.dermaxrai.core.data.remote.ScanResult
+import com.codenytra.amme.dermaxrai.core.utils.LastScanStore
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
+import kotlin.math.roundToInt
 
 sealed interface ScanUiState {
     data object Loading : ScanUiState
@@ -56,7 +58,16 @@ class ScanResultViewModel(application: Application) : AndroidViewModel(applicati
         state = ScanUiState.Loading
         job = viewModelScope.launch {
             state = try {
-                ScanUiState.Success(DermaApi.analyze(getApplication<Application>(), uri))
+                val result = DermaApi.analyze(getApplication<Application>(), uri)
+                LastScanStore.save(
+                    getApplication<Application>(),
+                    result.predictions.map {
+                        it.displayName to (it.probability * 100).roundToInt()
+                    }
+                )
+                if (uri.scheme == "file") uri.path?.let { java.io.File(it).delete() }
+                ScanUiState.Success(result)
+                ScanUiState.Success(result)
             } catch (e: ScanException) {
                 when (e.reason) {
                     ScanException.Reason.NO_IMAGE ->
