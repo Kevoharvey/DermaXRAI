@@ -54,11 +54,11 @@ fun WelcomeHeader() {
 
         Spacer(Modifier.height(4.dp))
 
-        Text(
+        /*Text(
             text = stringResource(R.string.home_welcome_title),
             style = dermaType(32, 40, FontWeight.Bold),
             color = derma.heading
-        )
+        )*/
         Text(
             text = stringResource(R.string.app_name),
             style = dermaType(32, 40, FontWeight.Bold),

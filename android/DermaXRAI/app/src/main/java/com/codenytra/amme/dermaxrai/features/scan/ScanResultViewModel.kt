@@ -12,8 +12,10 @@ import com.codenytra.amme.dermaxrai.R
 import com.codenytra.amme.dermaxrai.core.data.remote.DermaApi
 import com.codenytra.amme.dermaxrai.core.data.remote.ScanException
 import com.codenytra.amme.dermaxrai.core.data.remote.ScanResult
+import com.codenytra.amme.dermaxrai.core.utils.LastScanStore
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
+import kotlin.math.roundToInt
 
 sealed interface ScanUiState {
     data object Loading : ScanUiState
@@ -25,6 +27,9 @@ sealed interface ScanUiState {
         val canRetry: Boolean = true
     ) : ScanUiState
 }
+
+/** Lowest probability (0.40 = 40%) the top class needs before the result is shown. */
+const val MIN_CONFIDENCE = 0.40
 
 /** Sends the photo to the backend once and keeps the answer across screen rotations. */
 class ScanResultViewModel(application: Application) : AndroidViewModel(application) {
@@ -56,7 +61,24 @@ class ScanResultViewModel(application: Application) : AndroidViewModel(applicati
         state = ScanUiState.Loading
         job = viewModelScope.launch {
             state = try {
-                ScanUiState.Success(DermaApi.analyze(getApplication<Application>(), uri))
+                val result = DermaApi.analyze(getApplication<Application>(), uri)
+                if (uri.scheme == "file") uri.path?.let { java.io.File(it).delete() }
+
+                // The model is unsure about this photo when even its best class is below
+                // MIN_CONFIDENCE: show "not available to scan" instead of the predictions,
+                // and do not save it as the last scan.
+                val topProbability = result.predictions.maxOfOrNull { it.probability } ?: 0.0
+                if (topProbability < MIN_CONFIDENCE) {
+                    ScanUiState.Error(R.string.result_error_low_confidence, canRetry = false)
+                } else {
+                    LastScanStore.save(
+                        getApplication<Application>(),
+                        result.predictions.map {
+                            it.displayName to (it.probability * 100).roundToInt()
+                        }
+                    )
+                    ScanUiState.Success(result)
+                }
             } catch (e: ScanException) {
                 when (e.reason) {
                     ScanException.Reason.NO_IMAGE ->
