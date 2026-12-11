@@ -30,6 +30,7 @@ import androidx.compose.material.icons.automirrored.rounded.ArrowBackIos
 import androidx.compose.material.icons.rounded.Eco
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Layers
+import androidx.compose.material.icons.rounded.Medication
 import androidx.compose.material.icons.rounded.PictureAsPdf
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.TableChart
@@ -70,6 +71,8 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.codenytra.amme.dermaxrai.R
+import com.codenytra.amme.dermaxrai.core.data.remote.Medicine
+import com.codenytra.amme.dermaxrai.core.data.remote.Medicines
 import com.codenytra.amme.dermaxrai.core.data.remote.ScanResult
 import com.codenytra.amme.dermaxrai.ui.Dot
 import com.codenytra.amme.dermaxrai.ui.IconCircle
@@ -143,7 +146,8 @@ class ScanResultActivity : ComponentActivity() {
                         is ScanUiState.Success -> ScanResultScreen(
                             modifier = contentModifier,
                             scanId = state.result.scanId,
-                            findings = state.result.toFindings()
+                            findings = state.result.toFindings(),
+                            medicines = state.result.medicines
                         )
                     }
                 }
@@ -183,6 +187,8 @@ fun ScanResultScreen(
     scanId: String,
     findings: List<Finding>,
     modifier: Modifier = Modifier,
+    /** Generic medicines for the top finding; null hides the section. */
+    medicines: Medicines? = null,
     spots: List<HeatSpot> = sampleSpots,
     onExportPdf: () -> Unit = {},
     onOpenRoutine: () -> Unit = {}
@@ -230,6 +236,15 @@ fun ScanResultScreen(
 
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 findings.forEachIndexed { i, f -> FindingCard(i + 1, f) }
+            }
+
+            // The medicines follow the most likely finding; hidden when the server has no medicine tables
+            if (medicines != null) {
+                Spacer(Modifier.height(20.dp))
+                MedicinesSection(
+                    medicines = medicines,
+                    diseaseName = findings.firstOrNull()?.name ?: medicines.label
+                )
             }
 
             Spacer(Modifier.height(16.dp))
@@ -523,6 +538,134 @@ private fun IconCircleNumber(n: Int) {
     }
 }
 
+// ───────────────────────── Medicines ─────────────────────────
+
+/** How many medicines the card shows: always the top ones, never more. */
+private const val MEDICINES_SHOWN = 2
+
+@Composable
+private fun MedicinesSection(medicines: Medicines, diseaseName: String) {
+    val derma = MaterialTheme.derma
+    val colors = MaterialTheme.colorScheme
+
+    // Section title, same style as "Detected skin challenges"
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceBetween
+    ) {
+        Text(
+            text = stringResource(R.string.result_medicines_title),
+            style = dermaType(20, 28, FontWeight.Medium),
+            color = colors.onSurface
+        )
+        Text(
+            text = stringResource(R.string.result_medicines_for, diseaseName),
+            style = dermaType(11, 16),
+            color = colors.onSurfaceVariant
+        )
+    }
+    Spacer(Modifier.height(10.dp))
+
+    Panel(
+        shape = RoundedCornerShape(28.dp),
+        color = derma.card,
+        withShadow = true,
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Column(modifier = Modifier.padding(16.dp)) {
+            if (medicines.items.isEmpty()) {
+                // No medicine for this disease: say why (the note comes from the medicine table)
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    IconCircle(
+                        icon = Icons.Rounded.Medication,
+                        size = 32.dp,
+                        container = derma.chipSoft,
+                        tint = derma.peach,
+                        iconSize = 18.dp
+                    )
+                    Text(
+                        text = medicines.note.ifBlank { stringResource(R.string.result_medicines_none) },
+                        modifier = Modifier.weight(1f),
+                        style = dermaType(13, 20),
+                        color = colors.onSurfaceVariant
+                    )
+                }
+            } else {
+                // Only the top medicines (the list is already most specific first)
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    medicines.items.take(MEDICINES_SHOWN).forEach { MedicineRow(it) }
+                }
+            }
+
+            Spacer(Modifier.height(12.dp))
+
+            // "Not a prescription" box, styled like the XRAI explanation box
+            Panel(shape = RoundedCornerShape(24.dp), color = derma.zoneBox, modifier = Modifier.fillMaxWidth()) {
+                Row(
+                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Icon(Icons.Rounded.Info, null, tint = derma.peach, modifier = Modifier.size(18.dp))
+                    Text(
+                        text = medicines.disclaimer.ifBlank { stringResource(R.string.result_medicines_disclaimer) },
+                        modifier = Modifier.weight(1f),
+                        style = dermaType(12, 20),
+                        color = colors.onSurfaceVariant
+                    )
+                }
+            }
+        }
+    }
+}
+
+/** One medicine: pill icon, generic name, and how closely it matches the disease. */
+@Composable
+private fun MedicineRow(medicine: Medicine) {
+    val derma = MaterialTheme.derma
+
+    // "exact" / "related" / "broader" from the medicine table; anything else shows no chip
+    val scopeText = when (medicine.scope) {
+        "exact" -> R.string.result_medicine_scope_exact
+        "related" -> R.string.result_medicine_scope_related
+        "broader" -> R.string.result_medicine_scope_broader
+        else -> null
+    }
+
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(10.dp)
+    ) {
+        IconCircle(
+            icon = Icons.Rounded.Medication,
+            size = 32.dp,
+            container = derma.chipSoft,
+            tint = derma.peach,
+            iconSize = 18.dp
+        )
+        Text(
+            text = medicine.genericName,
+            modifier = Modifier.weight(1f),
+            style = dermaType(14, 20, FontWeight.Medium),
+            color = MaterialTheme.colorScheme.onSurface
+        )
+        if (scopeText != null) {
+            Panel(shape = CircleShape, color = derma.zoneBox) {
+                Text(
+                    text = stringResource(scopeText),
+                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+                    style = dermaType(10, 14),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        }
+    }
+}
+
 // ───────────────────────── Alert + actions ─────────────────────────
 
 @Composable
@@ -719,16 +862,29 @@ private fun sampleFindings() = listOf(
     Finding(45, stringResource(R.string.result_f3_name), stringResource(R.string.result_f3_expl))
 )
 
-@Preview(showBackground = true, widthDp = 390, heightDp = 1600, locale = "ar")
+// Sample medicines for the previews (the first acne rows of medicine/disease_medicines.csv)
+private val sampleMedicines = Medicines(
+    label = "acne",
+    items = listOf(
+        Medicine("Adapalene", "exact"),
+        Medicine("Azelaic Acid", "exact"),
+        Medicine("Benzoyl peroxide", "exact"),
+        Medicine("Clindamycin", "exact")
+    ),
+    note = "",
+    disclaimer = ""
+)
+
+@Preview(showBackground = true, widthDp = 390, heightDp = 2000, locale = "ar")
 @Composable
 private fun ResultLightPreview() {
-    DermaXRAITheme(darkTheme = false) { ScanResultScreen("DX-8492", sampleFindings()) }
+    DermaXRAITheme(darkTheme = false) { ScanResultScreen("DX-8492", sampleFindings(), medicines = sampleMedicines) }
 }
 
-@Preview(showBackground = true, widthDp = 390, heightDp = 1600, locale = "ar")
+@Preview(showBackground = true, widthDp = 390, heightDp = 2000, locale = "ar")
 @Composable
 private fun ResultDarkPreview() {
-    DermaXRAITheme(darkTheme = true) { ScanResultScreen("DX-8492", sampleFindings()) }
+    DermaXRAITheme(darkTheme = true) { ScanResultScreen("DX-8492", sampleFindings(), medicines = sampleMedicines) }
 }
 
 @Preview(showBackground = true, widthDp = 390, heightDp = 800)
