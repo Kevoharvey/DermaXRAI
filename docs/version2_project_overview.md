@@ -13,7 +13,7 @@ skin health awareness.
 
 **DermaXRAI** (*Derma-X-R{AI}* in the README) is a skin-disease image classifier with an Android app.
 
-- **How it works:** the user photographs a skin problem → the app sends it to a Python server → the server returns
+- **How it works:** the user photographs a skin problem → the model inside the app analyses it, offline → the app shows
   the **3 most likely of 20 conditions** with probabilities, and the generic medicines approved for the most likely
   one.
 - **The name:** *derma* (skin) + *X-ray* + *XAI* (explainable AI).
@@ -32,7 +32,8 @@ scabies, seborrheic keratoses, squamous cell carcinoma, urticaria, vitiligo.
 |---|---|---|
 | Model training | `model/mainmodel.ipynb` | One notebook downloads and cleans Derm1M and the extra photos, trains and compares models, and builds the medicine tables |
 | Data exploration | `EDANotebook.ipynb` | A separate notebook: the data before cleaning, the cleaning log, the data after, and the extra datasets |
-| Inference and API | `model/dermaxrai_predictor.py`, `backend/` | A FastAPI server loads the two trained models and answers `POST /predict` with classes and medicines |
+| Inference and API | `model/dermaxrai_predictor.py`, `backend/` | An optional FastAPI server with the same two models, for testing on a computer; the app does not use it |
+| Phone model | `model/convert_to_litert.py` | Turns the two trained models into one LiteRT file for the app |
 | Android app | `android/DermaXRAI/` | Kotlin/Jetpack Compose app: onboarding, a camera with a face-and-light check, a result screen with medicines, care screens |
 | Medicine data | `medicine/` | Tables linking each label to approved generic medicines from repoDB |
 
@@ -51,18 +52,18 @@ The README's "Project goals" and the app's screens, compared with the code.
 | F3 | Check photo quality before capture | App design | **Implemented** | ML Kit face count + brightness |
 | F4 | Show the prediction with probabilities | README goal | **Implemented** | Result screen lists the top 3 |
 | F5 | Evaluate the model with suitable metrics | README goal | **Implemented** | Accuracy, macro F1 and per-class reports on internal validation |
-| F6 | Connect the model to the app | README goal | **Implemented** | Through a FastAPI server |
+| F6 | Connect the model to the app | README goal | **Implemented** | Both networks run inside the app with LiteRT |
 | F7 | Light/dark/system theme | App screens | **Implemented** | `ThemeViewModel` + `ThemePreferences` |
-| F8 | Medicine information per condition | Commits `7562cb3`, `d352b31` | **Implemented** | Server adds `medicines` for the top class; the result screen shows the first two |
-| F9 | Medical disclaimer and guidance | README, app | **Implemented** | Onboarding page 3, home pill, result screen, medicines box, About; the server sends two (prediction and medicines) |
+| F8 | Medicine information per condition | Commits `7562cb3`, `d352b31` | **Implemented** | `MedicineTable` looks up the top class; the result screen shows the first two |
+| F9 | Medical disclaimer and guidance | README, app | **Implemented** | Onboarding page 3, home pill, result screen, medicines box, About |
 
 ### 2.2 Non-functional requirements
 
 | Requirement | Status | Evidence |
 |---|---|---|
-| Privacy: the server does not store photos | **Met** | Photo kept in memory only; images and predictions are not logged (`backend/README.md`) |
+| Privacy: photos stay on the phone | **Met** | The app has no internet permission; camera photos are deleted after the analysis |
 | Robust input handling | **Met** | 400 / 413 / 415 / 422 responses, tested (section 10) |
-| Response time | **Met** | About 1 s per photo on an Apple-silicon CPU (`backend/README.md`) |
+| Response time | **Met on the emulator** | About 1 s per photo in the Android emulator on an Apple-silicon Mac; not yet measured on a real phone |
 | Reproducibility | **Met** | Fixed seeds, pinned dataset revision, pinned `timm`, crash-resume of training runs |
 | Hardware | **Met** | Training and inference run on CUDA, Apple-silicon MPS or CPU |
 | Licensing | **Met** | Derm1M CC BY-NC 4.0, used for non-commercial research; extra photos used under their own licences and credited per file; the repoDB paper (CC BY 4.0) is cited |
@@ -87,8 +88,9 @@ The README's "Project goals" and the app's screens, compared with the code.
 | Language (app) | Kotlin | 2.2.10 | Android app |
 | UI | Jetpack Compose, Material 3 | Compose BOM 2025.12.00 | All screens |
 | Camera | CameraX | 1.4.2 / 1.6.2 (both declared) | Preview and capture |
+| On-device ML | LiteRT | 2.1.0 | Runs the skin model on the phone |
 | On-device ML | ML Kit face detection | 16.1.7 | Face count in the quality check |
-| Networking | `HttpURLConnection`, `org.json`, coroutines | Android built-in | Upload and parse |
+| Photo rotation | AndroidX ExifInterface | 1.4.1 | Turns camera photos upright |
 | Build | Gradle, Android Gradle Plugin | 9.5.0, AGP 9.3.3; JDK 21 daemon; Java 11 target | Android build |
 | Android levels | minSdk / targetSdk / compileSdk | 26 / 36 / 37 | Android 8.0 and newer |
 | Medicine data | repoDB (Brown & Patel 2017) | figshare item 3811674 v1 | Drug–indication pairs |
@@ -110,32 +112,26 @@ flowchart TB
         T --> W[(Two .pth weight files)]
         R[(repoDB)] --> M[(medicine/*.csv)]
     end
-    subgraph Online["2. Online prediction"]
+    subgraph Online["2. Prediction on the phone"]
         subgraph App["Android app"]
             O[Onboarding] --> H[Home / Skin tabs]
             H --> K[Camera + face/light check]
             K --> V[Result screen + ViewModel]
-            V --> A[DermaApi]
+            V --> P[SkinClassifier<br/>preprocess → 2 models → average]
+            P --> L[MedicineTable<br/>for the top class]
+            L -- "top 3 + probabilities + medicines" --> V
         end
-        subgraph Srv["Python server"]
-            F[FastAPI /predict] --> P[DermaXRAIPredictor<br/>preprocess → 2 models → average]
-            F --> L[Medicine lookup<br/>for the top class]
-        end
-        A -- "POST raw photo bytes" --> F
-        F -- "JSON: top 3 + probabilities + medicines" --> A
     end
-    W --> P
+    W -- "convert_to_litert.py" --> P
     M --> L
 ```
 
-1. **Thin client:** the app captures and checks the photo and shows results; it holds no model.
-2. **Stateless server:** each request stands alone; photos are never written to disk.
-3. **Same preprocessing:** the predictor repeats the notebook's validation transform exactly (pad with the ImageNet
-   mean colour, resize to 224, normalise).
-4. **Medicines are a table lookup:** the server reads `medicine/disease_medicines.csv` once at start-up; no model
-   chooses them.
-5. **Configuration links the app and server:** the server address goes from `local.properties` into
-   `BuildConfig.API_BASE_URL`.
+1. **Everything runs on the phone:** the app captures and checks the photo, runs the model and shows the results.
+2. **Nothing is sent:** the app has no internet permission.
+3. **Same preprocessing:** the app and the Python predictor repeat the notebook's validation transform (pad with the
+   ImageNet mean colour, resize to 224, normalise).
+4. **Medicines are a table lookup:** the app holds a copy of `medicine/disease_medicines.csv`; no model chooses them.
+5. **The server is optional:** `backend/` runs the same model on a computer and is the reference for the app's results.
 
 ---
 
@@ -256,8 +252,8 @@ ensembles on the 6,560 validation images that are not YouTube frames:
 | Folder | Files | Role |
 |---|---|---|
 | (root) | `DermaApp.kt`, `MainActivity.kt` | Application object (global theme state); main screen with tabs and bottom bar |
-| `core/data/model` | `RoutineStep.kt` | Data class and sealed `StepMeta` for routine steps |
-| `core/data/remote` | `DermaApi.kt` | HTTP client for `/predict`; parses findings and `Medicines` |
+| `core/data/model` | `RoutineStep.kt`, `ScanResult.kt` | Data classes for routine steps and for the answer of a scan |
+| `core/data/local` | `SkinClassifier.kt`, `PhotoReader.kt`, `PillowResize.kt`, `MedicineTable.kt` | The model on the phone, its photo preparation, and the medicine lookup |
 | `core/utils` | `OnboardingUtiles.kt`, `PermissionsUtiles.kt`, `ThemePreferences.kt` | SharedPreferences flags, camera permission check, saved theme |
 | `ui/navigation` | `AppDestinations.kt`, `CradleBottomBar.kt` | Tabs and the floating bottom bar with the scan button |
 | `ui`, `ui/theme` | `DermaComponents.kt`, `Color.kt`, `Type.kt`, `Theme.kt` | Shared components, colour sets, typography, theme |
@@ -287,9 +283,9 @@ One switch, `modelName` in section 2.1, picks `"convnext"`, `"swin_t"` or `"resn
 | Bottom navigation | Working | Home, Skin, centre scan button | `MainActivity` switches tabs; scan opens the camera |
 | Live camera check | Working | Green "good" overlay with capture button, or "bad" sheet with tips and flash | ML Kit counts faces; average brightness ≥ 35 % |
 | Gallery upload | Working | Pick any photo | Skips the face check; useful for body lesions |
-| Skin analysis | **Working end to end** | Loading → top 3 conditions with percentages, or a clear error with retry | Raw bytes → FastAPI → two ConvNeXt-Base models → averaged probabilities |
-| Medicines | **Working** | Under the findings: up to 2 generic medicines for the top condition, each with its match (exact, related, broader), and a "not a prescription" box; a note when there are none | The server looks up the top class in `medicine/disease_medicines.csv`; the card is hidden if the server has no tables |
-| Error handling | Working | Different messages for no image, network, bad image, server | `ScanException.Reason` mapped from the HTTP status |
+| Skin analysis | **Working end to end** | Loading → top 3 conditions with percentages, or a clear error with retry | Photo → LiteRT, on the phone → two ConvNeXt-Base models → averaged probabilities |
+| Medicines | **Working** | Under the findings: up to 2 generic medicines for the top condition, each with its match (exact, related, broader), and a "not a prescription" box; a note when there are none | The app looks up the top class in its copy of `medicine/disease_medicines.csv` |
+| Error handling | Working | Different messages for no image, bad image, and a model that cannot run | `ScanException.Reason` |
 | Theme | Working | Light, dark, or follow system | Saved in SharedPreferences; the whole app recolours |
 | Camera permission shortcut | Working | Switch opens system app settings | `ACTION_APPLICATION_DETAILS_SETTINGS` |
 | Home and care routine | Built | Welcome, the last scan's results, scan card, routine cards, tips; 4 morning steps with ingredients | Compose screens in `features/home` and `features/routine` |
@@ -300,7 +296,7 @@ One switch, `modelName` in section 2.1, picks `"convnext"`, `"swin_t"` or `"resn
 
 ## 8. Running it
 
-### 8.1 Run the server
+### 8.1 Run the server (optional)
 
 ```bash
 pip install -r backend/requirements.txt
@@ -322,8 +318,7 @@ pytest backend/
 ### 8.2 Run the app
 
 1. Open `android/DermaXRAI` in Android Studio.
-2. **Real phone:** add `dermaxrai.apiUrl=http://<computer IP>:8000` to `local.properties`. The emulator needs nothing
-   (`10.0.2.2`).
+2. Make the model file once with `model/convert_to_litert.py` (see `android/README.md`, section 2).
 3. Run the debug build. The first launch shows onboarding: tick the acknowledgement and press Start.
 4. Press the centre scan button and allow the camera.
 5. Hold the face in the oval in good light until the overlay turns green, then capture (or choose a gallery photo).
@@ -334,14 +329,13 @@ pytest backend/
 | Step | Where | Detail |
 |---|---|---|
 | 1 | `CameraActivity` | Saves a JPEG to the cache folder and starts `ScanResultActivity` with its URI |
-| 2 | `ScanResultViewModel` | Reads the bytes through `ContentResolver`; state `Loading` |
-| 3 | `DermaApi` | `POST {API_BASE_URL}/predict?top_k=3` with the photo's content type (default `image/jpeg`), on the IO thread pool |
-| 4 | `server.py` | Refuses multipart (415), reads the body in chunks up to 15 MB (413), refuses empty (400) |
-| 5 | `dermaxrai_predictor.py` | Decodes, rotates by EXIF, converts to sRGB, flattens transparency, pads to square, resizes to 224, normalises |
-| 6 | Same | Runs both models, applies softmax, averages, takes the top 3 |
-| 7 | `server.py` | Adds display names, a random 8-character scan ID, the model names, warnings, the disclaimer and the medicines of the top class |
-| 8 | `DermaApi` → view model | Parses JSON → `Success(findings, medicines)`; or maps the failure to an error reason |
-| 9 | `ScanResultActivity` | Shows the findings as percentages and the medicines card, or the error with "Try again" / "Take another photo" |
+| 2 | `ScanResultViewModel` | State `Loading`; calls `SkinClassifier` |
+| 3 | `PhotoReader` | Decodes, converts to sRGB, puts transparent parts on white, rotates by EXIF |
+| 4 | `PillowResize` | Pads to a square and resizes to 224, with the same pixels as Pillow |
+| 5 | `SkinClassifier` | Runs `skin_model.tflite`: normalises, runs both models, averages; the app takes the top 3 |
+| 6 | `MedicineTable` | Finds the medicines of the top class |
+| 7 | `ScanResultViewModel` | `Success` with the result, or the error reason; a result below 40 % asks for another photo |
+| 8 | `ScanResultActivity` | Shows the findings as percentages and the medicines card, or the error with "Try again" / "Take another photo" |
 
 - **Example response** (from `backend/README.md`): basal cell carcinoma 59.67 %, squamous cell carcinoma 37.67 %,
   melanoma 1.4 %; medicines for basal cell carcinoma: fluorouracil, imiquimod, sonidegib, vismodegib (all exact).
@@ -389,6 +383,8 @@ It needs:
 |---|---|---|
 | `backend/test_server.py` (13 test functions, 14 cases) | Health endpoint; ranked prediction format; default `top_k` = 3; `top_k` limits (422, two cases); not an image (400); truncated image (400); empty body (400); oversize (413); multipart form (415); curl's default content type accepted; medicines for the top class; a label without medicines explains why; missing medicine tables | **14 passed in 1.70 s**: re-run while writing (11 Dec 2026, project `.venv`) |
 | Predictor vs training evaluation | Same class on 30 validation images | Earlier pair: 30 / 30, within 0.0016. Current pair: 30 / 30, within 0.0019 (CPU float32 vs MPS float16) |
+| App vs backend (`PhoneModelTest`) | The model in the app gives the backend's 20 probabilities | 39 photos, also rotated, mirrored, transparent and gray: largest difference 0.0018 (29 Dec 2026, emulator) |
+| App unit tests | The resize equals Pillow's pixels; the medicine lookup | 6 passed |
 | Corrupt ICC profile | Edge case in the predictor | Clear HTTP 400 answer: checked by hand on 4 Dec 2026 |
 | Notebook leak checks | No file or group in both training and validation; no extra photo that copies a Derm1M image | Assertions in sections 9, 10 and 10a |
 | Medicine table checks | Every label mapped; valid scopes; indications exist in repoDB; no stale exclusions | Assertions in section 22 |
@@ -423,21 +419,21 @@ It needs:
 | **Small GPU (6 GB).** ConvNeXt-Base has 87.6 M parameters | Mixed precision; batch 16 with 2-step accumulation |
 | **Slow training input.** CPU JPEG decoding was the bottleneck | One-time uint8 memmap cache of resized images |
 | **Long runs on a laptop** | Crash resume; MPS support so the Mac can train |
-| **Training–serving skew.** Colours and geometry must match | The predictor repeats the exact transform and handles EXIF and ICC; the app sends raw bytes |
-| **Phone-to-laptop connection** | `10.0.2.2` default, `local.properties` override |
+| **Training–serving skew.** Colours and geometry must match | The predictor and the app repeat the exact transform and handle EXIF and ICC; a test compares them |
+| **Running the model on a phone.** Two networks of 350 MB each | One LiteRT file with 16-bit weights (352 MB); an 8-bit file was half the size but changed 7 % of the top classes |
 | **Reliable medicine data** | Public repoDB, hand-checked mapping with scopes, exclusion list, assertions; a disclaimer on every list |
 | **Dataset access** | Gated Hugging Face dataset; optional browser sign-in in section 2a (a link and a short code, no token to paste; cached on the machine, never saved in the notebook or git) |
 
 ---
 
-## 12. Current status (11 December 2026)
+## 12. Current status (29 December 2026)
 
 | Component | Status |
 |---|---|
 | Model | Trained; two-model ensemble at accuracy 0.640, macro F1 0.572 on "clean, max 5 per group", 0.669 / 0.592 without YouTube frames |
 | Inference module | Complete; used by the server; CUDA, MPS or CPU |
-| Backend | Complete; returns classes and medicines; 14 tests pass |
-| Android scan flow | Complete end to end, with the medicines card |
+| Backend | Complete and optional; 14 tests pass |
+| Android scan flow | Complete end to end on the phone, offline, with the medicines card; tested on the emulator, not yet on a real phone |
 | Other Android screens | Designed and built: onboarding, home, care routine, settings, theme, About |
 | Medicine data | Built, hand-checked and shown in the app as general information |
 | Documentation | Reports for each model stage, a code walkthrough and this overview |
@@ -448,13 +444,13 @@ The README's status badge: **Completed**.
 
 ## 13. Conclusion
 
-DermaXRAI works as a full system: a phone photo goes to a server and comes back as a ranked list of 20 skin
-conditions from a ConvNeXt ensemble, with general medicine information for the top one.
+DermaXRAI works as a full system: the app turns a phone photo into a ranked list of 20 skin conditions with a
+ConvNeXt ensemble that runs on the phone, with general medicine information for the top one.
 
 **Strongest parts:**
 
 - **Data handling:** deduplication, a group-aware split, a data audit of label noise, checked extra photos.
-- **Prediction path:** identical preprocessing in training and serving, clear HTTP errors, tests.
+- **Prediction path:** the same preprocessing in training, on the server and on the phone, checked by tests.
 - **Measured progress:** every model change compared on the same split; macro F1 0.42 → 0.57.
 - **Cleaner data paid off:** the cleaned-data pair beats the earlier pair (0.640 against 0.627 accuracy on the clean
   view).

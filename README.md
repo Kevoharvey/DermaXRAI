@@ -32,12 +32,13 @@ An AI skincare app: take a photo of a skin problem and get the most likely skin 
 
 ## 1. About the project
 
-**Derma-X-R{AI}** is an Android app that sends a skin photo to a Python server. The server runs a deep-learning model
-and answers with the most likely of **20 skin conditions**, their probabilities, and generic medicines for the top one.
+**Derma-X-R{AI}** is an Android app that runs a deep-learning model on the phone. From a skin photo it gives the most
+likely of **20 skin conditions**, their probabilities, and generic medicines for the top one. It needs no internet
+connection, and photos are never sent to a server.
 
 - **Deep learning:** a ConvNeXt classifier trained on the Derm1M dataset.
 - **Android:** a Kotlin + Jetpack Compose app with a camera and a photo-quality check.
-- **Server:** a FastAPI backend that loads the model and answers `/predict`.
+- **Server (optional):** a FastAPI backend with the same model, for testing on a computer. The app does not use it.
 - **Medicine tables:** generic medicines per condition, from repoDB.
 - **UI/UX design:** Google Stitch and Figma.
 - **Evaluation:** accuracy, macro F1, per-class reports and cross-validation.
@@ -77,7 +78,7 @@ The model analyses skin photos and predicts one of the supported conditions. The
 - Data augmentation
 - Model development and training
 - Evaluation and optimization
-- Serving the model to the app
+- Converting the model to run inside the app
 
 - **Framework:** PyTorch
 
@@ -95,7 +96,7 @@ The app lets users give a skin photo and see the model's prediction. It covers:
 
 - The app interface
 - Camera input and gallery selection
-- Model predictions (through the server)
+- Model predictions (on the phone, offline)
 - Prediction results
 - Analysis history
 - User guidance and limits
@@ -108,7 +109,7 @@ The app lets users give a skin photo and see the model's prediction. It covers:
 Derma-X-R{AI}/
 │
 ├──  android/      Kotlin + Jetpack Compose app
-├──  backend/      FastAPI server and its tests
+├──  backend/      optional FastAPI server and its tests
 ├──  model/        training notebook, inference code, experiment notes
 ├──  medicine/     disease → generic medicine tables
 ├──  dataset/      older 6-class pipeline outputs
@@ -187,6 +188,8 @@ python backend/server.py                 # server at http://localhost:8000/docs 
 pytest backend/                          # server tests, with a fake model (no weights needed)
 jupyter notebook model/mainmodel.ipynb   # training notebook; run it from model/
 ```
+
+**Android app:** make the model file first; see [`android/README.md`](android/README.md).
 
 ---
 

@@ -71,9 +71,9 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.codenytra.amme.dermaxrai.R
-import com.codenytra.amme.dermaxrai.core.data.remote.Medicine
-import com.codenytra.amme.dermaxrai.core.data.remote.Medicines
-import com.codenytra.amme.dermaxrai.core.data.remote.ScanResult
+import com.codenytra.amme.dermaxrai.core.data.model.Medicine
+import com.codenytra.amme.dermaxrai.core.data.model.Medicines
+import com.codenytra.amme.dermaxrai.core.data.model.ScanResult
 import com.codenytra.amme.dermaxrai.ui.Dot
 import com.codenytra.amme.dermaxrai.ui.IconCircle
 import com.codenytra.amme.dermaxrai.ui.Panel
@@ -859,7 +859,7 @@ private fun ScanError(
         )
         Spacer(Modifier.height(6.dp))
         Text(
-            text = state.detail ?: stringResource(state.message),
+            text = stringResource(state.message),
             style = dermaType(13, 20),
             color = colors.onSurfaceVariant,
             textAlign = TextAlign.Center
@@ -913,5 +913,5 @@ private fun LoadingPreview() { DermaXRAITheme { ScanLoading() } }
 @Preview(showBackground = true, widthDp = 390, heightDp = 800)
 @Composable
 private fun ErrorPreview() {
-    DermaXRAITheme { ScanError(ScanUiState.Error(R.string.result_error_network), onRetry = {}, onBack = {}) }
+    DermaXRAITheme { ScanError(ScanUiState.Error(R.string.result_error_model), onRetry = {}, onBack = {}) }
 }
