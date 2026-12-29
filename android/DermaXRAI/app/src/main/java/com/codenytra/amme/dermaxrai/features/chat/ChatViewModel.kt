@@ -2,6 +2,7 @@ package com.codenytra.amme.dermaxrai.features.chat
 
 import android.app.Application
 import android.net.Uri
+import android.os.Build
 import android.util.Log
 import androidx.annotation.StringRes
 import androidx.compose.runtime.getValue
@@ -39,6 +40,8 @@ data class ChatItem(
 
 /** Whether Gemma is on the phone. */
 sealed interface ModelState {
+    /** The chat library only exists for 64-bit phones. */
+    data object NotSupported : ModelState
     data object Missing : ModelState
     data class Copying(val progress: Float) : ModelState
     data class Failed(@StringRes val message: Int) : ModelState
@@ -51,7 +54,13 @@ class ChatViewModel(application: Application) : AndroidViewModel(application) {
     private val caseSearch = CaseSearch(context)
     private val chatModel = ChatModel(context)
 
-    var modelState by mutableStateOf<ModelState>(if (ModelFiles.hasGemma(context)) ModelState.Ready else ModelState.Missing)
+    var modelState by mutableStateOf(
+        when {
+            Build.SUPPORTED_64_BIT_ABIS.isEmpty() -> ModelState.NotSupported
+            ModelFiles.hasGemma(context) -> ModelState.Ready
+            else -> ModelState.Missing
+        }
+    )
         private set
     val items = mutableStateListOf<ChatItem>()
     var busy by mutableStateOf(false)

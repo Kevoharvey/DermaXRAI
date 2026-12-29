@@ -289,6 +289,7 @@
     <string name="chat_error">The assistant could not answer. Close other apps and try again.</string>
     <string name="chat_error_slow">The assistant took too long. Close the app and open it again.</string>
     <string name="chat_setup_title">Add the chat assistant</string>
+    <string name="chat_not_supported">This phone has a 32-bit system, which cannot run the chat. Scanning works as usual.</string>
     <string name="chat_setup_body">The chat uses Gemma 4 E2B, which runs on this phone. The file is 2.5 GB, so it is not part of the app.\n\n1. Download it once, on Wi-Fi. Your browser opens for this.\n2. Come back here and choose the downloaded file.\n\nThe app makes its own copy, so you can delete the download afterwards.</string>
     <string name="chat_setup_terms">The case search uses Google\'s EmbeddingGemma for Biomedicine. By using the chat you agree to its terms and use restrictions: developers.google.com/health-ai-developer-foundations/terms</string>
     <string name="chat_setup_download">Download Gemma (2.5 GB)</string>

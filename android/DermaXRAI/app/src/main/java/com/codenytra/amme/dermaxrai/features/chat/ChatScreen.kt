@@ -269,13 +269,15 @@ fun ModelSetupScreen(
         )
         Spacer(Modifier.height(8.dp))
         Text(
-            text = stringResource(R.string.chat_setup_body),
+            text = stringResource(if (state is ModelState.NotSupported) R.string.chat_not_supported else R.string.chat_setup_body),
             style = dermaType(13, 20),
             color = colors.onSurfaceVariant,
             textAlign = TextAlign.Center
         )
         Spacer(Modifier.height(24.dp))
 
+        // Do not offer the large download when the chat cannot run
+        if (state is ModelState.NotSupported) return@Column
         if (state is ModelState.Copying) {
             // Copying 2.5 GB takes a while
             LinearProgressIndicator(progress = { state.progress }, modifier = Modifier.fillMaxWidth())
