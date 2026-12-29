@@ -13,8 +13,8 @@ android {
         applicationId = "com.codenytra.amme.dermaxrai"
         minSdk = 26
         targetSdk = 36
-        versionCode = 3
-        versionName = "1.0"
+        versionCode = 4
+        versionName = "1.1"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -35,6 +35,10 @@ android {
     }
     // The medicine tables of the repository are copied into the app as they are. The model itself is
     // app/src/main/assets/skin_model.tflite: make it with model/convert_to_litert.py before building.
+    androidResources {
+        // Packed as they are, so the app can read them directly
+        noCompress += listOf("litertlm", "db")
+    }
     sourceSets {
         getByName("main") {
             assets.srcDir("../../../medicine")
@@ -78,7 +82,12 @@ dependencies {
     implementation("androidx.exifinterface:exifinterface:1.4.1")
 
     // LiteRT - runs the skin model on the phone
-    implementation("com.google.ai.edge.litert:litert:2.1.0")
+    implementation("com.google.ai.edge.litert:litert-ynnpack:2.5.0")
+
+    // LiteRT-LM - runs the chat (Gemma) and the case search (EmbeddingGemma for Biomedicine) on the phone
+    implementation("com.google.ai.edge.litertlm:litertlm-android:0.21.0") {
+        exclude(group = "com.google.ai.edge.litert", module = "litert")
+    }
 
 
 }

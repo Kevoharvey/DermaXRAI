@@ -2,7 +2,8 @@
 
 DermaXRAI (Derma-X-R{AI}) is a student/research project (DEPI): an Android app runs a 20-class skin-disease classifier
 trained on the Derm1M dataset on the phone, offline, and shows the top classes plus generic medicines for the top
-class. The Python backend runs the same model on a computer; the app does not use it. It is not a medical device; keep the "not a diagnosis" disclaimers.
+class. A chat answers questions from Derm1M case texts with Gemma 4 E2B, also on the phone. The Python backend runs the
+same classifier on a computer; the app does not use it. It is not a medical device; keep the "not a diagnosis" disclaimers.
 
 ## Layout
 
@@ -11,6 +12,7 @@ class. The Python backend runs the same model on a computer; the app does not us
 | `model/mainmodel.ipynb` | **The whole ML pipeline in one notebook**: data cleaning, extra images, training, evaluation, medicine tables |
 | `model/dermaxrai_predictor.py` | Inference for the backend (ConvNeXt ensemble); must match the notebook's preprocessing |
 | `model/convert_to_litert.py` | Makes the app's model file `skin_model.tflite` (352 MB, git-ignored) from the two `.pth` files |
+| `model/make_case_database.py` | Makes the chat's `cases.db` and copies the search model into the app (both git-ignored); `test_case_search.py` scores the search |
 | `model/make_phone_test.py` | Makes the photos and backend answers for the Android test `PhoneModelTest` (git-ignored) |
 | `model/data_audit/` | `image_flags.csv` (audit flags reused by the notebook) and the audit report |
 | `model/external_data/` | README and hand checks for the extra training images from outside Derm1M (images live outside the repo) |

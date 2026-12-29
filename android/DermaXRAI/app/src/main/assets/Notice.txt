@@ -1,0 +1,14 @@
+Search model
+
+The case search of this app uses EmbeddingGemma for Biomedicine (embeddinggemma-biomed-text-270m), unmodified.
+
+HAI-DEF is provided under and subject to the Health AI Developer Foundations Terms of Use found at https://developers.google.com/health-ai-developer-foundations/terms
+
+The use restrictions in section 3.2 of these terms and the Prohibited Use Policy at https://developers.google.com/health-ai-developer-foundations/prohibited-use-policy also apply to every user of this app and to everyone who shares it.
+
+A copy of the terms and the policy is in HAI-DEF-Terms-of-Use.txt, next to this file.
+
+
+Case texts
+
+The cases in cases.db are image descriptions from the Derm1M dataset by Siyuan Yan, Ming Hu, Yiwen Jiang, Xieji Li and others (https://huggingface.co/datasets/redlessone/Derm1M), under CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/). Changes: a selection of 9,217 descriptions of 20 diseases, cleaned and shortened. They may only be used for non-commercial purposes.
