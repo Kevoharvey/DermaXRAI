@@ -27,6 +27,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBackIos
+import androidx.compose.material.icons.automirrored.rounded.Chat
 import androidx.compose.material.icons.rounded.Eco
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Layers
@@ -71,12 +72,14 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.codenytra.amme.dermaxrai.R
+import com.codenytra.amme.dermaxrai.core.data.local.ScanFinding
 import com.codenytra.amme.dermaxrai.core.data.model.Medicine
 import com.codenytra.amme.dermaxrai.core.data.model.Medicines
 import com.codenytra.amme.dermaxrai.core.data.model.ScanResult
 import com.codenytra.amme.dermaxrai.ui.Dot
 import com.codenytra.amme.dermaxrai.ui.IconCircle
 import com.codenytra.amme.dermaxrai.ui.Panel
+import com.codenytra.amme.dermaxrai.features.chat.ChatActivity
 import com.codenytra.amme.dermaxrai.ui.dermaType
 import com.codenytra.amme.dermaxrai.ui.theme.DermaXRAITheme
 import com.codenytra.amme.dermaxrai.ui.theme.derma
@@ -147,7 +150,15 @@ class ScanResultActivity : ComponentActivity() {
                             modifier = contentModifier,
                             scanId = state.result.scanId,
                             findings = state.result.toFindings(),
-                            medicines = state.result.medicines
+                            medicines = state.result.medicines,
+                            onOpenChat = {
+                                ChatActivity.open(
+                                    this@ScanResultActivity,
+                                    state.result.predictions.map {
+                                        ScanFinding(it.label, (it.probability * 100).roundToInt())
+                                    }
+                                )
+                            }
                         )
                     }
                 }
@@ -191,7 +202,8 @@ fun ScanResultScreen(
     medicines: Medicines? = null,
     spots: List<HeatSpot> = sampleSpots,
     onExportPdf: () -> Unit = {},
-    onOpenRoutine: () -> Unit = {}
+    onOpenRoutine: () -> Unit = {},
+    onOpenChat: () -> Unit = {}
 ) {
     var mapVisible by rememberSaveable { mutableStateOf(true) }
 
@@ -238,7 +250,30 @@ fun ScanResultScreen(
                 findings.forEachIndexed { i, f -> FindingCard(i + 1, f) }
             }
 
-            // The medicines follow the most likely finding; hidden when the server has no medicine tables
+            // Opens the chat about these findings
+            Spacer(Modifier.height(12.dp))
+            Panel(
+                shape = CircleShape,
+                color = MaterialTheme.derma.chipSoft,
+                onClick = onOpenChat,
+                modifier = Modifier.fillMaxWidth().height(52.dp)
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxSize(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.Center
+                ) {
+                    Icon(Icons.AutoMirrored.Rounded.Chat, null, tint = MaterialTheme.derma.peach, modifier = Modifier.size(20.dp))
+                    Spacer(Modifier.width(8.dp))
+                    Text(
+                        text = stringResource(R.string.chat_open_result),
+                        style = dermaType(15, 22, FontWeight.Medium),
+                        color = MaterialTheme.derma.heading
+                    )
+                }
+            }
+
+            // The medicines follow the most likely finding; hidden when the medicine tables cannot be read
             if (medicines != null) {
                 Spacer(Modifier.height(20.dp))
                 MedicinesSection(

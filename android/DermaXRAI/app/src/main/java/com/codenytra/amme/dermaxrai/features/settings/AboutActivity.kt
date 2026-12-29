@@ -31,16 +31,19 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.core.content.pm.PackageInfoCompat
 import com.codenytra.amme.dermaxrai.R
 import com.codenytra.amme.dermaxrai.features.settings.components.MedicalDisclaimerCard
 import com.codenytra.amme.dermaxrai.ui.Dot
@@ -148,6 +151,9 @@ fun AboutScreen(modifier: Modifier = Modifier) {
             }
         }
 
+        // The real version of the installed app
+        val context = LocalContext.current
+        val app = remember { context.packageManager.getPackageInfo(context.packageName, 0) }
         Spacer(Modifier.height(12.dp))
         Text(
             text = stringResource(R.string.app_name),
@@ -155,7 +161,7 @@ fun AboutScreen(modifier: Modifier = Modifier) {
             color = derma.heading
         )
         Text(
-            text = stringResource(R.string.settings_about_version, "1.0.0", 123),
+            text = stringResource(R.string.settings_about_version, app.versionName.orEmpty(), PackageInfoCompat.getLongVersionCode(app)),
             style = dermaType(11, 16),
             color = colors.onSurfaceVariant
         )

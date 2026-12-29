@@ -24,6 +24,8 @@
 # Hand checks of the extra images from outside Derm1M (notebook sections 3a-3f). The images and the other tables
 # live outside the repository, in ~/DermaXRAI_extra_images.
 !/model/external_data/*_review.csv
+# Test questions for the case search of the chat, written by hand.
+!/model/case_database_questions.csv
 
 # Android Studio
 .idea/

@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.Chat
 import androidx.compose.material.icons.rounded.CameraAlt
 import androidx.compose.material.icons.rounded.PhotoCameraFront
 import androidx.compose.material.icons.rounded.Settings
@@ -38,6 +39,7 @@ import androidx.compose.ui.tooling.preview.PreviewScreenSizes
 import androidx.compose.ui.unit.dp
 import com.codenytra.amme.dermaxrai.core.utils.isOnboardingDone
 import com.codenytra.amme.dermaxrai.core.utils.markOnboardingDone
+import com.codenytra.amme.dermaxrai.features.chat.ChatActivity
 import com.codenytra.amme.dermaxrai.features.home.HomeScreen
 import com.codenytra.amme.dermaxrai.features.onboarding.OnboardingScreen
 import com.codenytra.amme.dermaxrai.features.routine.RoutineScreen
@@ -90,6 +92,12 @@ fun DermaXRAIApp() {
                     }
                 },
                 actions = {
+                    IconButton(onClick = { ChatActivity.open(context) }) {
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Rounded.Chat,
+                            contentDescription = "Chat"
+                        )
+                    }
                     IconButton(onClick = {
                         context.startActivity(
                             Intent(

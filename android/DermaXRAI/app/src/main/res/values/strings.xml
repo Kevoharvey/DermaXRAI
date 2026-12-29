@@ -268,4 +268,33 @@
     <string name="camera_only_one">This device has only one camera</string>
     <string name="about_subtitle">more details and who behind DermaXRAI</string>
     <string name="about">About</string>
+
+    <!-- Chat about the skin cases -->
+    <string name="chat_title">Ask about skin conditions</string>
+    <string name="chat_open_result">Ask about this result</string>
+    <string name="chat_intro_general">Ask about the 20 skin conditions this app knows. The answers come from medical books, articles and teaching videos stored on this phone.</string>
+    <string name="chat_intro_scan">About your scan: %1$s. The answers come from medical books, articles and teaching videos stored on this phone.</string>
+    <string name="chat_example_topic">psoriasis</string>
+    <string name="chat_example_look">What does %1$s look like?</string>
+    <string name="chat_example_cause">What can cause %1$s?</string>
+    <string name="chat_example_contagious">Is %1$s contagious?</string>
+    <string name="chat_field_hint">Type your question</string>
+    <string name="chat_send">Send</string>
+    <string name="chat_stop">Stop</string>
+    <string name="chat_searching">Searching the cases…</string>
+    <string name="chat_reading">Reading the cases…</string>
+    <string name="chat_cases_show">Show the %1$d cases used</string>
+    <string name="chat_cases_hide">Hide the %1$d cases used</string>
+    <string name="chat_disclaimer">Not a diagnosis. The assistant can be wrong; ask a dermatologist.</string>
+    <string name="chat_error">The assistant could not answer. Close other apps and try again.</string>
+    <string name="chat_error_slow">The assistant took too long. Close the app and open it again.</string>
+    <string name="chat_setup_title">Add the chat assistant</string>
+    <string name="chat_setup_body">The chat uses Gemma 4 E2B, which runs on this phone. The file is 2.5 GB, so it is not part of the app.\n\n1. Download it once, on Wi-Fi. Your browser opens for this.\n2. Come back here and choose the downloaded file.\n\nThe app makes its own copy, so you can delete the download afterwards.</string>
+    <string name="chat_setup_terms">The case search uses Google\'s EmbeddingGemma for Biomedicine. By using the chat you agree to its terms and use restrictions: developers.google.com/health-ai-developer-foundations/terms</string>
+    <string name="chat_setup_download">Download Gemma (2.5 GB)</string>
+    <string name="chat_setup_pick">Choose the downloaded file</string>
+    <string name="chat_setup_copying">Copying the file: %1$d%%</string>
+    <string name="chat_import_wrong_file">This is not a Gemma file. Choose gemma-4-E2B-it.litertlm.</string>
+    <string name="chat_import_no_space">There is not enough free space. The app needs 2.5 GB.</string>
+    <string name="chat_import_unreadable">The file could not be read. Check that the download is complete and try again.</string>
 </resources>
