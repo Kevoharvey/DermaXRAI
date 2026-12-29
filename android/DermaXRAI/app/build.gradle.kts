@@ -1,18 +1,7 @@
-import java.util.Properties
-
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
 }
-
-// Address of the DermaXRAI backend (backend/server.py). The default, 10.0.2.2, is the computer
-// that runs the Android emulator. For a real phone on the same Wi-Fi, add your computer's IP to
-// local.properties (not committed):  dermaxrai.apiUrl=http://192.168.1.20:8000
-val localProperties = Properties().apply {
-    val file = rootProject.file("local.properties")
-    if (file.exists()) file.inputStream().use { load(it) }
-}
-val apiBaseUrl: String = localProperties.getProperty("dermaxrai.apiUrl") ?: "http://10.0.2.2:8000"
 
 android {
     namespace = "com.codenytra.amme.dermaxrai"
@@ -24,12 +13,10 @@ android {
         applicationId = "com.codenytra.amme.dermaxrai"
         minSdk = 26
         targetSdk = 36
-        versionCode = 2
-        versionName = "1.1"
+        versionCode = 3
+        versionName = "1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
-
-        buildConfigField("String", "API_BASE_URL", "\"$apiBaseUrl\"")
     }
 
     buildTypes {
@@ -45,7 +32,13 @@ android {
     }
     buildFeatures {
         compose = true
-        buildConfig = true
+    }
+    // The medicine tables of the repository are copied into the app as they are. The model itself is
+    // app/src/main/assets/skin_model.tflite: make it with model/convert_to_litert.py before building.
+    sourceSets {
+        getByName("main") {
+            assets.srcDir("../../../medicine")
+        }
     }
 }
 
@@ -81,7 +74,10 @@ dependencies {
     // ML Kit Face Detection
     implementation("com.google.mlkit:face-detection:16.1.7")
 
-    // LiteRT - On-device ML inference
+    // Reads the rotation that cameras store in a photo
+    implementation("androidx.exifinterface:exifinterface:1.4.1")
+
+    // LiteRT - runs the skin model on the phone
     implementation("com.google.ai.edge.litert:litert:2.1.0")
 
 

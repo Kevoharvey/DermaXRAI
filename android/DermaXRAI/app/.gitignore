@@ -1,1 +1,5 @@
 /build
+# The skin model is 350 MB: make it with model/convert_to_litert.py
+/src/main/assets/skin_model.tflite
+# Photos for PhoneModelTest: make them with model/make_phone_test.py
+/src/androidTest/assets/

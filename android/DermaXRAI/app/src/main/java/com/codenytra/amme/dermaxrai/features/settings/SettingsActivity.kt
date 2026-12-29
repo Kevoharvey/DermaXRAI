@@ -305,7 +305,7 @@ private fun PrivacyGuaranteeCard() {
                     ) {
                         Dot(color = derma.accentText)
                         Text(
-                            text = stringResource(R.string.settings_e2ee_label),
+                            text = stringResource(R.string.settings_offline_label),
                             style = dermaType(12, 16),
                             color = colors.onSurface
                         )

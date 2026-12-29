@@ -105,8 +105,8 @@
     <!-- Settings -->
     <string name="settings_title">Settings &amp; data management</string>
     <string name="settings_subtitle">Full control over your privacy, analysis experience, and appearance</string>
-    <string name="settings_trusted_title">Trusted cloud processor</string>
-    <string name="settings_trusted_desc">An instant-encryption protocol that follows advanced security standards to match pigmentation scores and XRAI results</string>
+    <string name="settings_trusted_title">Runs on your phone</string>
+    <string name="settings_trusted_desc">The skin model is part of the app, so scans work without an internet connection</string>
 
     <string name="settings_section_appearance">Appearance</string>
     <string name="settings_theme_title">Interface theme</string>
@@ -125,8 +125,8 @@
     <string name="settings_section_privacy">Privacy &amp; image security</string>
     <string name="settings_guarantee_title">Absolute privacy guarantee</string>
     <string name="settings_guarantee_badge">No storage</string>
-    <string name="settings_guarantee_body">The face image is sent encrypted for cloud analysis and deleted immediately after the results are extracted; it is never stored. Only the mathematical interpretation maps (XRAI Vectors) are kept locally on your phone.</string>
-    <string name="settings_e2ee_label">Biometric channel encryption (E2EE 256-bit)</string>
+    <string name="settings_guarantee_body">Your photo is analyzed on this phone and is never sent to a server. A photo taken in the app is deleted after the analysis. Only the results of your last scan are kept, on this phone.</string>
+    <string name="settings_offline_label">Photos stay on this phone</string>
     <string name="settings_e2ee_status">Automatically active</string>
     <string name="settings_camera_title">Camera permission</string>
     <string name="settings_camera_subtitle">Required to capture and analyze skin with micrometric precision...</string>
@@ -195,7 +195,7 @@
     <string name="camera_tag_eyes">Eyes visible</string>
     <string name="camera_guide">Guide</string>
     <string name="camera_gallery">Gallery</string>
-    <string name="camera_privacy">Photos are analyzed securely on encrypted servers using the XRAI clinical model, and your shots are never stored.</string>
+    <string name="camera_privacy">Photos are analyzed on this phone by the DermaXRAI research model and are never sent to a server.</string>
     <string name="camera_light_sensor">Light sensor: %1$d%% (very weak)</string>
     <string name="camera_accuracy_low">Insufficient accuracy</string>
     <string name="camera_landmarks_unclear">Face landmarks unclear</string>
@@ -251,8 +251,7 @@
     <string name="result_analyzing">Analyzing your photo…</string>
     <string name="result_analyzing_hint">This usually takes a few seconds.</string>
     <string name="result_error_title">We couldn\'t analyze this photo</string>
-    <string name="result_error_network">Could not reach the DermaXRAI server. Check your internet connection and try again.</string>
-    <string name="result_error_server">The analysis server had a problem. Please try again in a moment.</string>
+    <string name="result_error_model">The skin model could not run on this phone. Close other apps and try again.</string>
     <string name="result_error_bad_image">This photo could not be used. Please take or choose another one.</string>
     <string name="result_error_no_image">The photo could not be opened. Please take or choose it again.</string>
     <string name="result_error_low_confidence">Not available to scan, please try again with a different picture</string>

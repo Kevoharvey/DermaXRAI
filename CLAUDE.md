@@ -1,8 +1,8 @@
 # CLAUDE.md
 
-DermaXRAI (Derma-X-R{AI}) is a student/research project (DEPI): an Android app sends a skin photo to a Python
-backend, which runs a 20-class skin-disease classifier trained on the Derm1M dataset and returns the top classes plus
-generic medicines for the top class. It is not a medical device; keep the "not a diagnosis" disclaimers.
+DermaXRAI (Derma-X-R{AI}) is a student/research project (DEPI): an Android app runs a 20-class skin-disease classifier
+trained on the Derm1M dataset on the phone, offline, and shows the top classes plus generic medicines for the top
+class. The Python backend runs the same model on a computer; the app does not use it. It is not a medical device; keep the "not a diagnosis" disclaimers.
 
 ## Layout
 
@@ -10,11 +10,13 @@ generic medicines for the top class. It is not a medical device; keep the "not a
 |---|---|
 | `model/mainmodel.ipynb` | **The whole ML pipeline in one notebook**: data cleaning, extra images, training, evaluation, medicine tables |
 | `model/dermaxrai_predictor.py` | Inference for the backend (ConvNeXt ensemble); must match the notebook's preprocessing |
+| `model/convert_to_litert.py` | Makes the app's model file `skin_model.tflite` (352 MB, git-ignored) from the two `.pth` files |
+| `model/make_phone_test.py` | Makes the photos and backend answers for the Android test `PhoneModelTest` (git-ignored) |
 | `model/data_audit/` | `image_flags.csv` (audit flags reused by the notebook) and the audit report |
 | `model/external_data/` | README and hand checks for the extra training images from outside Derm1M (images live outside the repo) |
 | `model/*.md` | Experiment notes (`convnext_experiments.md` = current model and results) |
 | `backend/` | FastAPI server (`server.py`), tests (`test_server.py`) |
-| `android/DermaXRAI/` | Kotlin + Jetpack Compose app (package `com.codenytra.amme.dermaxrai`) |
+| `android/DermaXRAI/` | Kotlin + Jetpack Compose app (package `com.codenytra.amme.dermaxrai`); the model code is in `core/data/local` |
 | `medicine/` | Disease → generic medicine tables from repoDB, plus two hand-checked input CSVs |
 | `docs/` | Project overview (version 2) and a line-by-line walkthrough (version 1, pinned to commit `798a966`) |
 | `dataset/processed/` | Older 6-class pipeline outputs (not used by the current model) |
@@ -60,7 +62,8 @@ Data pipeline invariants (do not break them):
   Exact pixel copies (`pixel_hash`) and near-duplicate clusters (audit flags) never span them either.
 - `trainingPool` and `validationPool` never change after section 10.11; the ConvNeXt image caches are keyed on them.
 - Images are read only through `loadImage` (EXIF rotation, ICC → sRGB, alpha on white). ConvNeXt pads to a square
-  with (124, 116, 104); `dermaxrai_predictor.py` must keep the same preprocessing.
+  with (124, 116, 104); `dermaxrai_predictor.py` and the app (`PhotoReader.kt`, `PillowResize.kt`) must keep the same
+  preprocessing.
 - Quote scores on the **"clean, max 5 per group"** validation view.
 - `fastMode = True` trains on 300 images per class per epoch; set `False` for a real run.
 - ConvNeXt cache folders default to `model/dermaxrai_cache` (and `_288`); point them elsewhere if the disk is small.
@@ -78,6 +81,7 @@ To check a refactor of Part 1, run sections 1–11 before and after and compare 
 
 ## Privacy and safety
 
+- The app has no internet permission (ML Kit's is removed in the manifest); photos never leave the phone. Keep it so.
 - The backend never writes photos to disk and never logs images or predictions; keep it that way.
 - Medicine tables are general information, not prescriptions, and have not been reviewed by a clinician.
 - Derm1M is CC BY-NC 4.0 (non-commercial); check the repoDB data licence before publishing.

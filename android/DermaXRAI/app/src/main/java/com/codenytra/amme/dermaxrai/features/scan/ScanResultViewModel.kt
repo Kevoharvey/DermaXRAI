@@ -9,9 +9,9 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.codenytra.amme.dermaxrai.R
-import com.codenytra.amme.dermaxrai.core.data.remote.DermaApi
-import com.codenytra.amme.dermaxrai.core.data.remote.ScanException
-import com.codenytra.amme.dermaxrai.core.data.remote.ScanResult
+import com.codenytra.amme.dermaxrai.core.data.local.SkinClassifier
+import com.codenytra.amme.dermaxrai.core.data.model.ScanException
+import com.codenytra.amme.dermaxrai.core.data.model.ScanResult
 import com.codenytra.amme.dermaxrai.core.utils.LastScanStore
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
@@ -22,8 +22,6 @@ sealed interface ScanUiState {
     data class Success(val result: ScanResult) : ScanUiState
     data class Error(
         @StringRes val message: Int,
-        /** Message from the server, shown instead of [message] when present. */
-        val detail: String? = null,
         val canRetry: Boolean = true
     ) : ScanUiState
 }
@@ -31,7 +29,7 @@ sealed interface ScanUiState {
 /** Lowest probability (0.40 = 40%) the top class needs before the result is shown. */
 const val MIN_CONFIDENCE = 0.40
 
-/** Sends the photo to the backend once and keeps the answer across screen rotations. */
+/** Analyses the photo on the phone once and keeps the answer across screen rotations. */
 class ScanResultViewModel(application: Application) : AndroidViewModel(application) {
 
     var state by mutableStateOf<ScanUiState>(ScanUiState.Loading)
@@ -61,7 +59,7 @@ class ScanResultViewModel(application: Application) : AndroidViewModel(applicati
         state = ScanUiState.Loading
         job = viewModelScope.launch {
             state = try {
-                val result = DermaApi.analyze(getApplication<Application>(), uri)
+                val result = SkinClassifier.analyze(getApplication<Application>(), uri)
                 if (uri.scheme == "file") uri.path?.let { java.io.File(it).delete() }
 
                 // The model is unsure about this photo when even its best class is below
@@ -83,12 +81,10 @@ class ScanResultViewModel(application: Application) : AndroidViewModel(applicati
                 when (e.reason) {
                     ScanException.Reason.NO_IMAGE ->
                         ScanUiState.Error(R.string.result_error_no_image, canRetry = false)
-                    ScanException.Reason.NETWORK ->
-                        ScanUiState.Error(R.string.result_error_network)
                     ScanException.Reason.BAD_IMAGE ->
-                        ScanUiState.Error(R.string.result_error_bad_image, detail = e.message, canRetry = false)
-                    ScanException.Reason.SERVER ->
-                        ScanUiState.Error(R.string.result_error_server)
+                        ScanUiState.Error(R.string.result_error_bad_image, canRetry = false)
+                    ScanException.Reason.MODEL ->
+                        ScanUiState.Error(R.string.result_error_model)
                 }
             }
         }
