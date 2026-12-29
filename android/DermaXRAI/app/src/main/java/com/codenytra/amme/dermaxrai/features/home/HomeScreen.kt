@@ -36,11 +36,11 @@ fun HomeScreen(
         Spacer(Modifier.height(24.dp))
         ScanHeroCard(onScanClick = onScanClick)
         Spacer(Modifier.height(26.dp))
-        LastScanSection(onDetailsClick = onDetailsClick)
-        Spacer(Modifier.height(26.dp))
+        LastScanSection()
+        /*Spacer(Modifier.height(26.dp))
         QuickRoutineSection(onRoutineClick = onRoutineClick)
         Spacer(Modifier.height(24.dp))
-        HydrationTipCard()
+        HydrationTipCard()*/
         Spacer(Modifier.height(24.dp))
         DisclaimerPill()
     }

@@ -135,7 +135,11 @@ fun GoodControls(onCapture: () -> Unit, onGallery: () -> Unit, onGuide: () -> Un
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
-            SideAction(Icons.AutoMirrored.Rounded.HelpOutline, R.string.camera_guide, onGuide)
+            Box(
+                modifier = Modifier
+                    .background(Color.Transparent).size(52.dp)
+            )
+//            SideAction(Icons.AutoMirrored.Rounded.HelpOutline, R.string.camera_guide, onGuide)
             // زرار الالتقاط
             Box(
                 modifier = Modifier

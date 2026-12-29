@@ -29,13 +29,16 @@ these two files in `model/`:
 
 | File | SHA-256 |
 |---|---|
-| `model/convnext_base_22k_v1_model.pth` | `a89806d6…8e17ce` |
-| `model/convnext_base_22k_cap16_v1_model.pth` | `ce3f850c…cd7cf97` |
+| `model/convnext_base_22k_cleandata_v2_model.pth` | `b817f697…216504e` |
+| `model/convnext_base_22k_cleandata_noyt_v2_model.pth` | `37695471…f988f8c696` |
 
-Other files, for example the `fast_v1` test runs:
+- **Scores:** 64.0% accuracy, macro F1 0.572 on the "clean, max 5 per group" validation view (see
+  [`model/convnext_experiments.md`](../model/convnext_experiments.md)).
+- **Earlier pair:** `convnext_base_22k_v1` + `convnext_base_22k_cap16_v1` (62.7%, 0.563). It still loads without a
+  warning:
 
 ```bash
-python backend/server.py --weights model/convnext_base_22k_fast_v1_model.pth model/convnext_base_22k_cap16_fast_v1_model.pth
+python backend/server.py --weights model/convnext_base_22k_v1_model.pth model/convnext_base_22k_cap16_v1_model.pth
 ```
 
 ### 1.2 Options
@@ -68,7 +71,7 @@ curl -X POST "http://localhost:8000/predict?top_k=3" --data-binary @photo.jpg
     {"label": "squamous cell carcinoma", "display_name": "Squamous cell carcinoma", "probability": 0.3767},
     {"label": "melanoma", "display_name": "Melanoma", "probability": 0.014}
   ],
-  "models": ["convnext_base_22k_v1", "convnext_base_22k_cap16_v1"],
+  "models": ["convnext_base_22k_cleandata_v2", "convnext_base_22k_cleandata_noyt_v2"],
   "warnings": [],
   "disclaimer": "Research model, not a medical diagnosis. Consult a dermatologist.",
   "medicines": {

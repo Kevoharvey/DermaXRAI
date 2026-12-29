@@ -255,6 +255,7 @@
     <string name="result_error_server">The analysis server had a problem. Please try again in a moment.</string>
     <string name="result_error_bad_image">This photo could not be used. Please take or choose another one.</string>
     <string name="result_error_no_image">The photo could not be opened. Please take or choose it again.</string>
+    <string name="result_error_low_confidence">Not available to scan, please try again with a different picture</string>
     <string name="result_retry">Try again</string>
     <string name="result_new_photo">Take another photo</string>
     <string name="home">Home</string>
@@ -265,6 +266,7 @@
     <string name="allow_cam">Allow Camera</string>
     <string name="open_settings">Open Settings</string>
     <string name="capture_failed">Capture failed, please try again</string>
+    <string name="camera_only_one">This device has only one camera</string>
     <string name="about_subtitle">more details and who behind DermaXRAI</string>
     <string name="about">About</string>
 </resources>

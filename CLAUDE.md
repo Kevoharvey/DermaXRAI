@@ -48,7 +48,7 @@ so "Run All" works for each choice. New action cells in Part 2 must check `model
 | Part | Sections | Notes |
 |---|---|---|
 | 1. Data | 1–11 | Always run. Reads CSVs, extra images from outside Derm1M (3a–3f, 10a; training only), groups, cleans labels, checks images, keeps 20 classes, split, audit, per-epoch sampling |
-| 2. Train and evaluate | 12–21 | Swin-T / ResNet18 cells run when `modelName` is `swin_t` / `resnet18` (refuse to overwrite an existing `runName`); ConvNeXt cells when it is `convnext`. Backend model = average of `convnext_base_22k_v1` + `convnext_base_22k_cap16_v1`; 21 = 5-fold CV (`runCrossValidation`; `cvData = "cleaned_plus_external"` adds the extra images to every training fold, after a leak check against all Derm1M images) |
+| 2. Train and evaluate | 12–21 | Swin-T / ResNet18 cells run when `modelName` is `swin_t` / `resnet18` (refuse to overwrite an existing `runName`); ConvNeXt cells when it is `convnext`. Backend model = average of `convnext_base_22k_cleandata_v2` + `convnext_base_22k_cleandata_noyt_v2`; 21 = 5-fold CV (`runCrossValidation`; `cvData = "cleaned_plus_external"` adds the extra images to every training fold, after a leak check against all Derm1M images) |
 | 3. Medicines | 22 | Always runs, needs nothing else; rebuilds `medicine/disease_medicines.csv` and `disease_medicine_summary.csv` |
 
 Data pipeline invariants (do not break them):

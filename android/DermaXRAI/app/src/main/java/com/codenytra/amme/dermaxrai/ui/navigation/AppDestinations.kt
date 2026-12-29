@@ -15,5 +15,5 @@ enum class AppDestinations(
     val selectedIcon: ImageVector
 ) {
     HOME("Home", Icons.Outlined.Home, Icons.Rounded.Home),
-    SKIN("Skin", Icons.Outlined.Spa, Icons.Rounded.Spa),
+//    SKIN("Skin", Icons.Outlined.Spa, Icons.Rounded.Spa),
 }

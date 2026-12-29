@@ -13,8 +13,11 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.CameraAlt
+import androidx.compose.material.icons.rounded.PhotoCameraFront
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -79,7 +82,7 @@ fun DermaXRAIApp() {
                             text =
                                 when (currentDestination) {
                                     AppDestinations.HOME -> stringResource(R.string.home)
-                                    AppDestinations.SKIN -> stringResource(R.string.skin)
+//                                    AppDestinations.SKIN -> stringResource(R.string.skin)
                                 },
                             style = dermaType(12, 12, FontWeight.Medium),
                             color = MaterialTheme.colorScheme.onSurface
@@ -103,7 +106,19 @@ fun DermaXRAIApp() {
                 }
             )
         },
-        bottomBar = {
+        floatingActionButton = {
+            FloatingActionButton(
+                onClick = {
+                    context.startActivity(Intent(context, CameraActivity::class.java))
+                }
+            ) {
+                Icon(
+                    imageVector = Icons.Rounded.PhotoCameraFront,
+                    contentDescription = "Scan"
+                )
+            }
+        }
+        /*bottomBar = {
             CradleBottomBar(
                 currentDestination = currentDestination,
                 onDestinationClick = { currentDestination = it },
@@ -116,7 +131,7 @@ fun DermaXRAIApp() {
                     )
                 }
             )
-        }
+        }*/
     ) { innerPadding ->
 
         Column(
@@ -129,20 +144,27 @@ fun DermaXRAIApp() {
 
             when (currentDestination) {
                 AppDestinations.HOME -> HomeScreen(
-                    onScanClick = { },
+                    onScanClick = {
+                        context.startActivity(
+                            Intent(
+                                context,
+                                CameraActivity::class.java
+                            )
+                        )
+                    },
                     onDetailsClick = { },
                     onRoutineClick = { },
                     modifier = Modifier.weight(1f),
                     contentPadding = bottomPadding
                 )
 
-                AppDestinations.SKIN -> RoutineScreen(
+                /*AppDestinations.SKIN -> RoutineScreen(
                     modifier = Modifier.weight(1f),
                     contentPadding = bottomPadding,
                     onLogRoutineClick = {},
                     onStepActionClick = {},
                     onTimeClick = {}
-                )
+                )*/
             }
 
         }
