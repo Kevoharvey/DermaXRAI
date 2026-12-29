@@ -34,10 +34,11 @@ An AI skincare app: take a photo of a skin problem and get the most likely skin 
 
 **Derma-X-R{AI}** is an Android app that runs a deep-learning model on the phone. From a skin photo it gives the most
 likely of **20 skin conditions**, their probabilities, and generic medicines for the top one. It needs no internet
-connection, and photos are never sent to a server.
+connection, and photos are never sent to a server. A chat, also on the phone, answers questions about these conditions.
 
 - **Deep learning:** a ConvNeXt classifier trained on the Derm1M dataset.
 - **Android:** a Kotlin + Jetpack Compose app with a camera and a photo-quality check.
+- **Chat:** Gemma 4 E2B answers from 9,217 Derm1M case texts, found with EmbeddingGemma for Biomedicine.
 - **Server (optional):** a FastAPI backend with the same model, for testing on a computer. The app does not use it.
 - **Medicine tables:** generic medicines per condition, from repoDB.
 - **UI/UX design:** Google Stitch and Figma.
@@ -98,6 +99,7 @@ The app lets users give a skin photo and see the model's prediction. It covers:
 - Camera input and gallery selection
 - Model predictions (on the phone, offline)
 - Prediction results
+- Questions about the result (chat, on the phone, offline)
 - Analysis history
 - User guidance and limits
 

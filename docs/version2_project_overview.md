@@ -34,7 +34,8 @@ scabies, seborrheic keratoses, squamous cell carcinoma, urticaria, vitiligo.
 | Data exploration | `EDANotebook.ipynb` | A separate notebook: the data before cleaning, the cleaning log, the data after, and the extra datasets |
 | Inference and API | `model/dermaxrai_predictor.py`, `backend/` | An optional FastAPI server with the same two models, for testing on a computer; the app does not use it |
 | Phone model | `model/convert_to_litert.py` | Turns the two trained models into one LiteRT file for the app |
-| Android app | `android/DermaXRAI/` | Kotlin/Jetpack Compose app: onboarding, a camera with a face-and-light check, a result screen with medicines, care screens |
+| Case database | `model/make_case_database.py` | Turns 9,217 Derm1M case texts into a searchable database for the chat |
+| Android app | `android/DermaXRAI/` | Kotlin/Jetpack Compose app: onboarding, a camera with a face-and-light check, a result screen with medicines, a chat about the cases, care screens |
 | Medicine data | `medicine/` | Tables linking each label to approved generic medicines from repoDB |
 
 ---
@@ -56,6 +57,7 @@ The README's "Project goals" and the app's screens, compared with the code.
 | F7 | Light/dark/system theme | App screens | **Implemented** | `ThemeViewModel` + `ThemePreferences` |
 | F8 | Medicine information per condition | Commits `7562cb3`, `d352b31` | **Implemented** | `MedicineTable` looks up the top class; the result screen shows the first two |
 | F9 | Medical disclaimer and guidance | README, app | **Implemented** | Onboarding page 3, home pill, result screen, medicines box, About |
+| F10 | Chat about the skin conditions | Team request | **Implemented** | EmbeddingGemma for Biomedicine finds matching cases, Gemma 4 E2B answers from them, both on the phone (`features/chat`) |
 
 ### 2.2 Non-functional requirements
 
@@ -85,10 +87,11 @@ The README's "Project goals" and the app's screens, compared with the code.
 | Extra data | Fitzpatrick17k, SkinDisNet, Wikimedia Commons, Open-i | — | Extra training photos for small classes |
 | Web API | FastAPI, Starlette, Uvicorn | ≥ 0.115, —, ≥ 0.30 | HTTP server |
 | Tests (server) | pytest, httpx | unpinned | API tests with a fake model |
-| Language (app) | Kotlin | 2.2.10 | Android app |
+| Language (app) | Kotlin | 2.4.0 | Android app |
 | UI | Jetpack Compose, Material 3 | Compose BOM 2025.12.00 | All screens |
 | Camera | CameraX | 1.4.2 / 1.6.2 (both declared) | Preview and capture |
-| On-device ML | LiteRT | 2.1.0 | Runs the skin model on the phone |
+| On-device ML | LiteRT | 2.5.0 | Runs the skin model on the phone |
+| On-device chat | LiteRT-LM with Gemma 4 E2B and EmbeddingGemma for Biomedicine | 0.21.0 | Answers questions and finds the cases for them |
 | On-device ML | ML Kit face detection | 16.1.7 | Face count in the quality check |
 | Photo rotation | AndroidX ExifInterface | 1.4.1 | Turns camera photos upright |
 | Build | Gradle, Android Gradle Plugin | 9.5.0, AGP 9.3.3; JDK 21 daemon; Java 11 target | Android build |
@@ -254,12 +257,14 @@ ensembles on the 6,560 validation images that are not YouTube frames:
 | (root) | `DermaApp.kt`, `MainActivity.kt` | Application object (global theme state); main screen with tabs and bottom bar |
 | `core/data/model` | `RoutineStep.kt`, `ScanResult.kt` | Data classes for routine steps and for the answer of a scan |
 | `core/data/local` | `SkinClassifier.kt`, `PhotoReader.kt`, `PillowResize.kt`, `MedicineTable.kt` | The model on the phone, its photo preparation, and the medicine lookup |
+| `core/data/local` | `CaseSearch.kt`, `ChatPrompt.kt`, `ChatModel.kt`, `ModelFiles.kt` | The chat: case search, prompt, Gemma, and the large model files |
 | `core/utils` | `OnboardingUtiles.kt`, `PermissionsUtiles.kt`, `ThemePreferences.kt` | SharedPreferences flags, camera permission check, saved theme |
 | `ui/navigation` | `AppDestinations.kt`, `CradleBottomBar.kt` | Tabs and the floating bottom bar with the scan button |
 | `ui`, `ui/theme` | `DermaComponents.kt`, `Color.kt`, `Type.kt`, `Theme.kt` | Shared components, colour sets, typography, theme |
 | `features/onboarding` | 5 files | Launcher activity and three intro pages |
 | `features/home` | 8 files | Home tab, with the last scan saved on the phone (`LastScanStore`) |
 | `features/scan` | 7 files | Camera, face check, overlays, result screen (with the medicines card) and view model |
+| `features/chat` | 3 files | Chat screen, its view model, and the first-use screen for the Gemma file |
 | `features/routine` | 3 files | Skin tab: care routine |
 | `features/settings` | 7 files | Settings, theme view model, About |
 
