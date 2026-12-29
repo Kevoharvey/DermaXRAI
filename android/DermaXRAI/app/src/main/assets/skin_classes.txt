@@ -1,0 +1,20 @@
+acne
+basal cell carcinoma
+bullous pemphigoid
+cellulitis
+eczema
+folliculitis
+herpes zoster
+impetigo
+lichen planus
+melanoma
+molluscum contagiosum
+nevus
+pityriasis rosea
+psoriasis
+rosacea
+scabies
+seborrheic keratoses
+squamous cell carcinoma
+urticaria
+vitiligo

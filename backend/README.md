@@ -1,11 +1,11 @@
 # DermaXRAI backend
 
-The HTTP server between the Android app and the skin-disease model.
+An optional HTTP server for the skin-disease model. The Android app runs the same model on the phone instead.
 
-- **What it does:** the app sends a photo → the server runs the ConvNeXt model (`model/dermaxrai_predictor.py`) →
+- **What it does:** a client sends a photo → the server runs the ConvNeXt model (`model/dermaxrai_predictor.py`) →
   it answers with the most likely classes and the generic medicines approved for the top class.
 - **Privacy:** photos stay in memory for the request only. They are never written to disk, and the logs hold no image
-  data and no prediction, as the app's privacy text promises.
+  data and no prediction.
 
 ---
 
@@ -18,7 +18,7 @@ pip install -r backend/requirements.txt
 python backend/server.py
 ```
 
-- **Port:** 8000 on all network interfaces, so a phone on the same Wi-Fi can reach it.
+- **Port:** 8000 on all network interfaces, so other devices on the same Wi-Fi can reach it.
 - **API docs** (with a "Try it out" button): http://localhost:8000/docs
 - **Speed:** about 1 s per photo for the two-model ensemble on an Apple-silicon CPU, after a few seconds of start-up.
 
@@ -115,21 +115,10 @@ Returns `status`, the loaded `models`, `device`, the 20 `classes` and `medicines
 
 ---
 
-## 3. Connect the Android app
+## 3. The Android app
 
-The app reads the server address from `dermaxrai.apiUrl` in `android/DermaXRAI/local.properties` (not committed):
-
-| Where the app runs | Value |
-|---|---|
-| Android emulator on the same computer as the server | nothing to set (default `http://10.0.2.2:8000`) |
-| Real phone on the same Wi-Fi | `dermaxrai.apiUrl=http://<computer's IP>:8000` (macOS: `ipconfig getifaddr en0`) |
-| Deployed server | `dermaxrai.apiUrl=https://your-server.example.com` |
-
-- **After changing it:** sync Gradle.
-- **HTTP vs HTTPS:** debug builds allow plain `http://`; release builds require `https://`.
-- **Phone cannot connect:** check that the computer's firewall allows incoming connections on port 8000.
-- **App code:** `core/data/remote/DermaApi.kt` (HTTP call) and `features/scan/ScanResultViewModel.kt` (loading,
-  result and error states).
+The app does **not** use this server: the same model runs on the phone (see [`android/README.md`](../android/README.md)).
+The server is for trying the model on a computer, and it is the reference that the app's results are compared with.
 
 ---
 
